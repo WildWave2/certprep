@@ -9,7 +9,8 @@
     { "id": "d3", "name": "Design High-Performing Architectures", "nameHe": "ביצועים גבוהים", "weight": 0.24 },
     { "id": "d4", "name": "Design Cost-Optimized Architectures", "nameHe": "אופטימיזציית עלויות", "weight": 0.20 }
   ],
-  "questionFiles": ["questions/d1-secure.json", "questions/d2-resilient.json", "questions/d3-performance.json", "questions/d4-cost.json"],
+  "questionFiles": ["questions/d1-secure.json", "questions/d2-resilient.json", "questions/d3-performance.json", "questions/d4-cost.json",
+    "questions/d1-secure-2.json", "questions/d2-resilient-2.json", "questions/d3-performance-2.json", "questions/d4-cost-2.json"],
   "flashcards": "flashcards.json",
   "compare": "compare.json",
   "i18n": { "en": "en.json" },
