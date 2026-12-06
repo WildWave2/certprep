@@ -36,6 +36,9 @@ const today = () => isoDate(Date.now());
 const pct = x => Math.round(x * 100);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmtTime = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
+const icon = (n, c = '') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
+const barCls = v => v >= 0.8 ? 'ok' : '';
 function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
 async function getJSON(p) { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }
 
@@ -178,13 +181,18 @@ function render() {
 }
 
 /* ---------- views ---------- */
+// Readiness dial. The short tick marks the 80% target and is drawn on every dial.
 function ring(value, label, size = 132) {
-  const r = size / 2 - 10, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
-  const col = v >= 0.8 ? 'var(--good)' : v >= 0.65 ? 'var(--warn)' : 'var(--bad)';
-  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}">
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="var(--card2)" stroke-width="10" fill="none"/>
-    <circle cx="${size / 2}" cy="${size / 2}" r="${r}" stroke="${col}" stroke-width="10" fill="none" stroke-linecap="round"
-      stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}"/></svg>
+  const sw = 8, cx = size / 2, r = cx - sw - 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
+  const col = v >= 0.8 ? 'var(--good)' : 'var(--accent)';
+  const a = 0.8 * 2 * Math.PI - Math.PI / 2, r1 = r - sw / 2 - 3, r2 = r + sw / 2 + 3;
+  const p = x => x.toFixed(1);
+  return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true">
+    <g transform="rotate(-90 ${cx} ${cx})" fill="none" stroke-width="${sw}">
+      <circle cx="${cx}" cy="${cx}" r="${r}" stroke="var(--raised)"/>
+      ${v > 0 ? `<circle cx="${cx}" cy="${cx}" r="${r}" stroke="${col}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}"/>` : ''}
+    </g>
+    <line x1="${p(cx + r1 * Math.cos(a))}" y1="${p(cx + r1 * Math.sin(a))}" x2="${p(cx + r2 * Math.cos(a))}" y2="${p(cx + r2 * Math.sin(a))}" stroke="var(--text)" stroke-width="2" stroke-linecap="round"/></svg>
     <div class="val"><div class="num">${pct(v)}%</div><div class="lbl">${label}</div></div></div>`;
 }
 
@@ -195,24 +203,23 @@ function renderHome() {
   const week = currentWeek();
   const answered = cs.log.length;
   $('#view').innerHTML = `
-    <div class="card row" style="gap:16px">
-      ${ring(answered ? r : 0, 'מוכנות')}
+    <div class="card row" style="gap:20px">
+      ${ring(answered ? r : 0, 'מוכנות', 140)}
       <div style="flex:1">
-        <div class="stat">${daysLeft > 0 ? daysLeft : 0}</div><div class="stat-l">ימים למבחן (${esc(cs.examDate)})</div>
-        <div style="height:10px"></div>
-        <div class="stat">🔥 ${cs.streak.last === today() || cs.streak.last === isoDate(Date.now() - DAY) ? cs.streak.count : 0}</div><div class="stat-l">ימי לימוד ברצף</div>
+        <div class="stat">${daysLeft > 0 ? daysLeft : 0}</div><div class="stat-l">ימים למבחן · ${fmtDate(cs.examDate)}</div>
+        <div class="stat">${icon('flame')} ${cs.streak.last === today() || cs.streak.last === isoDate(Date.now() - DAY) ? cs.streak.count : 0}</div><div class="stat-l">ימי לימוד ברצף</div>
       </div>
     </div>
-    <div class="muted small" style="margin:-4px 4px 12px">${answered ? (r >= 0.8 ? 'אתה באזור הבטוח. תמשיך עם מבחנים מלאים.' : 'יעד: 80% ומעלה לפני שניגשים.') : 'ענה על כמה שאלות כדי לקבל מדד מוכנות.'}</div>
+    <div class="muted small" style="margin:-4px 4px 16px">${answered ? (r >= 0.8 ? 'מעל היעד של 80%. הצעד הבא הוא מבחנים מלאים' : 'הקו בטבעת מסמן יעד של 80% לפני המבחן') : 'מדד המוכנות יופיע אחרי כמה תשובות'}</div>
 
     <button class="tile big" id="mission">
-      <div class="row between"><div class="t">🎯 משימת היום</div><div class="muted small">${Math.min(doneToday, DAILY_GOAL)}/${DAILY_GOAL}</div></div>
-      <div class="s">${due ? `${due} שאלות לחזרה + ` : ''}שאלות מותאמות לחולשות שלך</div>
-      <div class="bar" style="margin-top:10px"><i style="width:${Math.min(100, doneToday / DAILY_GOAL * 100)}%"></i></div>
+      <div class="row between"><div class="t">${icon('target')}משימת היום</div><div class="muted small mono">${Math.min(doneToday, DAILY_GOAL)}/${DAILY_GOAL}</div></div>
+      <div class="s">${due ? `${due} שאלות לחזרה, ועוד ` : ''}שאלות לפי החולשות שלך</div>
+      <div class="bar" style="margin-top:12px"><i class="hi" style="width:${Math.min(100, doneToday / DAILY_GOAL * 100)}%"></i></div>
     </button>
     <div class="grid2" style="margin-top:12px">
-      <button class="tile" id="sprint"><div class="t">⚡ ספרינט</div><div class="s">10 שאלות מהירות</div></button>
-      <button class="tile" id="exam"><div class="t">⏱ מבחן מלא</div><div class="s">${C.exam.questions} שאלות · ${C.exam.minutes} דק׳</div></button>
+      <button class="tile" id="sprint"><div class="t">${icon('zap')}ספרינט</div><div class="s">10 שאלות מהירות</div></button>
+      <button class="tile" id="exam"><div class="t">${icon('timer')}מבחן מלא</div><div class="s">${C.exam.questions} שאלות · ${C.exam.minutes} דק׳</div></button>
     </div>
     ${week ? `<h2>השבוע בתוכנית</h2>
       <button class="tile" id="weekTile"><div class="t">שבוע ${week.i + 1}: ${esc(week.w.title)}</div>
@@ -232,8 +239,8 @@ function weakSpotsHTML(n) {
   if (!weak.length) return '';
   return `<h2>נקודות חולשה</h2>${weak.map(([k, v]) => `
     <button class="tile weak" data-svc="${esc(k)}" style="margin-bottom:8px"><div class="row between">
-      <div class="t" style="direction:ltr">${esc(k)}</div><div class="small" style="color:${v.m < 0.6 ? 'var(--bad)' : 'var(--warn)'}">${pct(v.m)}%</div></div>
-      <div class="s">${v.a} תשובות · תרגל עכשיו ←</div></button>`).join('')}`;
+      <div class="t mono" style="direction:ltr">${esc(k)}</div><div class="small mono" style="color:${v.m < 0.6 ? 'var(--bad)' : 'var(--text2)'}">${pct(v.m)}%</div></div>
+      <div class="s">${v.a} תשובות · <span class="go">לתרגול ${icon('forward', 'sm')}</span></div></button>`).join('')}`;
 }
 function bindWeak() {
   document.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => {
@@ -248,20 +255,20 @@ function renderPractice() {
   $('#view').innerHTML = `
     <h1>תרגול</h1>
     <div class="grid2">
-      <button class="tile" id="pSprint"><div class="t">⚡ ספרינט</div><div class="s">10 שאלות</div></button>
-      <button class="tile" id="pLong"><div class="t">📚 סשן ארוך</div><div class="s">25 שאלות</div></button>
-      <button class="tile" id="pDue" ${due ? '' : 'disabled'}><div class="t">🔁 חזרה</div><div class="s">${due} מחכות לך</div></button>
-      <button class="tile" id="pMist" ${mist ? '' : 'disabled'}><div class="t">❌ רק טעויות</div><div class="s">${mist} שאלות</div></button>
+      <button class="tile" id="pSprint"><div class="t">${icon('zap')}ספרינט</div><div class="s">10 שאלות</div></button>
+      <button class="tile" id="pLong"><div class="t">${icon('layers')}סשן ארוך</div><div class="s">25 שאלות</div></button>
+      <button class="tile" id="pDue" ${due ? '' : 'disabled'}><div class="t">${icon('repeat')}חזרה</div><div class="s">${due} מחכות</div></button>
+      <button class="tile" id="pMist" ${mist ? '' : 'disabled'}><div class="t">${icon('xcircle')}רק טעויות</div><div class="s">${mist} שאלות</div></button>
     </div>
-    <button class="tile big" id="pExam" style="margin-top:12px"><div class="t">⏱ מבחן מלא</div>
+    <button class="tile big" id="pExam" style="margin-top:12px"><div class="t">${icon('timer')}מבחן מלא</div>
       <div class="s">${C.exam.questions} שאלות · ${C.exam.minutes} דקות · בלי משוב עד הסוף, כמו במבחן</div></button>
     <h2>לפי תחום</h2>
     ${C.domains.map(d => `<button class="tile" data-dom="${d.id}" style="margin-bottom:8px"><div class="row between">
       <div class="t">${esc(d.nameHe)}</div><div class="muted small">${pct(d.weight)}% מהמבחן</div></div>
-      <div class="s" style="direction:ltr;text-align:right">${esc(d.name)}</div></button>`).join('')}
+      <div class="s" style="direction:ltr;text-align:start">${esc(d.name)}</div></button>`).join('')}
     <h2>לפי שירות</h2>
     <div class="heat">${services.map(s => heatBtn(s, ts[s])).join('')}</div>
-    <p class="muted small">צבע = רמת שליטה (אפור = עוד לא תורגל). ${C.questions.length} שאלות בבנק.</p>
+    <p class="muted small" style="margin-top:12px">הנקודה מראה רמת שליטה: ירוק, צהוב או אדום. בלי נקודה צבעונית, עוד לא תורגל. ${C.questions.length} שאלות בבנק</p>
   `;
   $('#pSprint').onclick = () => startPractice(pickQuestions(10), 'ספרינט');
   $('#pLong').onclick = () => startPractice(pickQuestions(25), 'סשן ארוך');
@@ -271,8 +278,8 @@ function renderPractice() {
   document.querySelectorAll('[data-dom]').forEach(b => b.onclick = () => startPractice(pickQuestions(15, q => q.d === b.dataset.dom), C.dom[b.dataset.dom].nameHe));
   bindWeak();
 }
-function heatColor(m) { return m == null ? 'var(--card2)' : m >= 0.8 ? '#145a32' : m >= 0.65 ? '#7d5a0c' : '#6e1f1f'; }
-function heatBtn(s, t) { return `<button data-svc="${esc(s)}" style="background:${heatColor(t?.a >= 2 ? t.m : null)};direction:ltr">${esc(s)}${t?.a >= 2 ? ` · ${pct(t.m)}%` : ''}</button>`; }
+function heatLevel(m) { return m == null ? '' : m >= 0.8 ? 'l-g' : m >= 0.65 ? 'l-w' : 'l-b'; }
+function heatBtn(s, t) { return `<button class="${heatLevel(t?.a >= 2 ? t.m : null)}" data-svc="${esc(s)}" style="direction:ltr">${esc(s)}${t?.a >= 2 ? ` · ${pct(t.m)}%` : ''}</button>`; }
 
 /* ---------- learn: plan / flashcards / compare ---------- */
 function currentWeek() {
@@ -290,7 +297,7 @@ function practiceWeek(w) {
 function renderLearn() {
   const segs = [['plan', 'תוכנית'], ['flash', 'כרטיסיות'], ['compare', 'השוואות']];
   $('#view').innerHTML = `<h1>למידה</h1>
-    <div class="row" style="margin-bottom:14px">${segs.map(([k, l]) => `<button class="btn ${learnSeg === k ? '' : 'secondary'}" data-seg="${k}" style="padding:10px">${l}</button>`).join('')}</div>
+    <div class="seg">${segs.map(([k, l]) => `<button class="${learnSeg === k ? 'on' : ''}" data-seg="${k}">${l}</button>`).join('')}</div>
     <div id="learnBody"></div>`;
   document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { learnSeg = b.dataset.seg; renderLearn(); });
   ({ plan: renderPlan, flash: renderFlash, compare: renderCompare })[learnSeg]();
@@ -299,17 +306,17 @@ function renderLearn() {
 function renderPlan() {
   const cs = CS(), cur = currentWeek();
   const start = new Date(cs.startDate);
-  $('#learnBody').innerHTML = `<p class="muted small">התוכנית מתחילה ב-${esc(cs.startDate)} (אפשר לשנות בהגדרות). השבועות האחרונים מוקדשים למבחנים מלאים.</p>` +
+  $('#learnBody').innerHTML = `<p class="muted small">התוכנית מתחילה ב-${fmtDate(cs.startDate)} (אפשר לשנות בהגדרות). השבועות האחרונים מוקדשים למבחנים מלאים.</p>` +
     C.plan.map((w, i) => {
       const d = new Date(start.getTime() + i * 7 * DAY);
       const done = cs.plan[i];
       return `<div class="card week ${cur && cur.i === i ? 'now' : ''}">
-        <button class="chk ${done ? 'on' : ''}" data-wk="${i}">${done ? '✓' : ''}</button>
-        <div style="flex:1"><div class="row between"><h3>שבוע ${i + 1}: ${esc(w.title)}</h3><span class="muted small">${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}</span></div>
+        <button class="chk ${done ? 'on' : ''}" data-wk="${i}" aria-label="סימון שבוע ${i + 1}">${done ? icon('check') : ''}</button>
+        <div style="flex:1"><div class="row between"><h3>שבוע ${i + 1}: ${esc(w.title)}</h3><span class="muted small mono">${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}</span></div>
         <div class="muted small">${esc(w.focus)}</div>
-        <div style="margin:6px 0">${(w.services || []).map(s => `<span class="pill" style="direction:ltr">${esc(s)}</span>`).join('')}</div>
-        <ul class="small" style="margin:6px 0;padding-inline-start:18px">${(w.tasks || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        <button class="btn ghost" data-wkp="${i}" style="padding:10px;margin-top:6px">תרגל את נושאי השבוע</button></div></div>`;
+        <div style="margin:8px 0">${(w.services || []).map(s => `<span class="pill" style="direction:ltr">${esc(s)}</span>`).join('')}</div>
+        <ul class="small" style="margin:8px 0;padding-inline-start:20px">${(w.tasks || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
+        <button class="btn ghost sm" data-wkp="${i}" style="margin-top:12px">תרגול נושאי השבוע</button></div></div>`;
     }).join('');
   document.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { cs.plan[b.dataset.wk] = !cs.plan[b.dataset.wk]; save(); renderPlan(); });
   document.querySelectorAll('[data-wkp]').forEach(b => b.onclick = () => practiceWeek(C.plan[b.dataset.wkp]));
@@ -328,11 +335,11 @@ function renderFlash() {
   if (flashIdx == null) nextFlash();
   const c = cards[flashIdx], known = cards.filter((_, i) => (cs.flash[i] || 0) >= 2).length;
   $('#learnBody').innerHTML = `
-    <p class="muted small">מילות מפתח שחוזרות בשאלות, והשירות שהן מכוונות אליו. לחץ על הכרטיס כדי להפוך. ${known}/${cards.length} נלמדו.</p>
+    <p class="muted small">מילות מפתח שחוזרות בשאלות, והשירות שהן מכוונות אליו. לחיצה על הכרטיס הופכת אותו. ${known}/${cards.length} נלמדו.</p>
     <div class="flash ${flashBack ? 'back' : ''}" id="fc">${esc(flashBack ? c.back : c.front)}</div>
     ${flashBack ? `${c.note ? `<div class="card small">${esc(c.note)}</div>` : ''}
       <div class="grid2"><button class="btn secondary" id="fNo">לא ידעתי</button><button class="btn" id="fYes">ידעתי</button></div>`
-    : `<button class="btn secondary" id="fFlip">הצג תשובה</button>`}`;
+    : `<button class="btn secondary" id="fFlip">הצגת תשובה</button>`}`;
   const flip = () => { flashBack = true; renderFlash(); };
   $('#fc').onclick = flip; if ($('#fFlip')) $('#fFlip').onclick = flip;
   if ($('#fYes')) {
@@ -357,7 +364,7 @@ function renderProgress() {
   const slow = Object.entries(ts).filter(([, v]) => v.a >= 3 && v.avg > 120000).sort((a, b) => b[1].avg - a[1].avg).slice(0, 4);
   const services = Object.keys(ts).sort();
   $('#view').innerHTML = `<h1>התקדמות</h1>
-    <div class="card row" style="gap:16px">${ring(total ? r : 0, 'מוכנות', 112)}
+    <div class="card row" style="gap:20px">${ring(total ? r : 0, 'מוכנות', 120)}
       <div style="flex:1" class="grid2">
         <div><div class="stat">${total}</div><div class="stat-l">תשובות</div></div>
         <div><div class="stat">${total ? pct(okN / total) : 0}%</div><div class="stat-l">דיוק כללי</div></div>
@@ -365,28 +372,30 @@ function renderProgress() {
         <div><div class="stat">${Object.values(cs.q).filter(x => x.seen).length}/${C.questions.length}</div><div class="stat-l">שאלות שנראו</div></div>
       </div></div>
     <div class="card"><h3>לפי תחום</h3>
-      ${C.domains.map(d => { const x = ds[d.id]; return `<div class="dom"><div class="row between"><span>${esc(d.nameHe)} <span class="muted small">(${pct(d.weight)}%)</span></span>
-        <span class="small">${x.n ? pct(x.acc) + '%' : '—'} · כיסוי ${pct(x.coverage)}%</span></div>
-        <div class="bar"><i style="width:${x.n ? pct(x.acc) : 0}%;background:${x.acc >= .8 ? 'var(--good)' : x.acc >= .65 ? 'var(--warn)' : 'var(--bad)'}"></i></div></div>`; }).join('')}
+      ${(() => { const act = C.domains.filter(d => ds[d.id].n), low = act.length > 1 ? act.reduce((a, b) => ds[b.id].acc < ds[a.id].acc ? b : a).id : null;
+        return C.domains.map(d => { const x = ds[d.id]; return `<div class="dom"><div class="row between"><span>${esc(d.nameHe)} <span class="muted small">(${pct(d.weight)}%)</span></span>
+        <span class="small mono">${x.n ? pct(x.acc) + '%' : '—'} · כיסוי ${pct(x.coverage)}%</span></div>
+        <div class="bar t"><i class="${x.n && x.acc >= .8 ? 'ok' : d.id === low ? 'hi' : ''}" style="width:${x.n ? pct(x.acc) : 0}%"></i></div></div>`; }).join(''); })()}
+      <div class="muted small" style="margin-top:16px">הקו בכל פס מסמן יעד של 80%. הפס הכתום הוא התחום החלש ביותר</div>
     </div>
     ${services.length ? `<div class="card"><h3>מפת שירותים</h3><div class="heat">${services.map(s => heatBtn(s, ts[s])).join('')}</div>
       <div class="muted small" style="margin-top:8px">לחיצה על שירות פותחת תרגול ממוקד.</div></div>` : ''}
-    ${slow.length ? `<div class="card"><h3>🐢 נושאים שלוקחים לך זמן</h3><div class="muted small">במבחן יש בערך 2 דקות לשאלה.</div>
-      ${slow.map(([k, v]) => `<div class="row between small" style="margin-top:6px"><span style="direction:ltr">${esc(k)}</span><span>${fmtTime(v.avg / 1000)}</span></div>`).join('')}</div>` : ''}
+    ${slow.length ? `<div class="card"><h3>נושאים שלוקחים זמן</h3><div class="muted small">במבחן יש בערך 2 דקות לשאלה</div>
+      ${slow.map(([k, v]) => `<div class="row between small" style="margin-top:8px"><span class="mono" style="direction:ltr">${esc(k)}</span><span class="mono">${fmtTime(v.avg / 1000)}</span></div>`).join('')}</div>` : ''}
     <div class="card"><h3>מבחנים מלאים</h3>
-      ${cs.exams.length ? cs.exams.slice().reverse().map(e => `<div class="row between small" style="margin-top:6px">
-        <span>${esc(e.date)} · ${e.n} שאלות · ${fmtTime(e.sec)}</span><b style="color:${e.pct >= 80 ? 'var(--good)' : e.pct >= 72 ? 'var(--warn)' : 'var(--bad)'}">${e.pct}%</b></div>`).join('')
-      : '<div class="muted small">עוד לא עשית מבחן מלא.</div>'}</div>
+      ${cs.exams.length ? cs.exams.slice().reverse().map(e => `<div class="row between small" style="margin-top:8px">
+        <span>${fmtDate(e.date)} · ${e.n} שאלות · <span class="mono">${fmtTime(e.sec)}</span></span><span class="mono" style="color:${e.pct >= 80 ? 'var(--good)' : e.pct >= 72 ? 'var(--text)' : 'var(--bad)'}">${e.pct}%</span></div>`).join('')
+      : '<div class="muted small">עוד לא בוצע מבחן מלא</div>'}</div>
     <div class="card"><h3>ציונים ממבחני תרגול רשמיים</h3>
-      <div class="muted small">רשום כאן ציונים מ-AWS Skill Builder או ממקור רשמי אחר. הם נכנסים לחישוב המוכנות.</div>
-      ${cs.official.map((o, i) => `<div class="row between small" style="margin-top:6px"><span>${esc(o.date)} · ${esc(o.source)}</span>
-        <span><b>${o.pct}%</b> <button data-delo="${i}" class="muted">✕</button></span></div>`).join('')}
-      <div class="row" style="margin-top:10px"><input id="oSrc" placeholder="מקור" style="flex:2"><input id="oPct" type="number" min="0" max="100" placeholder="%" style="flex:1"></div>
-      <button class="btn secondary" id="oAdd" style="margin-top:8px">הוסף ציון</button></div>`;
+      <div class="muted small">אפשר לרשום כאן ציונים מ-AWS Skill Builder או ממקור רשמי אחר. הם נכנסים לחישוב המוכנות.</div>
+      ${cs.official.map((o, i) => `<div class="row between small" style="margin-top:8px"><span>${fmtDate(o.date)} · ${esc(o.source)}</span>
+        <span class="row" style="gap:8px"><span class="mono">${o.pct}%</span> <button data-delo="${i}" class="muted" aria-label="מחיקה" style="display:inline-flex;padding:8px">${icon('x', 'sm')}</button></span></div>`).join('')}
+      <div class="row" style="margin-top:16px"><input id="oSrc" placeholder="מקור" style="flex:2"><input id="oPct" type="number" min="0" max="100" placeholder="%" style="flex:1"></div>
+      <button class="btn secondary" id="oAdd" style="margin-top:12px">הוספת ציון</button></div>`;
   bindWeak();
   $('#oAdd').onclick = () => {
     const p = +$('#oPct').value; if (!(p >= 0 && p <= 100) || $('#oPct').value === '') return toast('הכנס אחוז בין 0 ל-100');
-    cs.official.push({ date: today(), source: $('#oSrc').value || 'Official practice', pct: Math.round(p) }); save(); renderProgress();
+    cs.official.push({ date: today(), source: $('#oSrc').value || 'מבחן רשמי', pct: Math.round(p) }); save(); renderProgress();
   };
   document.querySelectorAll('[data-delo]').forEach(b => b.onclick = () => { cs.official.splice(+b.dataset.delo, 1); save(); renderProgress(); });
 }
@@ -439,17 +448,17 @@ function showQ() {
     return it.sel.includes(orig) ? 'wrong' : '';
   };
   $('#view').innerHTML = `
-    <div class="qhead"><button class="x" id="qx">✕</button>
-      <div class="small muted">${esc(Q.title)} · ${Q.i + 1}/${n}</div>
-      ${exam ? `<div class="timer" id="timer">${fmtTime((Q.end - Date.now()) / 1000)}</div>` : `<div class="small" style="color:var(--good)">${Q.correct} ✓</div>`}</div>
+    <div class="qhead"><button class="x" id="qx" aria-label="יציאה">${icon('x')}</button>
+      <div class="small muted">${esc(Q.title)} · <span class="mono">${Q.i + 1}/${n}</span></div>
+      ${exam ? `<div class="timer" id="timer">${fmtTime((Q.end - Date.now()) / 1000)}</div>` : `<div class="small mono ic" style="color:var(--good);gap:4px">${Q.correct} ${icon('check', 'sm')}</div>`}</div>
     <div class="qprog"><i style="width:${(Q.i + (it.done ? 1 : 0)) / n * 100}%"></i></div>
     <div class="qtext">${esc(q.q)}</div>
     ${multi ? `<div class="qmeta">(Choose ${q.a.length}.)</div>` : '<div style="height:8px"></div>'}
     ${it.order.map((orig, k) => `<button class="opt ${optCls(orig)}" data-o="${orig}"><span class="k">${letters[k]}</span><span>${esc(q.o[orig])}</span></button>`).join('')}
     ${!exam && it.done ? explainHTML(it) : ''}
     <div class="sticky-actions" id="actions"></div>
-    ${exam ? `<div class="card" style="margin-top:14px"><div class="row between small" style="margin-bottom:8px"><span>ניווט</span>
-      <button id="flagBtn" style="color:${it.flag ? 'var(--warn)' : 'var(--muted)'}">⚑ ${it.flag ? 'מסומנת' : 'סמן לחזרה'}</button></div>
+    ${exam ? `<div class="card" style="margin-top:16px"><div class="row between small" style="margin-bottom:12px"><span>ניווט</span>
+      <button id="flagBtn" class="ic" style="color:${it.flag ? 'var(--warn)' : 'var(--text2)'};min-height:36px">${icon('flag', 'sm')}${it.flag ? 'מסומנת' : 'סימון לחזרה'}</button></div>
       <div class="navgrid">${Q.items.map((x, j) => `<button data-j="${j}" class="${x.sel.length ? 'ans' : ''} ${x.flag ? 'flag' : ''} ${j === Q.i ? 'cur' : ''}">${j + 1}</button>`).join('')}</div></div>` : ''}
   `;
   $('#qx').onclick = () => { if (confirm(exam ? 'לצאת מהמבחן? ההתקדמות במבחן תאבד.' : 'לסיים את הסשן?')) exitQuiz(); };
@@ -502,12 +511,12 @@ function submit() {
 function explainHTML(it) {
   const q = it.q, ok = it.sel.length === q.a.length && it.sel.every(x => q.a.includes(x));
   const letters = 'ABCDEF';
-  const notes = it.order.map((orig, k) => q.n && q.n[orig] ? `<li><b class="ltr">${letters[k]}</b> ${q.a.includes(orig) ? '✅' : '❌'} ${esc(q.n[orig])}</li>` : '').join('');
-  const docs = (q.s || []).filter(s => C.docs?.[s]).map(s => `<a href="${esc(C.docs[s])}" target="_blank" rel="noopener" class="pill ltr" style="color:var(--blue);text-decoration:none">${esc(s)} docs ↗</a>`).join('');
-  return `<div class="explain"><div class="verdict ${ok ? 'ok' : 'no'}">${ok ? 'נכון!' : 'לא נכון'}</div>
+  const notes = it.order.map((orig, k) => q.n && q.n[orig] ? `<li><b class="ltr">${letters[k]}</b>${q.a.includes(orig) ? icon('check', 'sm" style="color:var(--good)') : icon('x', 'sm" style="color:var(--bad)')}<span>${esc(q.n[orig])}</span></li>` : '').join('');
+  const docs = (q.s || []).filter(s => C.docs?.[s]).map(s => `<a href="${esc(C.docs[s])}" target="_blank" rel="noopener" class="pill ltr" style="text-decoration:none">${esc(s)} docs ${icon('external', 'sm')}</a>`).join('');
+  return `<div class="explain"><div class="verdict ${ok ? 'ok' : 'no'}">${icon(ok ? 'check' : 'x')}${ok ? 'נכון' : 'לא נכון'}</div>
     <div>${esc(q.e)}</div>${notes ? `<ul>${notes}</ul>` : ''}
-    ${docs ? `<div style="margin-top:10px">${docs}</div>` : ''}</div>
-    ${ok ? `<div class="conf"><button data-conf="s" class="${!it.guessed ? 'on' : ''}">😎 הייתי בטוח</button><button data-conf="g" class="${it.guessed ? 'on' : ''}">🎲 ניחשתי</button></div>` : ''}`;
+    ${docs ? `<div style="margin-top:12px">${docs}</div>` : ''}</div>
+    ${ok ? `<div class="conf"><button data-conf="s" class="${!it.guessed ? 'on' : ''}">הייתי בטוח</button><button data-conf="g" class="${it.guessed ? 'on' : ''}">ניחשתי</button></div>` : ''}`;
 }
 
 function practiceSummary() {
@@ -516,9 +525,9 @@ function practiceSummary() {
   const svc = {}; wrong.forEach(it => (it.q.s || []).forEach(s => svc[s] = (svc[s] || 0) + 1));
   const title = Q.title; Q = null;
   $('#view').innerHTML = `<h1>${esc(title)} – סיכום</h1>
-    <div class="card row" style="gap:16px">${ring(c / n, `${c}/${n}`, 112)}<div class="muted">${c / n >= 0.8 ? 'מצוין, ככה ממשיכים.' : c / n >= 0.65 ? 'קרוב. השאלות שטעית בהן יחזרו מחר.' : 'השאלות האלה יחזרו אליך בקרוב. זה בדיוק מה שצריך.'}</div></div>
-    ${Object.keys(svc).length ? `<div class="card"><h3>טעית ב:</h3>${Object.entries(svc).map(([s, k]) => `<span class="pill" style="direction:ltr">${esc(s)} ×${k}</span>`).join('')}</div>` : ''}
-    <button class="btn" id="again">עוד סשן</button><div style="height:8px"></div><button class="btn secondary" id="home">חזרה</button>`;
+    <div class="card row" style="gap:20px">${ring(c / n, `${c}/${n}`, 120)}<div class="muted">${c / n >= 0.8 ? 'מעל היעד' : c / n >= 0.65 ? 'קרוב ליעד. שאלות שנענו לא נכון יחזרו מחר' : 'השאלות האלה יחזרו בקרוב, וכך החזרה המרווחת עובדת'}</div></div>
+    ${Object.keys(svc).length ? `<div class="card"><h3>שירותים שבהם הייתה טעות</h3>${Object.entries(svc).map(([s, k]) => `<span class="pill" style="direction:ltr">${esc(s)} ×${k}</span>`).join('')}</div>` : ''}
+    <button class="btn" id="again">סשן נוסף</button><div style="height:8px"></div><button class="btn secondary" id="home">חזרה</button>`;
   $('#again').onclick = () => startPractice(pickQuestions(10), 'ספרינט');
   $('#home').onclick = exitQuiz;
 }
@@ -541,14 +550,14 @@ function finishExamView(items, e, timeout) {
   Q = { mode: 'review', items, i: 0, exam: e };
   const { byDom, c, pct: p, sec } = e;
   const svc = {}; items.filter(it => !it.ok).forEach(it => (it.q.s || []).forEach(s => svc[s] = (svc[s] || 0) + 1));
-  $('#view').innerHTML = `<h1>${timeout ? 'הזמן נגמר!' : 'תוצאות המבחן'}</h1>
-    <div class="card row" style="gap:16px">${ring(c / items.length, `${c}/${items.length}`, 120)}
-      <div><div class="stat" style="color:${p >= 80 ? 'var(--good)' : p >= 72 ? 'var(--warn)' : 'var(--bad)'}">${p >= 80 ? 'מוכן' : p >= 72 ? 'על הגבול' : 'עוד לא'}</div>
-      <div class="muted small">זמן: ${fmtTime(sec)}<br>יעד בטוח: 80%+</div></div></div>
-    <div class="card"><h3>לפי תחום</h3>${C.domains.filter(d => byDom[d.id]).map(d => { const b = byDom[d.id], v = b.c / b.n; return `<div class="dom"><div class="row between small"><span>${esc(d.nameHe)}</span><span>${b.c}/${b.n}</span></div>
-      <div class="bar"><i style="width:${pct(v)}%;background:${v >= .8 ? 'var(--good)' : v >= .65 ? 'var(--warn)' : 'var(--bad)'}"></i></div></div>`; }).join('')}</div>
+  $('#view').innerHTML = `<h1>${timeout ? 'הזמן נגמר' : 'תוצאות המבחן'}</h1>
+    <div class="card row" style="gap:20px">${ring(c / items.length, `${c}/${items.length}`, 120)}
+      <div><div style="font-size:22px;line-height:1.25;font-weight:500;color:${p >= 80 ? 'var(--good)' : p >= 72 ? 'var(--text)' : 'var(--bad)'}">${p >= 80 ? 'מוכן' : p >= 72 ? 'על הגבול' : 'עוד לא'}</div>
+      <div class="muted small" style="margin-top:4px">זמן: <span class="mono">${fmtTime(sec)}</span><br>יעד בטוח: 80% ומעלה</div></div></div>
+    <div class="card"><h3>לפי תחום</h3>${C.domains.filter(d => byDom[d.id]).map(d => { const b = byDom[d.id], v = b.c / b.n; return `<div class="dom"><div class="row between small"><span>${esc(d.nameHe)}</span><span class="mono">${b.c}/${b.n}</span></div>
+      <div class="bar t"><i class="${v >= .8 ? 'ok' : v < .65 ? 'hi' : ''}" style="width:${pct(v)}%"></i></div></div>`; }).join('')}</div>
     ${Object.keys(svc).length ? `<div class="card"><h3>שירותים לחיזוק</h3>${Object.entries(svc).sort((a, b) => b[1] - a[1]).map(([s, k]) => `<button class="pill" data-svc="${esc(s)}" style="direction:ltr">${esc(s)} ×${k}</button>`).join('')}</div>` : ''}
-    <div class="card"><h3>סקירת שאלות</h3><div class="muted small" style="margin-bottom:8px">ירוק = נכון, אדום = טעות, מסגרת צהובה = סימנת לחזרה</div>
+    <div class="card"><h3>סקירת שאלות</h3><div class="muted small" style="margin-bottom:12px">ירוק: נכון. אדום: טעות. מסגרת צהובה: סומנה לחזרה</div>
       <div class="navgrid">${items.map((it, j) => `<button data-r="${j}" class="${it.ok ? 'ok' : 'bad'} ${it.flag ? 'flag' : ''}">${j + 1}</button>`).join('')}</div></div>
     <button class="btn" id="home">סיום</button>`;
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => reviewQ(+b.dataset.r));
@@ -574,7 +583,7 @@ function closeSheet() { $('#sheet').classList.add('hidden'); }
 
 function openCertPicker() {
   sheet(`<h2 style="margin-top:0">בחירת תעודה</h2>${CERTS.map(c => `<button class="tile" data-cert="${c.id}" style="margin-bottom:8px">
-    <div class="row between"><div class="t">${esc(c.name)}</div>${c.id === C.id ? '<span style="color:var(--accent)">✓</span>' : ''}</div>
+    <div class="row between"><div class="t">${esc(c.name)}</div>${c.id === C.id ? `<span style="color:var(--accent)">${icon('check')}</span>` : ''}</div>
     <div class="s">${esc(c.desc || '')}</div></button>`).join('')}
     <p class="muted small">להוספת תעודה: יוצרים תיקייה ב-certs/ ומוסיפים אותה ל-certs/index.json (פירוט ב-README).</p>`);
   document.querySelectorAll('[data-cert]').forEach(b => b.onclick = async () => { closeSheet(); await openCert(b.dataset.cert); go('home'); });
@@ -585,15 +594,15 @@ function openSettings() {
   sheet(`<h2 style="margin-top:0">הגדרות · ${esc(C.short || C.name)}</h2>
     <label>תאריך המבחן</label><input type="date" id="sDate" value="${esc(cs.examDate)}">
     <label>תאריך התחלת התוכנית</label><input type="date" id="sStart" value="${esc(cs.startDate)}">
-    <button class="btn" id="sSave" style="margin-top:12px">שמירה</button>
+    <button class="btn" id="sSave" style="margin-top:16px">שמירה</button>
     <h2>גיבוי</h2>
     <p class="muted small">כל ההתקדמות נשמרת רק במכשיר הזה. כדאי לייצא גיבוי מדי פעם, או לפני שמחליפים טלפון.</p>
     <div class="grid2"><button class="btn secondary" id="sExport">ייצוא גיבוי</button><button class="btn secondary" id="sImport">ייבוא גיבוי</button></div>
     <h2>שאלות משלך</h2>
     <p class="muted small">טען קובץ JSON עם שאלות בפורמט של האפליקציה (פירוט ב-README). השאלות יתווספו לבנק של התעודה הזו.</p>
     <button class="btn secondary" id="sQs">ייבוא שאלות</button>
-    ${cs.custom.length ? `<p class="small">${cs.custom.length} שאלות מיובאות · <button id="sClearQs" style="color:var(--bad)">מחק אותן</button></p>` : ''}
-    <h2>איפוס</h2><button class="btn secondary" id="sReset" style="color:var(--bad)">אפס את ההתקדמות בתעודה הזו</button>
+    ${cs.custom.length ? `<p class="small">${cs.custom.length} שאלות מיובאות · <button id="sClearQs" class="linkbtn danger">מחיקה</button></p>` : ''}
+    <h2>איפוס</h2><button class="btn secondary" id="sReset" style="color:var(--bad)">איפוס ההתקדמות בתעודה הזו</button>
     <input type="file" id="fileIn" accept="application/json,.json" class="hidden">`);
   $('#sSave').onclick = () => { cs.examDate = $('#sDate').value || cs.examDate; cs.startDate = $('#sStart').value || cs.startDate; save(); closeSheet(); render(); toast('נשמר'); };
   $('#sExport').onclick = () => {
