@@ -1,0 +1,37 @@
+[
+ {
+  "front": "Canary מול Linear ב-CodeDeploy",
+  "back": "Canary: אחוז קטן ואז כל השאר. Linear: תוספות שוות במרווחי זמן.",
+  "note": "Canary10Percent5Minutes, Linear10PercentEvery1Minute"
+ },
+ {
+  "front": "SCP מול IAM policy",
+  "back": "SCP מגביל מקסימום הרשאות בחשבון ואינו מעניק הרשאות. IAM policy מעניקה.",
+  "note": "SCP לא משפיע על management account"
+ },
+ {
+  "front": "DeletionPolicy ב-CloudFormation",
+  "back": "Delete, Retain או Snapshot בעת מחיקת משאב.",
+  "note": "Snapshot זמין למשאבים כמו RDS ו-EBS"
+ },
+ {
+  "front": "StackSets",
+  "back": "פריסת תבנית לכמה חשבונות ו-Regions. service-managed מתממשק ל-Organizations."
+ },
+ {
+  "front": "Lifecycle hook",
+  "back": "עוצר instance ב-Pending:Wait או Terminating:Wait לפעולה מותאמת."
+ },
+ {
+  "front": "Config מול CloudTrail",
+  "back": "Config: מצב והיסטוריית קונפיגורציה. CloudTrail: מי קרא ל-API ומתי."
+ },
+ {
+  "front": "RPO ו-RTO",
+  "back": "RPO: כמה נתונים מותר לאבד. RTO: כמה זמן מותר להיות למטה."
+ },
+ {
+  "front": "X-Ray",
+  "back": "tracing מבוזר ו-service map למציאת צוואר בקבוק."
+ }
+]

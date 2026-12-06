@@ -1,0 +1,5 @@
+[
+{"id": "tf-t6-001", "d": "t6", "s": ["HCP Terraform", "Sentinel"], "q": "איך אוכפים מדיניות ארגונית על plans לפני apply ב-HCP Terraform?", "o": ["Policy as code (Sentinel או OPA)", "terraform fmt", "workspaces מקומיים", "כל משתמש בודק ידנית"], "a": [0], "e": "HCP Terraform תומך ב-Sentinel ו-OPA לבדיקת plans לפני apply.", "n": ["נכון.", "פורמט.", "לא.", "לא ניתן להרחבה."]},
+{"id": "tf-t6-002", "d": "t6", "s": ["HCP Terraform"], "q": "מה היתרון של הרצה מרחוק (remote runs) ב-HCP Terraform?", "o": ["state נעול ומאובטח, היסטוריית runs והרצה בסביבה אחידה", "מחליף את ה-providers", "מאפשר רק plan", "אין יתרון"], "a": [0], "e": "ריצה מרחוק נותנת state מנוהל, locking, הרשאות ולוג מרכזי.", "n": ["נכון.", "לא.", "לא.", "יש."]},
+{"id": "tf-t6-003", "d": "t6", "s": ["HCP Terraform"], "q": "איך מנהלים סודות כמו credentials של ענן ב-HCP Terraform?", "o": ["variables מסומנים sensitive או dynamic credentials", "קובץ tfvars ב-Git", "בקוד", "בתגובות"], "a": [0], "e": "משתנים רגישים נשמרים מוצפנים; dynamic credentials (OIDC) מונעים מפתחות ארוכי טווח.", "n": ["נכון.", "חושף.", "חושף.", "חושף."]}
+]

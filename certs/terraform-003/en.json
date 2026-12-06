@@ -1,0 +1,273 @@
+{
+  "plan": [
+    {
+      "title": "Fundamentals and workflow",
+      "focus": "What IaC is and init/plan/apply/destroy",
+      "tasks": [
+        "Install and first provider",
+        "init, plan, apply, destroy",
+        "fmt and validate",
+        "Lock file and required_providers"
+      ]
+    },
+    {
+      "title": "Configuration language",
+      "focus": "Variables, outputs, for_each, functions and lifecycle",
+      "tasks": [
+        "Variables and validation",
+        "count vs for_each",
+        "Common functions",
+        "Lifecycle and depends_on"
+      ]
+    },
+    {
+      "title": "Modules and state",
+      "focus": "Modules, backends and state",
+      "tasks": [
+        "Write a module with variables and outputs",
+        "Remote backend and locking",
+        "state rm, mv, import",
+        "Workspaces"
+      ]
+    },
+    {
+      "title": "HCP Terraform and review",
+      "focus": "Policy, remote runs and exams",
+      "tasks": [
+        "HCP workspaces",
+        "Sentinel/OPA",
+        "Dynamic credentials",
+        "Full practice exam"
+      ]
+    }
+  ],
+  "flash": {
+    "0": "init prepares, plan previews changes, apply executes them.",
+    "1": "for_each keeps identity by key; count by index.",
+    "2": "Maps configuration to real resources. May contain sensitive values.",
+    "3": "Blocks destruction of a resource via lifecycle.",
+    "4": "state rm stops managing; destroy actually deletes.",
+    "5": "A separate state for the same configuration."
+  },
+  "compare": {
+    "count מול for_each": "Prefer for_each when there is a natural identifier."
+  },
+  "questions": {
+    "tf-t1-001": {
+      "e": "A provider is a plugin that implements resources and data sources against an external service API.",
+      "n": [
+        "State is handled by the backend.",
+        "Correct.",
+        "That is the registry/module versioning.",
+        "That is HCP Terraform."
+      ]
+    },
+    "tf-t1-002": {
+      "e": "In a declarative approach you describe the desired end state and Terraform computes the steps by comparing with state.",
+      "n": [
+        "Correct.",
+        "That is the imperative approach.",
+        "Terraform does compare.",
+        "It supports many providers."
+      ]
+    },
+    "tf-t1-003": {
+      "e": "required_providers sets source and version constraints; the lock file pins exact versions and hashes.",
+      "n": [
+        "Correct.",
+        "State does not define provider versions.",
+        "Does not guarantee consistency.",
+        "Outputs return values."
+      ]
+    },
+    "tf-t2-001": {
+      "e": "init prepares the working directory: configures the backend and downloads providers and modules.",
+      "n": [
+        "That is apply.",
+        "Correct.",
+        "That is destroy or state rm.",
+        "That is plan."
+      ]
+    },
+    "tf-t2-002": {
+      "e": "Saving the plan to a file and applying it guarantees that exactly that plan is executed.",
+      "n": [
+        "Correct.",
+        "Does not guarantee it.",
+        "Skips approval.",
+        "Destructive."
+      ]
+    },
+    "tf-t2-003": {
+      "e": "validate checks the configuration locally for syntax and consistency; fmt only formats.",
+      "n": [
+        "Correct.",
+        "Creates resources.",
+        "Syncs state with the real world.",
+        "Imports an existing resource."
+      ]
+    },
+    "tf-t2-004": {
+      "e": "destroy plans and applies deletion of all resources tracked in state.",
+      "n": [
+        "Correct.",
+        "Does not exist.",
+        "Validation.",
+        "Formatting."
+      ]
+    },
+    "tf-t3-001": {
+      "e": "sensitive hides the value in plan and output, but it is still stored in state.",
+      "n": [
+        "Correct.",
+        "Sets the type.",
+        "Sets a default.",
+        "Input validation."
+      ]
+    },
+    "tf-t3-002": {
+      "e": "for_each creates one instance per element with a stable key identity, unlike count which is index-based.",
+      "n": [
+        "Correct.",
+        "Fragile indexes when removing a middle element.",
+        "Explicit dependency.",
+        "Provider selection."
+      ]
+    },
+    "tf-t3-003": {
+      "e": "A data block reads existing information without managing its lifecycle.",
+      "n": [
+        "Correct.",
+        "There is a difference.",
+        "Reversed.",
+        "Reversed."
+      ]
+    },
+    "tf-t3-004": {
+      "e": "prevent_destroy makes any plan that would delete the resource fail with an error.",
+      "n": [
+        "Correct.",
+        "Creates the new one before destroying the old.",
+        "Ignores changes.",
+        "Removes the resource."
+      ]
+    },
+    "tf-t3-005": {
+      "e": "concat joins lists, merge combines maps, join builds a string.",
+      "n": [
+        "Correct.",
+        "For maps.",
+        "Reads a map value.",
+        "Builds a string."
+      ]
+    },
+    "tf-t3-006": {
+      "e": "Terraform builds a dependency graph from references; depends_on is for hidden dependencies.",
+      "n": [
+        "Correct.",
+        "Files are loaded together.",
+        "Unrelated.",
+        "Unrelated."
+      ]
+    },
+    "tf-t4-001": {
+      "e": "Module outputs are available as module.<name>.<output>.",
+      "n": [
+        "Correct.",
+        "Variables pass values in.",
+        "Internal.",
+        "Unrelated."
+      ]
+    },
+    "tf-t4-002": {
+      "e": "Modules can come from public/private registries, Git or a local path.",
+      "n": [
+        "Correct.",
+        "There are others.",
+        "There are others.",
+        "There are."
+      ]
+    },
+    "tf-t4-003": {
+      "e": "The version argument constrains module versions from registry sources.",
+      "n": [
+        "Correct.",
+        "No.",
+        "Formatting.",
+        "No."
+      ]
+    },
+    "tf-t4-004": {
+      "e": "A local source (./modules/x) lets you split configuration into reusable components.",
+      "n": [
+        "Correct.",
+        "No.",
+        "No.",
+        "It exists."
+      ]
+    },
+    "tf-t5-001": {
+      "e": "A remote backend (e.g. S3 with locking, or HCP) shares state and locks it during operations.",
+      "n": [
+        "Correct.",
+        "Not the point.",
+        "No.",
+        "No."
+      ]
+    },
+    "tf-t5-002": {
+      "e": "state rm stops managing the resource; the real resource keeps existing.",
+      "n": [
+        "Correct.",
+        "That is destroy.",
+        "No.",
+        "That is import."
+      ]
+    },
+    "tf-t5-003": {
+      "e": "import links an existing resource to an address in the configuration and state.",
+      "n": [
+        "Correct.",
+        "Updates status.",
+        "Formatting.",
+        "Deletes."
+      ]
+    },
+    "tf-t5-004": {
+      "e": "Each workspace holds its own state (default is the initial one).",
+      "n": [
+        "Correct.",
+        "No.",
+        "No.",
+        "No."
+      ]
+    },
+    "tf-t6-001": {
+      "e": "HCP Terraform supports Sentinel and OPA to evaluate plans before apply.",
+      "n": [
+        "Correct.",
+        "Formatting.",
+        "No.",
+        "Does not scale."
+      ]
+    },
+    "tf-t6-002": {
+      "e": "Remote runs give managed state, locking, access control and a central run log.",
+      "n": [
+        "Correct.",
+        "No.",
+        "No.",
+        "There is."
+      ]
+    },
+    "tf-t6-003": {
+      "e": "Sensitive variables are stored encrypted; dynamic credentials (OIDC) avoid long-lived keys.",
+      "n": [
+        "Correct.",
+        "Exposes them.",
+        "Exposes them.",
+        "Exposes them."
+      ]
+    }
+  }
+}

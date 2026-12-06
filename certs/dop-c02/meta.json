@@ -1,0 +1,236 @@
+{
+  "id": "dop-c02",
+  "name": "AWS Certified DevOps Engineer – Professional",
+  "short": "AWS DOP-C02",
+  "exam": {
+    "questions": 75,
+    "minutes": 180,
+    "passingScore": 750,
+    "scale": "100-1000"
+  },
+  "domains": [
+    {
+      "id": "d1",
+      "name": "SDLC Automation",
+      "nameHe": "אוטומציית SDLC",
+      "weight": 0.22
+    },
+    {
+      "id": "d2",
+      "name": "Configuration Management and IaC",
+      "nameHe": "ניהול קונפיגורציה ו-IaC",
+      "weight": 0.17
+    },
+    {
+      "id": "d3",
+      "name": "Resilient Cloud Solutions",
+      "nameHe": "פתרונות ענן עמידים",
+      "weight": 0.15
+    },
+    {
+      "id": "d4",
+      "name": "Monitoring and Logging",
+      "nameHe": "ניטור ולוגים",
+      "weight": 0.15
+    },
+    {
+      "id": "d5",
+      "name": "Incident and Event Response",
+      "nameHe": "תגובה לאירועים ותקלות",
+      "weight": 0.14
+    },
+    {
+      "id": "d6",
+      "name": "Security and Compliance",
+      "nameHe": "אבטחה ותאימות",
+      "weight": 0.17
+    }
+  ],
+  "questionFiles": [
+    "questions/d1.json",
+    "questions/d2.json",
+    "questions/d3.json",
+    "questions/d4.json",
+    "questions/d5.json",
+    "questions/d6.json"
+  ],
+  "flashcards": "flashcards.json",
+  "compare": "compare.json",
+  "i18n": {
+    "en": "en.json"
+  },
+  "plan": [
+    {
+      "title": "CI/CD",
+      "focus": "CodeBuild, CodeDeploy, CodePipeline ואסטרטגיות פריסה",
+      "services": [
+        "CodePipeline",
+        "CodeBuild",
+        "CodeDeploy",
+        "ECR"
+      ],
+      "domains": [
+        "d1"
+      ],
+      "tasks": [
+        "Blue/green, canary, rolling ו-in-place",
+        "buildspec.yml ו-appspec.yml",
+        "pipeline cross-account",
+        "שערי איכות וסריקת תמונות"
+      ]
+    },
+    {
+      "title": "IaC וקונפיגורציה",
+      "focus": "CloudFormation, StackSets, Systems Manager, AppConfig",
+      "services": [
+        "CloudFormation",
+        "Systems Manager",
+        "AppConfig",
+        "Service Catalog"
+      ],
+      "domains": [
+        "d2"
+      ],
+      "tasks": [
+        "Change sets, drift, DeletionPolicy",
+        "StackSets ו-Organizations",
+        "Patch Manager ו-State Manager",
+        "feature flags עם AppConfig"
+      ]
+    },
+    {
+      "title": "עמידות",
+      "focus": "Multi-AZ, Multi-Region, Auto Scaling ו-DR",
+      "services": [
+        "Auto Scaling",
+        "Route 53",
+        "Aurora",
+        "DynamoDB",
+        "ELB"
+      ],
+      "domains": [
+        "d3"
+      ],
+      "tasks": [
+        "Route 53 routing ו-health checks",
+        "Instance refresh ו-lifecycle hooks",
+        "Aurora Global ו-DynamoDB Global Tables",
+        "אסטרטגיות DR ו-RPO/RTO"
+      ]
+    },
+    {
+      "title": "ניטור ולוגים",
+      "focus": "CloudWatch, X-Ray, CloudTrail",
+      "services": [
+        "CloudWatch",
+        "X-Ray",
+        "CloudTrail"
+      ],
+      "domains": [
+        "d4"
+      ],
+      "tasks": [
+        "Metric math ו-composite alarms",
+        "Logs Insights ו-subscription filters",
+        "X-Ray service map",
+        "CloudTrail Lake ו-validation"
+      ]
+    },
+    {
+      "title": "תגובה לאירועים",
+      "focus": "EventBridge, Config, Step Functions, Systems Manager Automation",
+      "services": [
+        "EventBridge",
+        "Config",
+        "Step Functions",
+        "SNS",
+        "Systems Manager"
+      ],
+      "domains": [
+        "d5"
+      ],
+      "tasks": [
+        "EventBridge patterns",
+        "Config rules ו-remediation",
+        "Lifecycle hooks",
+        "תזמור תגובה ב-Step Functions"
+      ]
+    },
+    {
+      "title": "אבטחה ותאימות",
+      "focus": "SCP, KMS, Secrets Manager, Security Hub, Control Tower",
+      "services": [
+        "Organizations",
+        "KMS",
+        "Secrets Manager",
+        "Security Hub",
+        "GuardDuty",
+        "Control Tower"
+      ],
+      "domains": [
+        "d6"
+      ],
+      "tasks": [
+        "SCP ו-permission boundaries",
+        "KMS key policies",
+        "rotation של סודות",
+        "aggregation ב-Security Hub"
+      ]
+    },
+    {
+      "title": "חזרה ומבחנים",
+      "focus": "מבחנים מלאים וחיזוק חולשות",
+      "services": [],
+      "domains": [
+        "d1",
+        "d2",
+        "d3",
+        "d4",
+        "d5",
+        "d6"
+      ],
+      "tasks": [
+        "מבחן מלא כל יומיים",
+        "לחזור על כל הטעויות",
+        "מבחן תרגול רשמי ב-Skill Builder",
+        "לגשת למבחן כשהמוכנות יציבה מעל 80%"
+      ]
+    }
+  ],
+  "docs": {
+    "CodePipeline": "https://docs.aws.amazon.com/codepipeline/",
+    "CodeBuild": "https://docs.aws.amazon.com/codebuild/",
+    "CodeDeploy": "https://docs.aws.amazon.com/codedeploy/",
+    "CodeCommit": "https://docs.aws.amazon.com/codecommit/",
+    "CloudFormation": "https://docs.aws.amazon.com/cloudformation/",
+    "Systems Manager": "https://docs.aws.amazon.com/systems-manager/",
+    "CloudWatch": "https://docs.aws.amazon.com/cloudwatch/",
+    "EventBridge": "https://docs.aws.amazon.com/eventbridge/",
+    "Config": "https://docs.aws.amazon.com/config/",
+    "Lambda": "https://docs.aws.amazon.com/lambda/",
+    "ECS": "https://docs.aws.amazon.com/ecs/",
+    "ECR": "https://docs.aws.amazon.com/ecr/",
+    "Auto Scaling": "https://docs.aws.amazon.com/autoscaling/",
+    "ELB": "https://docs.aws.amazon.com/elasticloadbalancing/",
+    "Route 53": "https://docs.aws.amazon.com/route53/",
+    "Secrets Manager": "https://docs.aws.amazon.com/secretsmanager/",
+    "KMS": "https://docs.aws.amazon.com/kms/",
+    "IAM": "https://docs.aws.amazon.com/iam/",
+    "Organizations": "https://docs.aws.amazon.com/organizations/",
+    "Control Tower": "https://docs.aws.amazon.com/controltower/",
+    "GuardDuty": "https://docs.aws.amazon.com/guardduty/",
+    "Security Hub": "https://docs.aws.amazon.com/securityhub/",
+    "CloudTrail": "https://docs.aws.amazon.com/cloudtrail/",
+    "X-Ray": "https://docs.aws.amazon.com/xray/",
+    "S3": "https://docs.aws.amazon.com/s3/",
+    "Elastic Beanstalk": "https://docs.aws.amazon.com/elasticbeanstalk/",
+    "SNS": "https://docs.aws.amazon.com/sns/",
+    "Step Functions": "https://docs.aws.amazon.com/step-functions/",
+    "Inspector": "https://docs.aws.amazon.com/inspector/",
+    "Service Catalog": "https://docs.aws.amazon.com/servicecatalog/",
+    "AppConfig": "https://docs.aws.amazon.com/appconfig/",
+    "RDS": "https://docs.aws.amazon.com/rds/",
+    "Aurora": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/",
+    "DynamoDB": "https://docs.aws.amazon.com/dynamodb/"
+  }
+}

@@ -1,0 +1,6 @@
+[
+{"id": "tf-t5-001", "d": "t5", "s": ["State", "Backends"], "q": "מדוע מומלץ remote backend עם locking לעבודת צוות?", "o": ["מונע שינויים מקבילים ומשתף state", "מאיץ apply", "מצפין providers", "מחליף את init"], "a": [0], "e": "Remote backend (למשל S3 + DynamoDB lock, או HCP) משתף state ונועל בזמן פעולה.", "n": ["נכון.", "לא העיקר.", "לא.", "לא."]},
+{"id": "tf-t5-002", "d": "t5", "s": ["State"], "q": "מה עושה terraform state rm?", "o": ["מסיר משאב מה-state בלי למחוק אותו בעולם האמיתי", "מוחק את המשאב", "מנקה את ה-backend", "מייבא משאב"], "a": [0], "e": "state rm מפסיק לנהל את המשאב; המשאב עצמו נשאר קיים.", "n": ["נכון.", "זה destroy.", "לא.", "זה import."]},
+{"id": "tf-t5-003", "d": "t5", "s": ["Import"], "q": "כיצד מכניסים משאב קיים לניהול של Terraform?", "o": ["import (פקודה או import block) עם כתובת המשאב וה-ID", "terraform refresh", "terraform fmt", "destroy"], "a": [0], "e": "import מקשר משאב קיים לכתובת בקונפיגורציה ול-state.", "n": ["נכון.", "מעדכן מצב.", "פורמט.", "מוחק."]},
+{"id": "tf-t5-004", "d": "t5", "s": ["Workspaces"], "q": "מה workspaces מאפשרים ב-CLI?", "o": ["כמה state נפרדים לאותה קונפיגורציה", "כמה providers", "כמה קבצי tf", "הצפנת state"], "a": [0], "e": "כל workspace מחזיק state משלו (default הוא ברירת המחדל).", "n": ["נכון.", "לא.", "לא.", "לא."]}
+]

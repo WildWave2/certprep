@@ -1,0 +1,305 @@
+{
+  "plan": [
+    {
+      "title": "CI/CD",
+      "focus": "CodeBuild, CodeDeploy, CodePipeline and deployment strategies",
+      "tasks": [
+        "Blue/green, canary, rolling and in-place",
+        "buildspec.yml and appspec.yml",
+        "Cross-account pipelines",
+        "Quality gates and image scanning"
+      ]
+    },
+    {
+      "title": "IaC and configuration",
+      "focus": "CloudFormation, StackSets, Systems Manager, AppConfig",
+      "tasks": [
+        "Change sets, drift, DeletionPolicy",
+        "StackSets and Organizations",
+        "Patch Manager and State Manager",
+        "Feature flags with AppConfig"
+      ]
+    },
+    {
+      "title": "Resilience",
+      "focus": "Multi-AZ, multi-Region, Auto Scaling and DR",
+      "tasks": [
+        "Route 53 routing and health checks",
+        "Instance refresh and lifecycle hooks",
+        "Aurora Global and DynamoDB Global Tables",
+        "DR strategies and RPO/RTO"
+      ]
+    },
+    {
+      "title": "Monitoring and logging",
+      "focus": "CloudWatch, X-Ray, CloudTrail",
+      "tasks": [
+        "Metric math and composite alarms",
+        "Logs Insights and subscription filters",
+        "X-Ray service map",
+        "CloudTrail Lake and validation"
+      ]
+    },
+    {
+      "title": "Incident response",
+      "focus": "EventBridge, Config, Step Functions, SSM Automation",
+      "tasks": [
+        "EventBridge patterns",
+        "Config rules and remediation",
+        "Lifecycle hooks",
+        "Response orchestration with Step Functions"
+      ]
+    },
+    {
+      "title": "Security and compliance",
+      "focus": "SCPs, KMS, Secrets Manager, Security Hub, Control Tower",
+      "tasks": [
+        "SCPs and permission boundaries",
+        "KMS key policies",
+        "Secrets rotation",
+        "Security Hub aggregation"
+      ]
+    },
+    {
+      "title": "Review and exams",
+      "focus": "Full exams and fixing weak areas",
+      "tasks": [
+        "A full exam every other day",
+        "Review every mistake",
+        "Official practice exam in Skill Builder",
+        "Sit the exam when readiness is stable above 80%"
+      ]
+    }
+  ],
+  "flash": {
+    "0": "Canary: small percentage then the rest. Linear: equal increments at fixed intervals.",
+    "1": "An SCP limits the maximum permissions and grants none. An IAM policy grants permissions.",
+    "2": "Delete, Retain or Snapshot when a resource is removed.",
+    "3": "Deploy a template to many accounts and Regions. Service-managed integrates with Organizations.",
+    "4": "Holds an instance in Pending:Wait or Terminating:Wait for custom actions.",
+    "5": "Config: configuration state and history. CloudTrail: who called which API and when.",
+    "6": "RPO: how much data loss is acceptable. RTO: how long downtime is acceptable.",
+    "7": "Distributed tracing and a service map to find bottlenecks."
+  },
+  "compare": {
+    "אסטרטגיות פריסה": "Blue/green swaps the whole environment; canary exposes a small percentage first."
+  },
+  "questions": {
+    "dop-d1-001": {
+      "e": "CodeDeploy supports Lambda deployments by shifting traffic between versions via an alias. Canary10Percent10Minutes sends 10% first and the rest after 10 minutes; attached alarms trigger an automatic rollback to the previous alias target.",
+      "n": [
+        "Correct: built-in canary plus automatic rollback on alarm.",
+        "Manual, not automatic and error-prone.",
+        "A manual approval does not shift traffic gradually.",
+        "UpdatePolicy does not give you canary with alarms in this way; use CodeDeploy."
+      ]
+    },
+    "dop-d1-002": {
+      "e": "CodeBuild supports caching: S3 cache (shared across builds) and local cache (source, Docker layer, custom). Caching the dependency directory avoids re-downloading.",
+      "n": [
+        "A bigger instance may help a little but does not fix repeated downloads.",
+        "Correct.",
+        "Adds operations and does not solve caching.",
+        "Without install the build would fail."
+      ]
+    },
+    "dop-d1-003": {
+      "e": "Cross-account deployment needs a role in the target account that the pipeline assumes, plus access to the artifact bucket and the customer managed KMS key encrypting artifacts.",
+      "n": [
+        "Long-lived keys are an anti-pattern.",
+        "Correct.",
+        "Not required and does not solve artifact sharing.",
+        "Exposes artifacts; never do this."
+      ]
+    },
+    "dop-d1-004": {
+      "e": "ECR image scanning (enhanced scanning via Inspector) produces findings; an EventBridge rule can stop the pipeline or block promotion on critical findings.",
+      "n": [
+        "Does not scale.",
+        "Correct: an automated quality gate.",
+        "Compression is unrelated.",
+        "The latest tag is not a security control and hurts traceability."
+      ]
+    },
+    "dop-d2-001": {
+      "e": "A change set previews which resources will be replaced. DeletionPolicy: Snapshot (or Retain) preserves data when the resource is removed.",
+      "n": [
+        "Risky.",
+        "Correct.",
+        "Disabling rollback does not protect data.",
+        "Deleting removes everything."
+      ]
+    },
+    "dop-d2-002": {
+      "e": "StackSets with service-managed permissions integrate with Organizations and can deploy automatically to OUs, including accounts that join later.",
+      "n": [
+        "Correct.",
+        "Unmanaged and misses new accounts.",
+        "Nested stacks organize templates within one account.",
+        "Change sets preview updates."
+      ]
+    },
+    "dop-d2-003": {
+      "e": "Systems Manager with the SSM Agent provides Run Command, Patch Manager and Session Manager, including on-premises via hybrid activations.",
+      "n": [
+        "Correct.",
+        "An app deployment platform, not fleet management.",
+        "App deployment, not OS patching.",
+        "Backup."
+      ]
+    },
+    "dop-d2-004": {
+      "e": "AppConfig is built for dynamic configuration and feature flags: validators, gradual rollout and automatic rollback on alarm.",
+      "n": [
+        "Correct.",
+        "A change requires an update and deployment.",
+        "No gradual rollout or rollback.",
+        "For secrets, not feature flags."
+      ]
+    },
+    "dop-d3-001": {
+      "e": "Failover routing with a health check on the primary automatically switches to the secondary record when the check fails.",
+      "n": [
+        "Correct.",
+        "Without health checks traffic keeps going to the failed endpoint.",
+        "Latency routing optimizes performance, not dedicated failover.",
+        "Slow and error-prone."
+      ]
+    },
+    "dop-d3-002": {
+      "e": "Instance refresh replaces instances in batches using the new launch template while keeping a minimum healthy percentage.",
+      "n": [
+        "Correct.",
+        "Causes downtime.",
+        "Complete outage.",
+        "Destructive."
+      ]
+    },
+    "dop-d3-003": {
+      "e": "Aurora Global Database replicates to secondary Regions with sub-second lag, and promoting a secondary takes about a minute or less.",
+      "n": [
+        "Correct.",
+        "RPO of hours to a day.",
+        "No resilience.",
+        "Unreliable."
+      ]
+    },
+    "dop-d3-004": {
+      "e": "Global Tables provide managed multi-Region multi-active replication.",
+      "n": [
+        "Correct.",
+        "Restore, not active-active.",
+        "A cache.",
+        "Streams are not managed cross-Region replication."
+      ]
+    },
+    "dop-d4-001": {
+      "e": "Metric math lets you compute an expression like HTTPCode_Target_5XX_Count / RequestCount and alarm on it.",
+      "n": [
+        "Correct.",
+        "Unrelated to app errors.",
+        "API call logging.",
+        "Network traffic, not HTTP errors."
+      ]
+    },
+    "dop-d4-002": {
+      "e": "Subscription filters can ship logs to a Kinesis/Firehose destination in a central account; cross-account observability is another option.",
+      "n": [
+        "Correct.",
+        "Does not scale.",
+        "No.",
+        "No."
+      ]
+    },
+    "dop-d4-003": {
+      "e": "X-Ray shows end-to-end traces and a service map with per-component latency.",
+      "n": [
+        "Correct.",
+        "API auditing.",
+        "Configuration history.",
+        "Costs."
+      ]
+    },
+    "dop-d4-004": {
+      "e": "CloudTrail records API calls; log file validation proves integrity and Object Lock (WORM) prevents deletion.",
+      "n": [
+        "Correct.",
+        "Metrics.",
+        "Traffic.",
+        "Recommendations."
+      ]
+    },
+    "dop-d5-001": {
+      "e": "CloudTrail API events reach EventBridge, which triggers automated remediation and a notification.",
+      "n": [
+        "Correct.",
+        "Slow.",
+        "Unrelated.",
+        "Not real time."
+      ]
+    },
+    "dop-d5-002": {
+      "e": "Config rules detect non-compliance and a remediation action via SSM Automation fixes it.",
+      "n": [
+        "Correct.",
+        "Display only.",
+        "Costs.",
+        "Manual."
+      ]
+    },
+    "dop-d5-003": {
+      "e": "A lifecycle hook holds the instance in a Wait state so you can collect logs or investigate before termination.",
+      "n": [
+        "Correct.",
+        "Hides problems.",
+        "Unrelated.",
+        "Destructive."
+      ]
+    },
+    "dop-d5-004": {
+      "e": "Step Functions orchestrates workflows with retry, catch and human approval (callback pattern).",
+      "n": [
+        "Correct.",
+        "Messaging only.",
+        "Limited to 15 minutes and hard to maintain.",
+        "A queue, not orchestration."
+      ]
+    },
+    "dop-d6-001": {
+      "e": "Secrets Manager rotates secrets automatically with a Lambda function and integrates with RDS.",
+      "n": [
+        "Correct.",
+        "Not rotated or secure.",
+        "Static.",
+        "Not suitable."
+      ]
+    },
+    "dop-d6-002": {
+      "e": "An SCP sets a permission ceiling for accounts; even an account admin cannot exceed it.",
+      "n": [
+        "Correct.",
+        "Can be bypassed by the account admin.",
+        "Unrelated.",
+        "Unrelated."
+      ]
+    },
+    "dop-d6-003": {
+      "e": "Security Hub aggregates findings across services and accounts, with a delegated administrator in Organizations.",
+      "n": [
+        "Correct.",
+        "Manual.",
+        "Does not aggregate security findings.",
+        "Costs."
+      ]
+    },
+    "dop-d6-004": {
+      "e": "SSE-KMS with a customer managed key gives control over the key policy, rotation and a CloudTrail record of each use.",
+      "n": [
+        "Correct.",
+        "S3-managed key; no per-use audit.",
+        "No.",
+        "No control."
+      ]
+    }
+  }
+}

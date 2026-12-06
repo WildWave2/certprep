@@ -1,0 +1,27 @@
+[
+ {
+  "front": "init → plan → apply",
+  "back": "init מכין, plan מציג שינויים, apply מבצע."
+ },
+ {
+  "front": "count מול for_each",
+  "back": "for_each שומר זהות לפי מפתח; count לפי אינדקס."
+ },
+ {
+  "front": "State",
+  "back": "קובץ שממפה קונפיגורציה למשאבים אמיתיים. מכיל גם ערכים רגישים.",
+  "note": "sensitive לא מצפין את ה-state"
+ },
+ {
+  "front": "prevent_destroy",
+  "back": "מונע מחיקה של משאב דרך lifecycle."
+ },
+ {
+  "front": "state rm מול destroy",
+  "back": "state rm מפסיק לנהל; destroy מוחק בפועל."
+ },
+ {
+  "front": "Workspace",
+  "back": "state נפרד לאותה קונפיגורציה."
+ }
+]
