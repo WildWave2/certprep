@@ -200,6 +200,7 @@ const qNotes = q => EN()?.questions?.[q.id]?.n ?? q.n;
 const planWeek = i => { const w = C.plan[i], o = EN()?.plan?.[i]; return o ? { ...w, ...o } : w; };
 const flashNote = (c, i) => EN()?.flash?.[i] ?? c.note;
 const cmpNote = tb => EN()?.compare?.[tb.title] ?? tb.note;
+const certStats = c => (lang() !== 'he' && c['stats' + lang().charAt(0).toUpperCase() + lang().slice(1)]) || c.stats;
 const certDesc = c => (lang() !== 'he' && c['desc' + lang().charAt(0).toUpperCase() + lang().slice(1)]) || c.desc;
 
 function applyLang() {
@@ -762,6 +763,7 @@ function closeSheet() { $('#sheet').classList.add('hidden'); }
 function openCertPicker() {
   sheet(`<h2 style="margin-top:0">${t('cert.pick')}</h2>${CERTS.map(c => `<button class="tile" data-cert="${c.id}" style="margin-bottom:8px">
     <div class="row between"><div class="t">${esc(c.name)}</div>${c.id === C.id ? `<span style="color:var(--accent)">${icon('check')}</span>` : ''}</div>
+    <div class="s">${esc(certStats(c) || '')}</div>
     <div class="s">${esc(certDesc(c) || '')}</div></button>`).join('')}
     <p class="muted small">${t('cert.add')}</p>`);
   document.querySelectorAll('[data-cert]').forEach(b => b.onclick = async () => { closeSheet(); await openCert(b.dataset.cert); go('home'); });
