@@ -1,5 +1,5 @@
 // Service worker: app works offline. Bump VERSION when you change files.
-const VERSION = 'certprep-v2';
+const VERSION = 'certprep-v3';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.json',
   'icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-512.png', 'certs/index.json'];
 

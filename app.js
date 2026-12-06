@@ -184,12 +184,12 @@ function render() {
 // Readiness dial. The short tick marks the 80% target and is drawn on every dial.
 function ring(value, label, size = 132) {
   const sw = 8, cx = size / 2, r = cx - sw - 2, c = 2 * Math.PI * r, v = Math.max(0, Math.min(1, value));
-  const col = v >= 0.8 ? 'var(--good)' : 'var(--accent)';
+  const col = v >= 0.8 ? 'var(--good)' : 'var(--blue)';
   const a = 0.8 * 2 * Math.PI - Math.PI / 2, r1 = r - sw / 2 - 3, r2 = r + sw / 2 + 3;
   const p = x => x.toFixed(1);
   return `<div class="ring" style="width:${size}px;height:${size}px"><svg width="${size}" height="${size}" aria-hidden="true">
     <g transform="rotate(-90 ${cx} ${cx})" fill="none" stroke-width="${sw}">
-      <circle cx="${cx}" cy="${cx}" r="${r}" stroke="var(--raised)"/>
+      <circle cx="${cx}" cy="${cx}" r="${r}" stroke="var(--track)"/>
       ${v > 0 ? `<circle cx="${cx}" cy="${cx}" r="${r}" stroke="${col}" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c * (1 - v)}"/>` : ''}
     </g>
     <line x1="${p(cx + r1 * Math.cos(a))}" y1="${p(cx + r1 * Math.sin(a))}" x2="${p(cx + r2 * Math.cos(a))}" y2="${p(cx + r2 * Math.sin(a))}" stroke="var(--text)" stroke-width="2" stroke-linecap="round"/></svg>
@@ -215,7 +215,7 @@ function renderHome() {
     <button class="tile big" id="mission">
       <div class="row between"><div class="t">${icon('target')}משימת היום</div><div class="muted small mono">${Math.min(doneToday, DAILY_GOAL)}/${DAILY_GOAL}</div></div>
       <div class="s">${due ? `${due} שאלות לחזרה, ועוד ` : ''}שאלות לפי החולשות שלך</div>
-      <div class="bar" style="margin-top:12px"><i class="hi" style="width:${Math.min(100, doneToday / DAILY_GOAL * 100)}%"></i></div>
+      <div class="bar" style="margin-top:12px"><i style="width:${Math.min(100, doneToday / DAILY_GOAL * 100)}%"></i></div>
     </button>
     <div class="grid2" style="margin-top:12px">
       <button class="tile" id="sprint"><div class="t">${icon('zap')}ספרינט</div><div class="s">10 שאלות מהירות</div></button>
