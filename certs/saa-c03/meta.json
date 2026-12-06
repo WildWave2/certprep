@@ -12,6 +12,7 @@
   "questionFiles": ["questions/d1-secure.json", "questions/d2-resilient.json", "questions/d3-performance.json", "questions/d4-cost.json"],
   "flashcards": "flashcards.json",
   "compare": "compare.json",
+  "i18n": { "en": "en.json" },
   "plan": [
     { "title": "זהויות והרשאות", "focus": "IAM, Organizations, KMS – הבסיס של התחום הכי כבד במבחן (30%)",
       "services": ["IAM", "Organizations", "KMS", "Secrets Manager", "Cognito", "STS"], "domains": [],

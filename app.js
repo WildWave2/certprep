@@ -6,18 +6,168 @@ const DAY = 86400000;
 const SRS_DAYS = [0, 1, 3, 7, 14, 30];        // Leitner box -> days until next review
 const DAILY_GOAL = 20;
 
+/* ---------- i18n ---------- */
+// Add a language: add a block here, an option in LANGS, and an "i18n" file per certification (see README).
+const LANGS = { he: { label: 'עברית', short: 'עב', dir: 'rtl', locale: 'he-IL' }, en: { label: 'English', short: 'EN', dir: 'ltr', locale: 'en-GB' } };
+const DICT = {
+  he: {
+    'tab.home': 'בית', 'tab.practice': 'תרגול', 'tab.learn': 'למידה', 'tab.progress': 'התקדמות',
+    'aria.cert': 'בחירת תעודה', 'aria.settings': 'הגדרות', 'aria.exit': 'יציאה', 'aria.delete': 'מחיקה',
+    'language': 'שפה',
+    'home.ready': 'מוכנות', 'home.days': 'ימים למבחן', 'home.streak': 'ימי לימוד ברצף',
+    'home.hintOk': 'מעל היעד של 80%. הצעד הבא הוא מבחנים מלאים',
+    'home.hintTarget': 'הקו בטבעת מסמן יעד של 80% לפני המבחן',
+    'home.hintNone': 'מדד המוכנות יופיע אחרי כמה תשובות',
+    'home.mission': 'משימת היום',
+    'home.missionDue': '{n} שאלות לחזרה, ועוד שאלות לפי החולשות שלך',
+    'home.missionNoDue': 'שאלות לפי החולשות שלך',
+    'home.sprintSub': '10 שאלות מהירות',
+    'home.examSub': '{q} שאלות · {m} דק׳',
+    'home.thisWeek': 'השבוע בתוכנית', 'home.weak': 'נקודות חולשה', 'home.answers': '{n} תשובות', 'go': 'לתרגול',
+    'week': 'שבוע {n}',
+    'sprint': 'ספרינט', 'exam': 'מבחן מלא',
+    'practice.title': 'תרגול', 'practice.sprintSub': '10 שאלות', 'practice.long': 'סשן ארוך', 'practice.longSub': '25 שאלות',
+    'practice.review': 'חזרה', 'practice.dueSub': '{n} מחכות', 'practice.mistakes': 'רק טעויות', 'practice.mistakesSub': '{n} שאלות',
+    'practice.examSub': '{q} שאלות · {m} דקות · בלי משוב עד הסוף, כמו במבחן',
+    'practice.byDomain': 'לפי תחום', 'practice.pctExam': '{p}% מהמבחן', 'practice.byService': 'לפי שירות',
+    'practice.heatNote': 'הנקודה מראה רמת שליטה: ירוק, צהוב או אדום. בלי נקודה צבעונית, עוד לא תורגל. {n} שאלות בבנק',
+    'title.mission': 'משימת היום', 'title.mistakes': 'טעויות', 'title.review': 'סקירה',
+    'learn.title': 'למידה', 'seg.plan': 'תוכנית', 'seg.flash': 'כרטיסיות', 'seg.compare': 'השוואות',
+    'plan.intro': 'התוכנית מתחילה ב-{d} (אפשר לשנות בהגדרות). השבועות האחרונים מוקדשים למבחנים מלאים.',
+    'plan.mark': 'סימון שבוע {n}', 'plan.practice': 'תרגול נושאי השבוע',
+    'flash.none': 'אין כרטיסיות לתעודה הזו.',
+    'flash.intro': 'מילות מפתח שחוזרות בשאלות, והשירות שהן מכוונות אליו. לחיצה על הכרטיס הופכת אותו. {k}/{n} נלמדו.',
+    'flash.no': 'לא ידעתי', 'flash.yes': 'ידעתי', 'flash.show': 'הצגת תשובה',
+    'cmp.none': 'אין טבלאות לתעודה הזו.',
+    'progress.title': 'התקדמות', 'progress.answers': 'תשובות', 'progress.accuracy': 'דיוק כללי', 'progress.avg': 'זמן ממוצע לשאלה', 'progress.seen': 'שאלות שנראו',
+    'progress.byDomain': 'לפי תחום', 'progress.coverage': 'כיסוי {p}%',
+    'progress.barNote': 'הקו בכל פס מסמן יעד של 80%. הפס הכתום הוא התחום החלש ביותר',
+    'progress.svcMap': 'מפת שירותים', 'progress.svcNote': 'לחיצה על שירות פותחת תרגול ממוקד.',
+    'progress.slow': 'נושאים שלוקחים זמן', 'progress.slowNote': 'במבחן יש בערך 2 דקות לשאלה',
+    'progress.exams': 'מבחנים מלאים', 'progress.examLine': '{d} · {n} שאלות · ', 'progress.noExams': 'עוד לא בוצע מבחן מלא',
+    'progress.official': 'ציונים ממבחני תרגול רשמיים',
+    'progress.officialNote': 'אפשר לרשום כאן ציונים מ-AWS Skill Builder או ממקור רשמי אחר. הם נכנסים לחישוב המוכנות.',
+    'progress.source': 'מקור', 'progress.add': 'הוספת ציון', 'progress.enterPct': 'הכנס אחוז בין 0 ל-100', 'progress.officialDefault': 'מבחן רשמי',
+    'quiz.none': 'אין שאלות מתאימות כרגע',
+    'confirm.title': 'מבחן מלא',
+    'confirm.body': '{n} שאלות · {m} דקות. כמו במבחן האמיתי: אין משוב עד הסוף, אפשר לסמן שאלות לחזרה ולדלג.',
+    'confirm.short': 'יש כרגע {n} שאלות בבנק, אז המבחן מקוצר וגם הזמן הותאם.',
+    'confirm.flagNote': 'שאלות שתסמן בדגל ייחשבו "ניחוש" גם אם תענה נכון.',
+    'confirm.start': 'התחל', 'confirm.cancel': 'ביטול',
+    'quiz.nav': 'ניווט', 'quiz.flag': 'סימון לחזרה', 'quiz.flagged': 'מסומנת',
+    'quiz.prev': 'הקודמת', 'quiz.next': 'הבאה', 'quiz.finish': 'סיום והגשה', 'quiz.check': 'בדוק ({a}/{b})', 'quiz.summary': 'סיכום',
+    'quiz.leaveExam': 'לצאת מהמבחן? ההתקדמות במבחן תאבד.', 'quiz.endSession': 'לסיים את הסשן?',
+    'quiz.unanswered': 'יש {n} שאלות בלי תשובה מלאה. להגיש?', 'quiz.submit': 'להגיש את המבחן?',
+    'quiz.correct': 'נכון', 'quiz.wrong': 'לא נכון', 'quiz.sure': 'הייתי בטוח', 'quiz.guessed': 'ניחשתי',
+    'sum.title': '{t} – סיכום', 'sum.high': 'מעל היעד',
+    'sum.mid': 'קרוב ליעד. שאלות שנענו לא נכון יחזרו מחר',
+    'sum.low': 'השאלות האלה יחזרו בקרוב, וכך החזרה המרווחת עובדת',
+    'sum.svc': 'שירותים שבהם הייתה טעות', 'sum.again': 'סשן נוסף', 'sum.back': 'חזרה',
+    'res.timeUp': 'הזמן נגמר', 'res.title': 'תוצאות המבחן', 'res.ready': 'מוכן', 'res.border': 'על הגבול', 'res.notYet': 'עוד לא',
+    'res.time': 'זמן:', 'res.safe': 'יעד בטוח: 80% ומעלה', 'res.strengthen': 'שירותים לחיזוק', 'res.review': 'סקירת שאלות',
+    'res.legend': 'ירוק: נכון. אדום: טעות. מסגרת צהובה: סומנה לחזרה', 'res.done': 'סיום', 'res.back': 'חזרה לתוצאות',
+    'cert.pick': 'בחירת תעודה', 'cert.add': 'להוספת תעודה: יוצרים תיקייה ב-certs/ ומוסיפים אותה ל-certs/index.json (פירוט ב-README).',
+    'set.title': 'הגדרות', 'set.examDate': 'תאריך המבחן', 'set.startDate': 'תאריך התחלת התוכנית', 'set.save': 'שמירה',
+    'set.backup': 'גיבוי', 'set.backupNote': 'כל ההתקדמות נשמרת רק במכשיר הזה. כדאי לייצא גיבוי מדי פעם, או לפני שמחליפים טלפון.',
+    'set.export': 'ייצוא גיבוי', 'set.import': 'ייבוא גיבוי',
+    'set.yourQs': 'שאלות משלך', 'set.yourQsNote': 'טען קובץ JSON עם שאלות בפורמט של האפליקציה (פירוט ב-README). השאלות יתווספו לבנק של התעודה הזו.',
+    'set.importQs': 'ייבוא שאלות', 'set.imported': '{n} שאלות מיובאות · ', 'set.delete': 'מחיקה',
+    'set.reset': 'איפוס', 'set.resetBtn': 'איפוס ההתקדמות בתעודה הזו',
+    'toast.saved': 'נשמר', 'toast.badFile': 'קובץ לא תקין', 'toast.notBackup': 'זה לא קובץ גיבוי של CertPrep',
+    'toast.restored': 'הגיבוי שוחזר', 'toast.noValid': 'לא נמצאו שאלות תקינות', 'toast.added': 'נוספו {n} שאלות',
+    'toast.saveFail': 'שמירה נכשלה – האחסון מלא?', 'toast.loadErr': 'שגיאה בטעינת התעודות: {m}',
+    'ask.import': 'הייבוא יחליף את ההתקדמות הנוכחית. להמשיך?', 'ask.delQs': 'למחוק את השאלות המיובאות?',
+    'ask.reset': 'לאפס את כל ההתקדמות בתעודה הזו? אי אפשר לבטל.'
+  },
+  en: {
+    'tab.home': 'Home', 'tab.practice': 'Practice', 'tab.learn': 'Learn', 'tab.progress': 'Progress',
+    'aria.cert': 'Choose certification', 'aria.settings': 'Settings', 'aria.exit': 'Exit', 'aria.delete': 'Delete',
+    'language': 'Language',
+    'home.ready': 'Readiness', 'home.days': 'Days to exam', 'home.streak': 'Study streak (days)',
+    'home.hintOk': 'Above the 80% target. Next step: full exams',
+    'home.hintTarget': 'The tick on the dial marks the 80% target before the exam',
+    'home.hintNone': 'Your readiness score appears after a few answers',
+    'home.mission': "Today's mission",
+    'home.missionDue': '{n} questions to review, plus questions based on your weak areas',
+    'home.missionNoDue': 'Questions based on your weak areas',
+    'home.sprintSub': '10 quick questions',
+    'home.examSub': '{q} questions · {m} min',
+    'home.thisWeek': "This week's plan", 'home.weak': 'Weak spots', 'home.answers': '{n} answers', 'go': 'Practice',
+    'week': 'Week {n}',
+    'sprint': 'Sprint', 'exam': 'Full exam',
+    'practice.title': 'Practice', 'practice.sprintSub': '10 questions', 'practice.long': 'Long session', 'practice.longSub': '25 questions',
+    'practice.review': 'Review', 'practice.dueSub': '{n} due', 'practice.mistakes': 'Mistakes only', 'practice.mistakesSub': '{n} questions',
+    'practice.examSub': '{q} questions · {m} minutes · no feedback until the end, like the real exam',
+    'practice.byDomain': 'By domain', 'practice.pctExam': '{p}% of the exam', 'practice.byService': 'By service',
+    'practice.heatNote': 'The dot shows mastery: green, amber or red. No colored dot means not practiced yet. {n} questions in the bank',
+    'title.mission': "Today's mission", 'title.mistakes': 'Mistakes', 'title.review': 'Question review',
+    'learn.title': 'Learn', 'seg.plan': 'Plan', 'seg.flash': 'Flashcards', 'seg.compare': 'Comparisons',
+    'plan.intro': 'The plan starts on {d} (you can change this in settings). The last weeks are devoted to full exams.',
+    'plan.mark': 'Mark week {n} as done', 'plan.practice': "Practice this week's topics",
+    'flash.none': 'There are no flashcards for this certification.',
+    'flash.intro': 'Keywords that repeat in questions, and the service they point to. Tap the card to flip it. {k}/{n} learned.',
+    'flash.no': "Didn't know", 'flash.yes': 'Knew it', 'flash.show': 'Show answer',
+    'cmp.none': 'There are no tables for this certification.',
+    'progress.title': 'Progress', 'progress.answers': 'Answers', 'progress.accuracy': 'Overall accuracy', 'progress.avg': 'Average time per question', 'progress.seen': 'Questions seen',
+    'progress.byDomain': 'By domain', 'progress.coverage': 'coverage {p}%',
+    'progress.barNote': 'The tick on each bar marks the 80% target. The orange bar is the weakest domain',
+    'progress.svcMap': 'Service map', 'progress.svcNote': 'Tap a service to start focused practice.',
+    'progress.slow': 'Topics that take time', 'progress.slowNote': 'The exam allows about 2 minutes per question',
+    'progress.exams': 'Full exams', 'progress.examLine': '{d} · {n} questions · ', 'progress.noExams': 'No full exam taken yet',
+    'progress.official': 'Official practice exam scores',
+    'progress.officialNote': 'Log scores from AWS Skill Builder or another official source. They count toward the readiness score.',
+    'progress.source': 'Source', 'progress.add': 'Add score', 'progress.enterPct': 'Enter a percentage from 0 to 100', 'progress.officialDefault': 'Official exam',
+    'quiz.none': 'No matching questions right now',
+    'confirm.title': 'Full exam',
+    'confirm.body': '{n} questions · {m} minutes. Like the real exam: no feedback until the end, and you can flag questions for review and skip.',
+    'confirm.short': 'The bank currently has {n} questions, so the exam is shortened and the time adjusted.',
+    'confirm.flagNote': 'Flagged questions count as "guessed" even if answered correctly.',
+    'confirm.start': 'Start', 'confirm.cancel': 'Cancel',
+    'quiz.nav': 'Navigation', 'quiz.flag': 'Flag for review', 'quiz.flagged': 'Flagged',
+    'quiz.prev': 'Previous', 'quiz.next': 'Next', 'quiz.finish': 'Finish and submit', 'quiz.check': 'Check ({a}/{b})', 'quiz.summary': 'Summary',
+    'quiz.leaveExam': 'Leave the exam? Your progress in it will be lost.', 'quiz.endSession': 'End the session?',
+    'quiz.unanswered': '{n} questions are not fully answered. Submit?', 'quiz.submit': 'Submit the exam?',
+    'quiz.correct': 'Correct', 'quiz.wrong': 'Incorrect', 'quiz.sure': 'I was sure', 'quiz.guessed': 'I guessed',
+    'sum.title': '{t} – summary', 'sum.high': 'Above the target',
+    'sum.mid': 'Close to the target. Questions answered incorrectly will return tomorrow',
+    'sum.low': 'These questions will return soon, which is how spaced repetition works',
+    'sum.svc': 'Services with mistakes', 'sum.again': 'Another session', 'sum.back': 'Back',
+    'res.timeUp': "Time's up", 'res.title': 'Exam results', 'res.ready': 'Ready', 'res.border': 'Borderline', 'res.notYet': 'Not yet',
+    'res.time': 'Time:', 'res.safe': 'Safe target: 80% or higher', 'res.strengthen': 'Services to strengthen', 'res.review': 'Question review',
+    'res.legend': 'Green: correct. Red: wrong. Amber outline: flagged for review', 'res.done': 'Done', 'res.back': 'Back to results',
+    'cert.pick': 'Choose certification', 'cert.add': 'To add a certification, create a folder in certs/ and add it to certs/index.json (details in the README).',
+    'set.title': 'Settings', 'set.examDate': 'Exam date', 'set.startDate': 'Plan start date', 'set.save': 'Save',
+    'set.backup': 'Backup', 'set.backupNote': 'All progress is stored only on this device. Export a backup from time to time, or before changing phones.',
+    'set.export': 'Export backup', 'set.import': 'Import backup',
+    'set.yourQs': 'Your own questions', 'set.yourQsNote': 'Load a JSON file with questions in the app format (see the README). They are added to this certification\'s bank.',
+    'set.importQs': 'Import questions', 'set.imported': '{n} imported questions · ', 'set.delete': 'Delete',
+    'set.reset': 'Reset', 'set.resetBtn': 'Reset progress for this certification',
+    'toast.saved': 'Saved', 'toast.badFile': 'Invalid file', 'toast.notBackup': 'This is not a CertPrep backup file',
+    'toast.restored': 'Backup restored', 'toast.noValid': 'No valid questions found', 'toast.added': '{n} questions added',
+    'toast.saveFail': 'Save failed. Is storage full?', 'toast.loadErr': 'Error loading certifications: {m}',
+    'ask.import': 'Importing will replace your current progress. Continue?', 'ask.delQs': 'Delete the imported questions?',
+    'ask.reset': 'Reset all progress for this certification? This cannot be undone.'
+  }
+};
+const lang = () => (S && LANGS[S.lang]) ? S.lang : 'he';
+const t = (k, p) => {
+  let s = DICT[lang()][k] ?? DICT.he[k] ?? k;
+  if (p) for (const x in p) s = s.split('{' + x + '}').join(p[x]);
+  return s;
+};
+
 /* ---------- state ---------- */
 let S = loadState();
 let CERTS = [];           // [{id,name,path}]
-let C = null;             // current cert: meta + questions + flashcards + compare
+let C = null;             // current cert: meta + questions + flashcards + compare + i18n
 let tab = 'home';
 let learnSeg = 'plan';
 
 function loadState() {
   try { const s = JSON.parse(localStorage.getItem(LS_KEY)); if (s && s.v === 1) return s; } catch (e) {}
-  return { v: 1, current: null, certs: {} };
+  return { v: 1, current: null, certs: {}, lang: (navigator.language || 'he').toLowerCase().startsWith('he') ? 'he' : 'en' };
 }
-function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { toast('שמירה נכשלה – האחסון מלא?'); } }
+function save() { try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) { toast(t('toast.saveFail')); } }
 function CS() {   // per-cert state
   const id = C.id;
   if (!S.certs[id]) S.certs[id] = {
@@ -37,20 +187,45 @@ const pct = x => Math.round(x * 100);
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const fmtTime = s => { s = Math.max(0, Math.round(s)); const m = Math.floor(s / 60), x = s % 60; return (m >= 60 ? Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0') : m) + ':' + String(x).padStart(2, '0'); };
 const icon = (n, c = '') => `<svg class="i ${c}"><use href="#i-${n}"/></svg>`;
-const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric', year: 'numeric' });
-const barCls = v => v >= 0.8 ? 'ok' : '';
-function toast(msg) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2200); }
+const fmtDate = s => new Date(s + 'T00:00:00').toLocaleDateString(LANGS[lang()].locale, { day: 'numeric', month: 'numeric', year: 'numeric' });
+function toast(msg) { const el = document.createElement('div'); el.className = 'toast'; el.textContent = msg; document.body.appendChild(el); setTimeout(() => el.remove(), 2200); }
 async function getJSON(p) { const r = await fetch(p, { cache: 'no-cache' }); if (!r.ok) throw new Error(p + ' ' + r.status); return r.json(); }
+
+/* ---------- localized content ---------- */
+// Content files stay in their source language; extra languages come from the cert's i18n files.
+const EN = () => C?.i18n?.[lang()] || null;
+const domName = d => lang() === 'he' ? d.nameHe : d.name;
+const qExplain = q => EN()?.questions?.[q.id]?.e ?? q.e;
+const qNotes = q => EN()?.questions?.[q.id]?.n ?? q.n;
+const planWeek = i => { const w = C.plan[i], o = EN()?.plan?.[i]; return o ? { ...w, ...o } : w; };
+const flashNote = (c, i) => EN()?.flash?.[i] ?? c.note;
+const cmpNote = tb => EN()?.compare?.[tb.title] ?? tb.note;
+const certDesc = c => (lang() !== 'he' && c['desc' + lang().charAt(0).toUpperCase() + lang().slice(1)]) || c.desc;
+
+function applyLang() {
+  const l = lang(), root = document.documentElement;
+  root.lang = l; root.dir = LANGS[l].dir;
+  document.querySelectorAll('[data-i]').forEach(e => { e.textContent = t(e.dataset.i); });
+  document.querySelectorAll('[data-ia]').forEach(e => e.setAttribute('aria-label', t(e.dataset.ia)));
+  const other = l === 'he' ? 'en' : 'he';
+  const b = $('#langBtn'); b.textContent = LANGS[other].short; b.setAttribute('aria-label', LANGS[other].label); b.lang = other;
+}
+function setLang(l) {
+  if (!LANGS[l] || l === S.lang) return;
+  S.lang = l; save(); applyLang(); closeSheet(); render();
+}
 
 /* ---------- loading ---------- */
 async function boot() {
+  applyLang();
   try { CERTS = await getJSON('certs/index.json'); }
-  catch (e) { $('#view').innerHTML = `<div class="card">שגיאה בטעינת התעודות: ${esc(e.message)}</div>`; return; }
+  catch (e) { $('#view').innerHTML = `<div class="card">${esc(t('toast.loadErr', { m: e.message }))}</div>`; return; }
   const id = (S.current && CERTS.find(c => c.id === S.current)) ? S.current : CERTS[0].id;
   await openCert(id);
   $('#tabbar').addEventListener('click', e => { const b = e.target.closest('button[data-tab]'); if (b) go(b.dataset.tab); });
   $('#settingsBtn').onclick = openSettings;
   $('#certSwitch').onclick = openCertPicker;
+  $('#langBtn').onclick = () => setLang(lang() === 'he' ? 'en' : 'he');
   if ('serviceWorker' in navigator && location.protocol === 'https:' && window.self === window.top)
     navigator.serviceWorker.register('sw.js').catch(() => {});
 }
@@ -61,7 +236,9 @@ async function openCert(id) {
   const meta = await getJSON(base + 'meta.json');
   const files = await Promise.all((meta.questionFiles || []).map(f => getJSON(base + f).catch(() => [])));
   const extra = async f => f ? getJSON(base + f).catch(() => []) : [];
-  C = { ...meta, id, base, questions: files.flat(), flashcards: await extra(meta.flashcards), compare: await extra(meta.compare) };
+  const i18n = {};
+  for (const [l, f] of Object.entries(meta.i18n || {})) i18n[l] = await getJSON(base + f).catch(() => null);
+  C = { ...meta, id, base, i18n, questions: files.flat(), flashcards: await extra(meta.flashcards), compare: await extra(meta.compare) };
   S.current = id;
   const cs = CS();
   C.questions = C.questions.concat(cs.custom || []);
@@ -123,16 +300,16 @@ function readiness() {
 }
 
 function tagStats() {
-  const cs = CS(), t = {};
+  const cs = CS(), tg = {};
   for (const e of cs.log.slice(-1500)) {
     const q = C.qById[e.id]; if (!q) continue;
     for (const s of (q.s || [])) {
-      const x = t[s] || (t[s] = { a: 0, c: 0, ms: 0 });
+      const x = tg[s] || (tg[s] = { a: 0, c: 0, ms: 0 });
       x.a++; x.c += credit(e); x.ms += e.ms;
     }
   }
-  for (const k in t) { t[k].m = (t[k].c + 1) / (t[k].a + 2); t[k].avg = t[k].ms / t[k].a; }
-  return t;
+  for (const k in tg) { tg[k].m = (tg[k].c + 1) / (tg[k].a + 2); tg[k].avg = tg[k].ms / tg[k].a; }
+  return tg;
 }
 
 // Weighted selection: due reviews first, then weak domains/services, unseen, a dash of randomness.
@@ -170,9 +347,9 @@ function buildExam() {
 }
 
 /* ---------- routing ---------- */
-function go(t) {
-  tab = t;
-  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === t));
+function go(tb) {
+  tab = tb;
+  document.querySelectorAll('#tabbar button').forEach(b => b.classList.toggle('active', b.dataset.tab === tb));
   render(); window.scrollTo(0, 0);
 }
 function render() {
@@ -204,30 +381,30 @@ function renderHome() {
   const answered = cs.log.length;
   $('#view').innerHTML = `
     <div class="card row" style="gap:20px">
-      ${ring(answered ? r : 0, 'מוכנות', 140)}
+      ${ring(answered ? r : 0, t('home.ready'), 140)}
       <div style="flex:1">
-        <div class="stat">${daysLeft > 0 ? daysLeft : 0}</div><div class="stat-l">ימים למבחן · ${fmtDate(cs.examDate)}</div>
-        <div class="stat">${icon('flame')} ${cs.streak.last === today() || cs.streak.last === isoDate(Date.now() - DAY) ? cs.streak.count : 0}</div><div class="stat-l">ימי לימוד ברצף</div>
+        <div class="stat">${daysLeft > 0 ? daysLeft : 0}</div><div class="stat-l">${t('home.days')} · ${fmtDate(cs.examDate)}</div>
+        <div class="stat">${icon('flame')} ${cs.streak.last === today() || cs.streak.last === isoDate(Date.now() - DAY) ? cs.streak.count : 0}</div><div class="stat-l">${t('home.streak')}</div>
       </div>
     </div>
-    <div class="muted small" style="margin:-4px 4px 16px">${answered ? (r >= 0.8 ? 'מעל היעד של 80%. הצעד הבא הוא מבחנים מלאים' : 'הקו בטבעת מסמן יעד של 80% לפני המבחן') : 'מדד המוכנות יופיע אחרי כמה תשובות'}</div>
+    <div class="muted small" style="margin:-4px 4px 16px">${answered ? (r >= 0.8 ? t('home.hintOk') : t('home.hintTarget')) : t('home.hintNone')}</div>
 
     <button class="tile big" id="mission">
-      <div class="row between"><div class="t">${icon('target')}משימת היום</div><div class="muted small mono">${Math.min(doneToday, DAILY_GOAL)}/${DAILY_GOAL}</div></div>
-      <div class="s">${due ? `${due} שאלות לחזרה, ועוד ` : ''}שאלות לפי החולשות שלך</div>
+      <div class="row between"><div class="t">${icon('target')}${t('home.mission')}</div><div class="muted small mono">${Math.min(doneToday, DAILY_GOAL)}/${DAILY_GOAL}</div></div>
+      <div class="s">${due ? t('home.missionDue', { n: due }) : t('home.missionNoDue')}</div>
       <div class="bar" style="margin-top:12px"><i style="width:${Math.min(100, doneToday / DAILY_GOAL * 100)}%"></i></div>
     </button>
     <div class="grid2" style="margin-top:12px">
-      <button class="tile" id="sprint"><div class="t">${icon('zap')}ספרינט</div><div class="s">10 שאלות מהירות</div></button>
-      <button class="tile" id="exam"><div class="t">${icon('timer')}מבחן מלא</div><div class="s">${C.exam.questions} שאלות · ${C.exam.minutes} דק׳</div></button>
+      <button class="tile" id="sprint"><div class="t">${icon('zap')}${t('sprint')}</div><div class="s">${t('home.sprintSub')}</div></button>
+      <button class="tile" id="exam"><div class="t">${icon('timer')}${t('exam')}</div><div class="s">${t('home.examSub', { q: C.exam.questions, m: C.exam.minutes })}</div></button>
     </div>
-    ${week ? `<h2>השבוע בתוכנית</h2>
-      <button class="tile" id="weekTile"><div class="t">שבוע ${week.i + 1}: ${esc(week.w.title)}</div>
+    ${week ? `<h2>${t('home.thisWeek')}</h2>
+      <button class="tile" id="weekTile"><div class="t">${t('week', { n: week.i + 1 })}: ${esc(week.w.title)}</div>
       <div class="s">${esc(week.w.focus)}</div></button>` : ''}
     ${weakSpotsHTML(3)}
   `;
-  $('#mission').onclick = () => startPractice(pickQuestions(Math.max(5, DAILY_GOAL - doneToday)), 'משימת היום');
-  $('#sprint').onclick = () => startPractice(pickQuestions(10), 'ספרינט');
+  $('#mission').onclick = () => startPractice(pickQuestions(Math.max(5, DAILY_GOAL - doneToday)), t('title.mission'));
+  $('#sprint').onclick = () => startPractice(pickQuestions(10), t('sprint'));
   $('#exam').onclick = confirmExam;
   if (week) $('#weekTile').onclick = () => practiceWeek(week.w);
   bindWeak();
@@ -237,10 +414,10 @@ function weakSpotsHTML(n) {
   const ts = tagStats();
   const weak = Object.entries(ts).filter(([, v]) => v.a >= 3).sort((a, b) => a[1].m - b[1].m).slice(0, n);
   if (!weak.length) return '';
-  return `<h2>נקודות חולשה</h2>${weak.map(([k, v]) => `
+  return `<h2>${t('home.weak')}</h2>${weak.map(([k, v]) => `
     <button class="tile weak" data-svc="${esc(k)}" style="margin-bottom:8px"><div class="row between">
       <div class="t mono" style="direction:ltr">${esc(k)}</div><div class="small mono" style="color:${v.m < 0.6 ? 'var(--bad)' : 'var(--text2)'}">${pct(v.m)}%</div></div>
-      <div class="s">${v.a} תשובות · <span class="go">לתרגול ${icon('forward', 'sm')}</span></div></button>`).join('')}`;
+      <div class="s">${t('home.answers', { n: v.a })} · <span class="go">${t('go')} ${icon('forward', 'sm fwd')}</span></div></button>`).join('')}`;
 }
 function bindWeak() {
   document.querySelectorAll('[data-svc]').forEach(b => b.onclick = () => {
@@ -253,40 +430,40 @@ function renderPractice() {
   const services = [...new Set(C.questions.flatMap(q => q.s || []))].sort();
   const ts = tagStats();
   $('#view').innerHTML = `
-    <h1>תרגול</h1>
+    <h1>${t('practice.title')}</h1>
     <div class="grid2">
-      <button class="tile" id="pSprint"><div class="t">${icon('zap')}ספרינט</div><div class="s">10 שאלות</div></button>
-      <button class="tile" id="pLong"><div class="t">${icon('layers')}סשן ארוך</div><div class="s">25 שאלות</div></button>
-      <button class="tile" id="pDue" ${due ? '' : 'disabled'}><div class="t">${icon('repeat')}חזרה</div><div class="s">${due} מחכות</div></button>
-      <button class="tile" id="pMist" ${mist ? '' : 'disabled'}><div class="t">${icon('xcircle')}רק טעויות</div><div class="s">${mist} שאלות</div></button>
+      <button class="tile" id="pSprint"><div class="t">${icon('zap')}${t('sprint')}</div><div class="s">${t('practice.sprintSub')}</div></button>
+      <button class="tile" id="pLong"><div class="t">${icon('layers')}${t('practice.long')}</div><div class="s">${t('practice.longSub')}</div></button>
+      <button class="tile" id="pDue" ${due ? '' : 'disabled'}><div class="t">${icon('repeat')}${t('practice.review')}</div><div class="s">${t('practice.dueSub', { n: due })}</div></button>
+      <button class="tile" id="pMist" ${mist ? '' : 'disabled'}><div class="t">${icon('xcircle')}${t('practice.mistakes')}</div><div class="s">${t('practice.mistakesSub', { n: mist })}</div></button>
     </div>
-    <button class="tile big" id="pExam" style="margin-top:12px"><div class="t">${icon('timer')}מבחן מלא</div>
-      <div class="s">${C.exam.questions} שאלות · ${C.exam.minutes} דקות · בלי משוב עד הסוף, כמו במבחן</div></button>
-    <h2>לפי תחום</h2>
+    <button class="tile big" id="pExam" style="margin-top:12px"><div class="t">${icon('timer')}${t('exam')}</div>
+      <div class="s">${t('practice.examSub', { q: C.exam.questions, m: C.exam.minutes })}</div></button>
+    <h2>${t('practice.byDomain')}</h2>
     ${C.domains.map(d => `<button class="tile" data-dom="${d.id}" style="margin-bottom:8px"><div class="row between">
-      <div class="t">${esc(d.nameHe)}</div><div class="muted small">${pct(d.weight)}% מהמבחן</div></div>
-      <div class="s" style="direction:ltr;text-align:start">${esc(d.name)}</div></button>`).join('')}
-    <h2>לפי שירות</h2>
+      <div class="t">${esc(domName(d))}</div><div class="muted small">${t('practice.pctExam', { p: pct(d.weight) })}</div></div>
+      ${lang() === 'he' ? `<div class="s" style="direction:ltr;text-align:start">${esc(d.name)}</div>` : ''}</button>`).join('')}
+    <h2>${t('practice.byService')}</h2>
     <div class="heat">${services.map(s => heatBtn(s, ts[s])).join('')}</div>
-    <p class="muted small" style="margin-top:12px">הנקודה מראה רמת שליטה: ירוק, צהוב או אדום. בלי נקודה צבעונית, עוד לא תורגל. ${C.questions.length} שאלות בבנק</p>
+    <p class="muted small" style="margin-top:12px">${t('practice.heatNote', { n: C.questions.length })}</p>
   `;
-  $('#pSprint').onclick = () => startPractice(pickQuestions(10), 'ספרינט');
-  $('#pLong').onclick = () => startPractice(pickQuestions(25), 'סשן ארוך');
-  $('#pDue').onclick = () => { const now = Date.now(); startPractice(pickQuestions(30, q => CS().q[q.id]?.seen && CS().q[q.id].due <= now), 'חזרה'); };
-  $('#pMist').onclick = () => startPractice(shuffle(mistakePool()).slice(0, 20), 'טעויות');
+  $('#pSprint').onclick = () => startPractice(pickQuestions(10), t('sprint'));
+  $('#pLong').onclick = () => startPractice(pickQuestions(25), t('practice.long'));
+  $('#pDue').onclick = () => { const now = Date.now(); startPractice(pickQuestions(30, q => CS().q[q.id]?.seen && CS().q[q.id].due <= now), t('practice.review')); };
+  $('#pMist').onclick = () => startPractice(shuffle(mistakePool()).slice(0, 20), t('title.mistakes'));
   $('#pExam').onclick = confirmExam;
-  document.querySelectorAll('[data-dom]').forEach(b => b.onclick = () => startPractice(pickQuestions(15, q => q.d === b.dataset.dom), C.dom[b.dataset.dom].nameHe));
+  document.querySelectorAll('[data-dom]').forEach(b => b.onclick = () => startPractice(pickQuestions(15, q => q.d === b.dataset.dom), domName(C.dom[b.dataset.dom])));
   bindWeak();
 }
 function heatLevel(m) { return m == null ? '' : m >= 0.8 ? 'l-g' : m >= 0.65 ? 'l-w' : 'l-b'; }
-function heatBtn(s, t) { return `<button class="${heatLevel(t?.a >= 2 ? t.m : null)}" data-svc="${esc(s)}" style="direction:ltr">${esc(s)}${t?.a >= 2 ? ` · ${pct(t.m)}%` : ''}</button>`; }
+function heatBtn(s, tg) { return `<button class="${heatLevel(tg?.a >= 2 ? tg.m : null)}" data-svc="${esc(s)}" style="direction:ltr">${esc(s)}${tg?.a >= 2 ? ` · ${pct(tg.m)}%` : ''}</button>`; }
 
 /* ---------- learn: plan / flashcards / compare ---------- */
 function currentWeek() {
   if (!C.plan?.length) return null;
   const cs = CS(), i = Math.floor((new Date(today()) - new Date(cs.startDate)) / (7 * DAY));
   const idx = Math.max(0, Math.min(C.plan.length - 1, i));
-  return { i: idx, w: C.plan[idx] };
+  return { i: idx, w: planWeek(idx) };
 }
 function practiceWeek(w) {
   const set = new Set(w.services || []);
@@ -295,8 +472,8 @@ function practiceWeek(w) {
 }
 
 function renderLearn() {
-  const segs = [['plan', 'תוכנית'], ['flash', 'כרטיסיות'], ['compare', 'השוואות']];
-  $('#view').innerHTML = `<h1>למידה</h1>
+  const segs = [['plan', t('seg.plan')], ['flash', t('seg.flash')], ['compare', t('seg.compare')]];
+  $('#view').innerHTML = `<h1>${t('learn.title')}</h1>
     <div class="seg">${segs.map(([k, l]) => `<button class="${learnSeg === k ? 'on' : ''}" data-seg="${k}">${l}</button>`).join('')}</div>
     <div id="learnBody"></div>`;
   document.querySelectorAll('[data-seg]').forEach(b => b.onclick = () => { learnSeg = b.dataset.seg; renderLearn(); });
@@ -306,20 +483,21 @@ function renderLearn() {
 function renderPlan() {
   const cs = CS(), cur = currentWeek();
   const start = new Date(cs.startDate);
-  $('#learnBody').innerHTML = `<p class="muted small">התוכנית מתחילה ב-${fmtDate(cs.startDate)} (אפשר לשנות בהגדרות). השבועות האחרונים מוקדשים למבחנים מלאים.</p>` +
-    C.plan.map((w, i) => {
+  $('#learnBody').innerHTML = `<p class="muted small">${t('plan.intro', { d: fmtDate(cs.startDate) })}</p>` +
+    C.plan.map((_, i) => {
+      const w = planWeek(i);
       const d = new Date(start.getTime() + i * 7 * DAY);
       const done = cs.plan[i];
       return `<div class="card week ${cur && cur.i === i ? 'now' : ''}">
-        <button class="chk ${done ? 'on' : ''}" data-wk="${i}" aria-label="סימון שבוע ${i + 1}">${done ? icon('check') : ''}</button>
-        <div style="flex:1"><div class="row between"><h3>שבוע ${i + 1}: ${esc(w.title)}</h3><span class="muted small mono">${d.toLocaleDateString('he-IL', { day: 'numeric', month: 'numeric' })}</span></div>
+        <button class="chk ${done ? 'on' : ''}" data-wk="${i}" aria-label="${esc(t('plan.mark', { n: i + 1 }))}">${done ? icon('check') : ''}</button>
+        <div style="flex:1"><div class="row between"><h3>${t('week', { n: i + 1 })}: ${esc(w.title)}</h3><span class="muted small mono">${d.toLocaleDateString(LANGS[lang()].locale, { day: 'numeric', month: 'numeric' })}</span></div>
         <div class="muted small">${esc(w.focus)}</div>
         <div style="margin:8px 0">${(w.services || []).map(s => `<span class="pill" style="direction:ltr">${esc(s)}</span>`).join('')}</div>
-        <ul class="small" style="margin:8px 0;padding-inline-start:20px">${(w.tasks || []).map(t => `<li>${esc(t)}</li>`).join('')}</ul>
-        <button class="btn ghost sm" data-wkp="${i}" style="margin-top:12px">תרגול נושאי השבוע</button></div></div>`;
+        <ul class="small" style="margin:8px 0;padding-inline-start:20px">${(w.tasks || []).map(tk => `<li>${esc(tk)}</li>`).join('')}</ul>
+        <button class="btn ghost sm" data-wkp="${i}" style="margin-top:12px">${t('plan.practice')}</button></div></div>`;
     }).join('');
   document.querySelectorAll('[data-wk]').forEach(b => b.onclick = () => { cs.plan[b.dataset.wk] = !cs.plan[b.dataset.wk]; save(); renderPlan(); });
-  document.querySelectorAll('[data-wkp]').forEach(b => b.onclick = () => practiceWeek(C.plan[b.dataset.wkp]));
+  document.querySelectorAll('[data-wkp]').forEach(b => b.onclick = () => practiceWeek(planWeek(+b.dataset.wkp)));
 }
 
 let flashIdx = null, flashBack = false;
@@ -331,15 +509,15 @@ function nextFlash() {
 }
 function renderFlash() {
   const cs = CS(), cards = C.flashcards;
-  if (!cards.length) { $('#learnBody').innerHTML = '<div class="card">אין כרטיסיות לתעודה הזו.</div>'; return; }
+  if (!cards.length) { $('#learnBody').innerHTML = `<div class="card">${t('flash.none')}</div>`; return; }
   if (flashIdx == null) nextFlash();
-  const c = cards[flashIdx], known = cards.filter((_, i) => (cs.flash[i] || 0) >= 2).length;
+  const c = cards[flashIdx], known = cards.filter((_, i) => (cs.flash[i] || 0) >= 2).length, note = flashNote(c, flashIdx);
   $('#learnBody').innerHTML = `
-    <p class="muted small">מילות מפתח שחוזרות בשאלות, והשירות שהן מכוונות אליו. לחיצה על הכרטיס הופכת אותו. ${known}/${cards.length} נלמדו.</p>
+    <p class="muted small">${t('flash.intro', { k: known, n: cards.length })}</p>
     <div class="flash ${flashBack ? 'back' : ''}" id="fc">${esc(flashBack ? c.back : c.front)}</div>
-    ${flashBack ? `${c.note ? `<div class="card small">${esc(c.note)}</div>` : ''}
-      <div class="grid2"><button class="btn secondary" id="fNo">לא ידעתי</button><button class="btn" id="fYes">ידעתי</button></div>`
-    : `<button class="btn secondary" id="fFlip">הצגת תשובה</button>`}`;
+    ${flashBack ? `${note ? `<div class="card small">${esc(note)}</div>` : ''}
+      <div class="grid2"><button class="btn secondary" id="fNo">${t('flash.no')}</button><button class="btn" id="fYes">${t('flash.yes')}</button></div>`
+    : `<button class="btn secondary" id="fFlip">${t('flash.show')}</button>`}`;
   const flip = () => { flashBack = true; renderFlash(); };
   $('#fc').onclick = flip; if ($('#fFlip')) $('#fFlip').onclick = flip;
   if ($('#fYes')) {
@@ -349,11 +527,11 @@ function renderFlash() {
 }
 
 function renderCompare() {
-  if (!C.compare.length) { $('#learnBody').innerHTML = '<div class="card">אין טבלאות לתעודה הזו.</div>'; return; }
-  $('#learnBody').innerHTML = C.compare.map(t => `<div class="card"><h3>${esc(t.title)}</h3>
-    ${t.note ? `<div class="muted small" style="margin-bottom:8px">${esc(t.note)}</div>` : ''}
-    <div class="scroll-x"><table class="cmp"><tr>${t.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>
-    ${t.rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`).join('');
+  if (!C.compare.length) { $('#learnBody').innerHTML = `<div class="card">${t('cmp.none')}</div>`; return; }
+  $('#learnBody').innerHTML = C.compare.map(tb => { const note = cmpNote(tb); return `<div class="card"><h3>${esc(tb.title)}</h3>
+    ${note ? `<div class="muted small" style="margin-bottom:8px">${esc(note)}</div>` : ''}
+    <div class="scroll-x"><table class="cmp"><tr>${tb.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr>
+    ${tb.rows.map(r => `<tr>${r.map((c, i) => i === 0 ? `<th>${esc(c)}</th>` : `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</table></div></div>`; }).join('');
 }
 
 /* ---------- progress ---------- */
@@ -363,39 +541,39 @@ function renderProgress() {
   const avgMs = total ? cs.log.slice(-200).reduce((s, e) => s + e.ms, 0) / Math.min(200, total) : 0;
   const slow = Object.entries(ts).filter(([, v]) => v.a >= 3 && v.avg > 120000).sort((a, b) => b[1].avg - a[1].avg).slice(0, 4);
   const services = Object.keys(ts).sort();
-  $('#view').innerHTML = `<h1>התקדמות</h1>
-    <div class="card row" style="gap:20px">${ring(total ? r : 0, 'מוכנות', 120)}
+  $('#view').innerHTML = `<h1>${t('progress.title')}</h1>
+    <div class="card row" style="gap:20px">${ring(total ? r : 0, t('home.ready'), 120)}
       <div style="flex:1" class="grid2">
-        <div><div class="stat">${total}</div><div class="stat-l">תשובות</div></div>
-        <div><div class="stat">${total ? pct(okN / total) : 0}%</div><div class="stat-l">דיוק כללי</div></div>
-        <div><div class="stat">${fmtTime(avgMs / 1000)}</div><div class="stat-l">זמן ממוצע לשאלה</div></div>
-        <div><div class="stat">${Object.values(cs.q).filter(x => x.seen).length}/${C.questions.length}</div><div class="stat-l">שאלות שנראו</div></div>
+        <div><div class="stat">${total}</div><div class="stat-l">${t('progress.answers')}</div></div>
+        <div><div class="stat">${total ? pct(okN / total) : 0}%</div><div class="stat-l">${t('progress.accuracy')}</div></div>
+        <div><div class="stat">${fmtTime(avgMs / 1000)}</div><div class="stat-l">${t('progress.avg')}</div></div>
+        <div><div class="stat">${Object.values(cs.q).filter(x => x.seen).length}/${C.questions.length}</div><div class="stat-l">${t('progress.seen')}</div></div>
       </div></div>
-    <div class="card"><h3>לפי תחום</h3>
+    <div class="card"><h3>${t('progress.byDomain')}</h3>
       ${(() => { const act = C.domains.filter(d => ds[d.id].n), low = act.length > 1 ? act.reduce((a, b) => ds[b.id].acc < ds[a.id].acc ? b : a).id : null;
-        return C.domains.map(d => { const x = ds[d.id]; return `<div class="dom"><div class="row between"><span>${esc(d.nameHe)} <span class="muted small">(${pct(d.weight)}%)</span></span>
-        <span class="small mono">${x.n ? pct(x.acc) + '%' : '—'} · כיסוי ${pct(x.coverage)}%</span></div>
+        return C.domains.map(d => { const x = ds[d.id]; return `<div class="dom"><div class="row between"><span>${esc(domName(d))} <span class="muted small">(${pct(d.weight)}%)</span></span>
+        <span class="small mono">${x.n ? pct(x.acc) + '%' : '—'} · ${t('progress.coverage', { p: pct(x.coverage) })}</span></div>
         <div class="bar t"><i class="${x.n && x.acc >= .8 ? 'ok' : d.id === low ? 'hi' : ''}" style="width:${x.n ? pct(x.acc) : 0}%"></i></div></div>`; }).join(''); })()}
-      <div class="muted small" style="margin-top:16px">הקו בכל פס מסמן יעד של 80%. הפס הכתום הוא התחום החלש ביותר</div>
+      <div class="muted small" style="margin-top:16px">${t('progress.barNote')}</div>
     </div>
-    ${services.length ? `<div class="card"><h3>מפת שירותים</h3><div class="heat">${services.map(s => heatBtn(s, ts[s])).join('')}</div>
-      <div class="muted small" style="margin-top:8px">לחיצה על שירות פותחת תרגול ממוקד.</div></div>` : ''}
-    ${slow.length ? `<div class="card"><h3>נושאים שלוקחים זמן</h3><div class="muted small">במבחן יש בערך 2 דקות לשאלה</div>
+    ${services.length ? `<div class="card"><h3>${t('progress.svcMap')}</h3><div class="heat">${services.map(s => heatBtn(s, ts[s])).join('')}</div>
+      <div class="muted small" style="margin-top:8px">${t('progress.svcNote')}</div></div>` : ''}
+    ${slow.length ? `<div class="card"><h3>${t('progress.slow')}</h3><div class="muted small">${t('progress.slowNote')}</div>
       ${slow.map(([k, v]) => `<div class="row between small" style="margin-top:8px"><span class="mono" style="direction:ltr">${esc(k)}</span><span class="mono">${fmtTime(v.avg / 1000)}</span></div>`).join('')}</div>` : ''}
-    <div class="card"><h3>מבחנים מלאים</h3>
+    <div class="card"><h3>${t('progress.exams')}</h3>
       ${cs.exams.length ? cs.exams.slice().reverse().map(e => `<div class="row between small" style="margin-top:8px">
-        <span>${fmtDate(e.date)} · ${e.n} שאלות · <span class="mono">${fmtTime(e.sec)}</span></span><span class="mono" style="color:${e.pct >= 80 ? 'var(--good)' : e.pct >= 72 ? 'var(--text)' : 'var(--bad)'}">${e.pct}%</span></div>`).join('')
-      : '<div class="muted small">עוד לא בוצע מבחן מלא</div>'}</div>
-    <div class="card"><h3>ציונים ממבחני תרגול רשמיים</h3>
-      <div class="muted small">אפשר לרשום כאן ציונים מ-AWS Skill Builder או ממקור רשמי אחר. הם נכנסים לחישוב המוכנות.</div>
-      ${cs.official.map((o, i) => `<div class="row between small" style="margin-top:8px"><span>${fmtDate(o.date)} · ${esc(o.source)}</span>
-        <span class="row" style="gap:8px"><span class="mono">${o.pct}%</span> <button data-delo="${i}" class="muted" aria-label="מחיקה" style="display:inline-flex;padding:8px">${icon('x', 'sm')}</button></span></div>`).join('')}
-      <div class="row" style="margin-top:16px"><input id="oSrc" placeholder="מקור" style="flex:2"><input id="oPct" type="number" min="0" max="100" placeholder="%" style="flex:1"></div>
-      <button class="btn secondary" id="oAdd" style="margin-top:12px">הוספת ציון</button></div>`;
+        <span>${t('progress.examLine', { d: fmtDate(e.date), n: e.n })}<span class="mono">${fmtTime(e.sec)}</span></span><span class="mono" style="color:${e.pct >= 80 ? 'var(--good)' : e.pct >= 72 ? 'var(--text)' : 'var(--bad)'}">${e.pct}%</span></div>`).join('')
+      : `<div class="muted small">${t('progress.noExams')}</div>`}</div>
+    <div class="card"><h3>${t('progress.official')}</h3>
+      <div class="muted small">${t('progress.officialNote')}</div>
+      ${cs.official.map((o, i) => `<div class="row between small" style="margin-top:8px"><span>${fmtDate(o.date)} · <bdi>${esc(o.source)}</bdi></span>
+        <span class="row" style="gap:8px"><span class="mono">${o.pct}%</span> <button data-delo="${i}" class="muted" aria-label="${esc(t('aria.delete'))}" style="display:inline-flex;padding:8px">${icon('x', 'sm')}</button></span></div>`).join('')}
+      <div class="row" style="margin-top:16px"><input id="oSrc" placeholder="${esc(t('progress.source'))}" style="flex:2"><input id="oPct" type="number" min="0" max="100" placeholder="%" style="flex:1"></div>
+      <button class="btn secondary" id="oAdd" style="margin-top:12px">${t('progress.add')}</button></div>`;
   bindWeak();
   $('#oAdd').onclick = () => {
-    const p = +$('#oPct').value; if (!(p >= 0 && p <= 100) || $('#oPct').value === '') return toast('הכנס אחוז בין 0 ל-100');
-    cs.official.push({ date: today(), source: $('#oSrc').value || 'מבחן רשמי', pct: Math.round(p) }); save(); renderProgress();
+    const p = +$('#oPct').value; if (!(p >= 0 && p <= 100) || $('#oPct').value === '') return toast(t('progress.enterPct'));
+    cs.official.push({ date: today(), source: $('#oSrc').value || t('progress.officialDefault'), pct: Math.round(p) }); save(); renderProgress();
   };
   document.querySelectorAll('[data-delo]').forEach(b => b.onclick = () => { cs.official.splice(+b.dataset.delo, 1); save(); renderProgress(); });
 }
@@ -408,23 +586,23 @@ function prepQ(q) {   // shuffle options, keep mapping to original indices
   return { q, order, sel: [], done: false, guessed: false, flag: false, t0: 0, ms: 0 };
 }
 function startPractice(list, title) {
-  if (!list.length) return toast('אין שאלות מתאימות כרגע');
+  if (!list.length) return toast(t('quiz.none'));
   Q = { mode: 'practice', title, items: list.map(prepQ), i: 0, correct: 0 };
   showQ();
 }
 function confirmExam() {
   const n = Math.min(C.exam.questions, C.questions.length);
   const min = Math.round(C.exam.minutes * n / C.exam.questions);
-  sheet(`<h2 style="margin-top:0">מבחן מלא</h2>
-    <p>${n} שאלות · ${min} דקות. כמו במבחן האמיתי: אין משוב עד הסוף, אפשר לסמן שאלות לחזרה ולדלג.</p>
-    ${n < C.exam.questions ? `<p class="muted small">יש כרגע ${C.questions.length} שאלות בבנק, אז המבחן מקוצר וגם הזמן הותאם.</p>` : ''}
-    <p class="muted small">שאלות שתסמן בדגל ייחשבו "ניחוש" גם אם תענה נכון.</p>
-    <button class="btn" id="goExam">התחל</button><div style="height:8px"></div><button class="btn secondary" id="cancel">ביטול</button>`);
+  sheet(`<h2 style="margin-top:0">${t('confirm.title')}</h2>
+    <p>${t('confirm.body', { n, m: min })}</p>
+    ${n < C.exam.questions ? `<p class="muted small">${t('confirm.short', { n: C.questions.length })}</p>` : ''}
+    <p class="muted small">${t('confirm.flagNote')}</p>
+    <button class="btn" id="goExam">${t('confirm.start')}</button><div style="height:8px"></div><button class="btn secondary" id="cancel">${t('confirm.cancel')}</button>`);
   $('#goExam').onclick = () => { closeSheet(); startExam(n, min); };
   $('#cancel').onclick = closeSheet;
 }
 function startExam(n, min) {
-  Q = { mode: 'exam', title: 'מבחן מלא', items: buildExam().slice(0, n).map(prepQ), i: 0, end: Date.now() + min * 60000, start: Date.now() };
+  Q = { mode: 'exam', title: t('exam'), items: buildExam().slice(0, n).map(prepQ), i: 0, end: Date.now() + min * 60000, start: Date.now() };
   Q.timer = setInterval(tick, 1000);
   showQ();
 }
@@ -448,7 +626,7 @@ function showQ() {
     return it.sel.includes(orig) ? 'wrong' : '';
   };
   $('#view').innerHTML = `
-    <div class="qhead"><button class="x" id="qx" aria-label="יציאה">${icon('x')}</button>
+    <div class="qhead"><button class="x" id="qx" aria-label="${esc(t('aria.exit'))}">${icon('x')}</button>
       <div class="small muted">${esc(Q.title)} · <span class="mono">${Q.i + 1}/${n}</span></div>
       ${exam ? `<div class="timer" id="timer">${fmtTime((Q.end - Date.now()) / 1000)}</div>` : `<div class="small mono ic" style="color:var(--good);gap:4px">${Q.correct} ${icon('check', 'sm')}</div>`}</div>
     <div class="qprog"><i style="width:${(Q.i + (it.done ? 1 : 0)) / n * 100}%"></i></div>
@@ -457,29 +635,29 @@ function showQ() {
     ${it.order.map((orig, k) => `<button class="opt ${optCls(orig)}" data-o="${orig}"><span class="k">${letters[k]}</span><span>${esc(q.o[orig])}</span></button>`).join('')}
     ${!exam && it.done ? explainHTML(it) : ''}
     <div class="sticky-actions" id="actions"></div>
-    ${exam ? `<div class="card" style="margin-top:16px"><div class="row between small" style="margin-bottom:12px"><span>ניווט</span>
-      <button id="flagBtn" class="ic" style="color:${it.flag ? 'var(--warn)' : 'var(--text2)'};min-height:36px">${icon('flag', 'sm')}${it.flag ? 'מסומנת' : 'סימון לחזרה'}</button></div>
+    ${exam ? `<div class="card" style="margin-top:16px"><div class="row between small" style="margin-bottom:12px"><span>${t('quiz.nav')}</span>
+      <button id="flagBtn" class="ic" style="color:${it.flag ? 'var(--warn)' : 'var(--text2)'};min-height:36px">${icon('flag', 'sm')}${it.flag ? t('quiz.flagged') : t('quiz.flag')}</button></div>
       <div class="navgrid">${Q.items.map((x, j) => `<button data-j="${j}" class="${x.sel.length ? 'ans' : ''} ${x.flag ? 'flag' : ''} ${j === Q.i ? 'cur' : ''}">${j + 1}</button>`).join('')}</div></div>` : ''}
   `;
-  $('#qx').onclick = () => { if (confirm(exam ? 'לצאת מהמבחן? ההתקדמות במבחן תאבד.' : 'לסיים את הסשן?')) exitQuiz(); };
+  $('#qx').onclick = () => { if (confirm(exam ? t('quiz.leaveExam') : t('quiz.endSession'))) exitQuiz(); };
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.o));
   const act = $('#actions');
   if (exam) {
-    act.innerHTML = `<button class="btn secondary" id="prev" ${Q.i ? '' : 'disabled'}>הקודמת</button>
-      ${Q.i < n - 1 ? '<button class="btn" id="next">הבאה</button>' : '<button class="btn" id="finish">סיום והגשה</button>'}`;
+    act.innerHTML = `<button class="btn secondary" id="prev" ${Q.i ? '' : 'disabled'}>${t('quiz.prev')}</button>
+      ${Q.i < n - 1 ? `<button class="btn" id="next">${t('quiz.next')}</button>` : `<button class="btn" id="finish">${t('quiz.finish')}</button>`}`;
     $('#prev').onclick = () => { Q.i--; showQ(); window.scrollTo(0, 0); };
     if ($('#next')) $('#next').onclick = () => { Q.i++; showQ(); window.scrollTo(0, 0); };
     if ($('#finish')) $('#finish').onclick = () => {
       const un = Q.items.filter(x => x.sel.length !== x.q.a.length).length;
-      if (confirm(un ? `יש ${un} שאלות בלי תשובה מלאה. להגיש?` : 'להגיש את המבחן?')) finishExam(false);
+      if (confirm(un ? t('quiz.unanswered', { n: un }) : t('quiz.submit'))) finishExam(false);
     };
     $('#flagBtn').onclick = () => { it.flag = !it.flag; showQ(); };
     document.querySelectorAll('[data-j]').forEach(b => b.onclick = () => { Q.i = +b.dataset.j; showQ(); window.scrollTo(0, 0); });
   } else if (!it.done) {
-    act.innerHTML = multi ? `<button class="btn" id="check" ${it.sel.length === q.a.length ? '' : 'disabled'}>בדוק (${it.sel.length}/${q.a.length})</button>` : '';
+    act.innerHTML = multi ? `<button class="btn" id="check" ${it.sel.length === q.a.length ? '' : 'disabled'}>${t('quiz.check', { a: it.sel.length, b: q.a.length })}</button>` : '';
     if ($('#check')) $('#check').onclick = () => submit();
   } else {
-    act.innerHTML = `<button class="btn" id="next">${Q.i < n - 1 ? 'הבאה' : 'סיכום'}</button>`;
+    act.innerHTML = `<button class="btn" id="next">${Q.i < n - 1 ? t('quiz.next') : t('quiz.summary')}</button>`;
     $('#next').onclick = () => {
       const ok = it.sel.length === q.a.length && it.sel.every(x => q.a.includes(x));
       recordAnswer(q, ok, it.guessed, it.ms);    // recorded on "next" so the guessed toggle counts
@@ -510,13 +688,13 @@ function submit() {
 
 function explainHTML(it) {
   const q = it.q, ok = it.sel.length === q.a.length && it.sel.every(x => q.a.includes(x));
-  const letters = 'ABCDEF';
-  const notes = it.order.map((orig, k) => q.n && q.n[orig] ? `<li><b class="ltr">${letters[k]}</b>${q.a.includes(orig) ? icon('check', 'sm" style="color:var(--good)') : icon('x', 'sm" style="color:var(--bad)')}<span>${esc(q.n[orig])}</span></li>` : '').join('');
+  const letters = 'ABCDEF', ns = qNotes(q);
+  const notes = it.order.map((orig, k) => ns && ns[orig] ? `<li><b class="ltr">${letters[k]}</b>${q.a.includes(orig) ? icon('check', 'sm" style="color:var(--good)') : icon('x', 'sm" style="color:var(--bad)')}<span>${esc(ns[orig])}</span></li>` : '').join('');
   const docs = (q.s || []).filter(s => C.docs?.[s]).map(s => `<a href="${esc(C.docs[s])}" target="_blank" rel="noopener" class="pill ltr" style="text-decoration:none">${esc(s)} docs ${icon('external', 'sm')}</a>`).join('');
-  return `<div class="explain"><div class="verdict ${ok ? 'ok' : 'no'}">${icon(ok ? 'check' : 'x')}${ok ? 'נכון' : 'לא נכון'}</div>
-    <div>${esc(q.e)}</div>${notes ? `<ul>${notes}</ul>` : ''}
+  return `<div class="explain"><div class="verdict ${ok ? 'ok' : 'no'}">${icon(ok ? 'check' : 'x')}${ok ? t('quiz.correct') : t('quiz.wrong')}</div>
+    <div>${esc(qExplain(q))}</div>${notes ? `<ul>${notes}</ul>` : ''}
     ${docs ? `<div style="margin-top:12px">${docs}</div>` : ''}</div>
-    ${ok ? `<div class="conf"><button data-conf="s" class="${!it.guessed ? 'on' : ''}">הייתי בטוח</button><button data-conf="g" class="${it.guessed ? 'on' : ''}">ניחשתי</button></div>` : ''}`;
+    ${ok ? `<div class="conf"><button data-conf="s" class="${!it.guessed ? 'on' : ''}">${t('quiz.sure')}</button><button data-conf="g" class="${it.guessed ? 'on' : ''}">${t('quiz.guessed')}</button></div>` : ''}`;
 }
 
 function practiceSummary() {
@@ -524,11 +702,11 @@ function practiceSummary() {
   const wrong = Q.items.filter(it => !(it.sel.length === it.q.a.length && it.sel.every(x => it.q.a.includes(x))));
   const svc = {}; wrong.forEach(it => (it.q.s || []).forEach(s => svc[s] = (svc[s] || 0) + 1));
   const title = Q.title; Q = null;
-  $('#view').innerHTML = `<h1>${esc(title)} – סיכום</h1>
-    <div class="card row" style="gap:20px">${ring(c / n, `${c}/${n}`, 120)}<div class="muted">${c / n >= 0.8 ? 'מעל היעד' : c / n >= 0.65 ? 'קרוב ליעד. שאלות שנענו לא נכון יחזרו מחר' : 'השאלות האלה יחזרו בקרוב, וכך החזרה המרווחת עובדת'}</div></div>
-    ${Object.keys(svc).length ? `<div class="card"><h3>שירותים שבהם הייתה טעות</h3>${Object.entries(svc).map(([s, k]) => `<span class="pill" style="direction:ltr">${esc(s)} ×${k}</span>`).join('')}</div>` : ''}
-    <button class="btn" id="again">סשן נוסף</button><div style="height:8px"></div><button class="btn secondary" id="home">חזרה</button>`;
-  $('#again').onclick = () => startPractice(pickQuestions(10), 'ספרינט');
+  $('#view').innerHTML = `<h1>${t('sum.title', { t: esc(title) })}</h1>
+    <div class="card row" style="gap:20px">${ring(c / n, `${c}/${n}`, 120)}<div class="muted">${c / n >= 0.8 ? t('sum.high') : c / n >= 0.65 ? t('sum.mid') : t('sum.low')}</div></div>
+    ${Object.keys(svc).length ? `<div class="card"><h3>${t('sum.svc')}</h3>${Object.entries(svc).map(([s, k]) => `<span class="pill" style="direction:ltr">${esc(s)} ×${k}</span>`).join('')}</div>` : ''}
+    <button class="btn" id="again">${t('sum.again')}</button><div style="height:8px"></div><button class="btn secondary" id="home">${t('sum.back')}</button>`;
+  $('#again').onclick = () => startPractice(pickQuestions(10), t('sprint'));
   $('#home').onclick = exitQuiz;
 }
 
@@ -550,16 +728,16 @@ function finishExamView(items, e, timeout) {
   Q = { mode: 'review', items, i: 0, exam: e };
   const { byDom, c, pct: p, sec } = e;
   const svc = {}; items.filter(it => !it.ok).forEach(it => (it.q.s || []).forEach(s => svc[s] = (svc[s] || 0) + 1));
-  $('#view').innerHTML = `<h1>${timeout ? 'הזמן נגמר' : 'תוצאות המבחן'}</h1>
+  $('#view').innerHTML = `<h1>${timeout ? t('res.timeUp') : t('res.title')}</h1>
     <div class="card row" style="gap:20px">${ring(c / items.length, `${c}/${items.length}`, 120)}
-      <div><div style="font-size:22px;line-height:1.25;font-weight:500;color:${p >= 80 ? 'var(--good)' : p >= 72 ? 'var(--text)' : 'var(--bad)'}">${p >= 80 ? 'מוכן' : p >= 72 ? 'על הגבול' : 'עוד לא'}</div>
-      <div class="muted small" style="margin-top:4px">זמן: <span class="mono">${fmtTime(sec)}</span><br>יעד בטוח: 80% ומעלה</div></div></div>
-    <div class="card"><h3>לפי תחום</h3>${C.domains.filter(d => byDom[d.id]).map(d => { const b = byDom[d.id], v = b.c / b.n; return `<div class="dom"><div class="row between small"><span>${esc(d.nameHe)}</span><span class="mono">${b.c}/${b.n}</span></div>
+      <div><div style="font-size:22px;line-height:1.25;font-weight:700;color:${p >= 80 ? 'var(--good)' : p >= 72 ? 'var(--text)' : 'var(--bad)'}">${p >= 80 ? t('res.ready') : p >= 72 ? t('res.border') : t('res.notYet')}</div>
+      <div class="muted small" style="margin-top:4px">${t('res.time')} <span class="mono">${fmtTime(sec)}</span><br>${t('res.safe')}</div></div></div>
+    <div class="card"><h3>${t('progress.byDomain')}</h3>${C.domains.filter(d => byDom[d.id]).map(d => { const b = byDom[d.id], v = b.c / b.n; return `<div class="dom"><div class="row between small"><span>${esc(domName(d))}</span><span class="mono">${b.c}/${b.n}</span></div>
       <div class="bar t"><i class="${v >= .8 ? 'ok' : v < .65 ? 'hi' : ''}" style="width:${pct(v)}%"></i></div></div>`; }).join('')}</div>
-    ${Object.keys(svc).length ? `<div class="card"><h3>שירותים לחיזוק</h3>${Object.entries(svc).sort((a, b) => b[1] - a[1]).map(([s, k]) => `<button class="pill" data-svc="${esc(s)}" style="direction:ltr">${esc(s)} ×${k}</button>`).join('')}</div>` : ''}
-    <div class="card"><h3>סקירת שאלות</h3><div class="muted small" style="margin-bottom:12px">ירוק: נכון. אדום: טעות. מסגרת צהובה: סומנה לחזרה</div>
+    ${Object.keys(svc).length ? `<div class="card"><h3>${t('res.strengthen')}</h3>${Object.entries(svc).sort((a, b) => b[1] - a[1]).map(([s, k]) => `<button class="pill" data-svc="${esc(s)}" style="direction:ltr">${esc(s)} ×${k}</button>`).join('')}</div>` : ''}
+    <div class="card"><h3>${t('res.review')}</h3><div class="muted small" style="margin-bottom:12px">${t('res.legend')}</div>
       <div class="navgrid">${items.map((it, j) => `<button data-r="${j}" class="${it.ok ? 'ok' : 'bad'} ${it.flag ? 'flag' : ''}">${j + 1}</button>`).join('')}</div></div>
-    <button class="btn" id="home">סיום</button>`;
+    <button class="btn" id="home">${t('res.done')}</button>`;
   document.querySelectorAll('[data-r]').forEach(b => b.onclick = () => reviewQ(+b.dataset.r));
   bindWeak();
   $('#home').onclick = exitQuiz;
@@ -568,9 +746,9 @@ function finishExamView(items, e, timeout) {
 function reviewQ(j) {
   const saved = Q, items = Q.items;
   items[j].done = true;
-  Q = { mode: 'practice', title: 'סקירה', items, i: j, correct: 0 };
+  Q = { mode: 'practice', title: t('title.review'), items, i: j, correct: 0 };
   showQ();
-  $('#actions').innerHTML = `<button class="btn secondary" id="back">חזרה לתוצאות</button>`;
+  $('#actions').innerHTML = `<button class="btn secondary" id="back">${t('res.back')}</button>`;
   document.querySelector('.conf')?.remove();
   $('#back').onclick = () => finishExamView(saved.items, saved.exam);
   $('#qx').onclick = exitQuiz;
@@ -582,49 +760,52 @@ function sheet(html) { const s = $('#sheet'); s.innerHTML = `<div class="panel">
 function closeSheet() { $('#sheet').classList.add('hidden'); }
 
 function openCertPicker() {
-  sheet(`<h2 style="margin-top:0">בחירת תעודה</h2>${CERTS.map(c => `<button class="tile" data-cert="${c.id}" style="margin-bottom:8px">
+  sheet(`<h2 style="margin-top:0">${t('cert.pick')}</h2>${CERTS.map(c => `<button class="tile" data-cert="${c.id}" style="margin-bottom:8px">
     <div class="row between"><div class="t">${esc(c.name)}</div>${c.id === C.id ? `<span style="color:var(--accent)">${icon('check')}</span>` : ''}</div>
-    <div class="s">${esc(c.desc || '')}</div></button>`).join('')}
-    <p class="muted small">להוספת תעודה: יוצרים תיקייה ב-certs/ ומוסיפים אותה ל-certs/index.json (פירוט ב-README).</p>`);
+    <div class="s">${esc(certDesc(c) || '')}</div></button>`).join('')}
+    <p class="muted small">${t('cert.add')}</p>`);
   document.querySelectorAll('[data-cert]').forEach(b => b.onclick = async () => { closeSheet(); await openCert(b.dataset.cert); go('home'); });
 }
 
 function openSettings() {
   const cs = CS();
-  sheet(`<h2 style="margin-top:0">הגדרות · ${esc(C.short || C.name)}</h2>
-    <label>תאריך המבחן</label><input type="date" id="sDate" value="${esc(cs.examDate)}">
-    <label>תאריך התחלת התוכנית</label><input type="date" id="sStart" value="${esc(cs.startDate)}">
-    <button class="btn" id="sSave" style="margin-top:16px">שמירה</button>
-    <h2>גיבוי</h2>
-    <p class="muted small">כל ההתקדמות נשמרת רק במכשיר הזה. כדאי לייצא גיבוי מדי פעם, או לפני שמחליפים טלפון.</p>
-    <div class="grid2"><button class="btn secondary" id="sExport">ייצוא גיבוי</button><button class="btn secondary" id="sImport">ייבוא גיבוי</button></div>
-    <h2>שאלות משלך</h2>
-    <p class="muted small">טען קובץ JSON עם שאלות בפורמט של האפליקציה (פירוט ב-README). השאלות יתווספו לבנק של התעודה הזו.</p>
-    <button class="btn secondary" id="sQs">ייבוא שאלות</button>
-    ${cs.custom.length ? `<p class="small">${cs.custom.length} שאלות מיובאות · <button id="sClearQs" class="linkbtn danger">מחיקה</button></p>` : ''}
-    <h2>איפוס</h2><button class="btn secondary" id="sReset" style="color:var(--bad)">איפוס ההתקדמות בתעודה הזו</button>
+  sheet(`<h2 style="margin-top:0">${t('set.title')} · ${esc(C.short || C.name)}</h2>
+    <label>${t('language')}</label>
+    <div class="seg" style="margin-bottom:0">${Object.entries(LANGS).map(([k, v]) => `<button class="${lang() === k ? 'on' : ''}" data-lang="${k}" lang="${k}">${v.label}</button>`).join('')}</div>
+    <label>${t('set.examDate')}</label><input type="date" id="sDate" value="${esc(cs.examDate)}">
+    <label>${t('set.startDate')}</label><input type="date" id="sStart" value="${esc(cs.startDate)}">
+    <button class="btn" id="sSave" style="margin-top:16px">${t('set.save')}</button>
+    <h2>${t('set.backup')}</h2>
+    <p class="muted small">${t('set.backupNote')}</p>
+    <div class="grid2"><button class="btn secondary" id="sExport">${t('set.export')}</button><button class="btn secondary" id="sImport">${t('set.import')}</button></div>
+    <h2>${t('set.yourQs')}</h2>
+    <p class="muted small">${t('set.yourQsNote')}</p>
+    <button class="btn secondary" id="sQs">${t('set.importQs')}</button>
+    ${cs.custom.length ? `<p class="small">${t('set.imported', { n: cs.custom.length })}<button id="sClearQs" class="linkbtn danger">${t('set.delete')}</button></p>` : ''}
+    <h2>${t('set.reset')}</h2><button class="btn secondary" id="sReset" style="color:var(--bad)">${t('set.resetBtn')}</button>
     <input type="file" id="fileIn" accept="application/json,.json" class="hidden">`);
-  $('#sSave').onclick = () => { cs.examDate = $('#sDate').value || cs.examDate; cs.startDate = $('#sStart').value || cs.startDate; save(); closeSheet(); render(); toast('נשמר'); };
+  document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { setLang(b.dataset.lang); openSettings(); });
+  $('#sSave').onclick = () => { cs.examDate = $('#sDate').value || cs.examDate; cs.startDate = $('#sStart').value || cs.startDate; save(); closeSheet(); render(); toast(t('toast.saved')); };
   $('#sExport').onclick = () => {
     const blob = new Blob([JSON.stringify(S)], { type: 'application/json' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `certprep-backup-${today()}.json`; a.click();
   };
-  const pick = handler => { const f = $('#fileIn'); f.onchange = async () => { try { handler(JSON.parse(await f.files[0].text())); } catch (e) { toast('קובץ לא תקין'); } }; f.click(); };
+  const pick = handler => { const f = $('#fileIn'); f.onchange = async () => { try { handler(JSON.parse(await f.files[0].text())); } catch (e) { toast(t('toast.badFile')); } }; f.click(); };
   $('#sImport').onclick = () => pick(data => {
-    if (data?.v !== 1 || !data.certs) return toast('זה לא קובץ גיבוי של CertPrep');
-    if (!confirm('הייבוא יחליף את ההתקדמות הנוכחית. להמשיך?')) return;
-    S = data; save(); closeSheet(); openCert(S.current || C.id); toast('הגיבוי שוחזר');
+    if (data?.v !== 1 || !data.certs) return toast(t('toast.notBackup'));
+    if (!confirm(t('ask.import'))) return;
+    const keep = S.lang; S = data; S.lang = keep; save(); closeSheet(); openCert(S.current || C.id); toast(t('toast.restored'));
   });
   $('#sQs').onclick = () => pick(data => {
     const list = Array.isArray(data) ? data : data.questions;
     const valid = (list || []).filter(q => q.id && q.q && Array.isArray(q.o) && Array.isArray(q.a) && C.dom[q.d]);
-    if (!valid.length) return toast('לא נמצאו שאלות תקינות');
+    if (!valid.length) return toast(t('toast.noValid'));
     const have = new Set(C.questions.map(q => q.id));
     const add = valid.filter(q => !have.has(q.id));
-    cs.custom = cs.custom.concat(add); save(); closeSheet(); openCert(C.id); toast(`נוספו ${add.length} שאלות`);
+    cs.custom = cs.custom.concat(add); save(); closeSheet(); openCert(C.id); toast(t('toast.added', { n: add.length }));
   });
-  if ($('#sClearQs')) $('#sClearQs').onclick = () => { if (confirm('למחוק את השאלות המיובאות?')) { cs.custom = []; save(); closeSheet(); openCert(C.id); } };
-  $('#sReset').onclick = () => { if (confirm('לאפס את כל ההתקדמות בתעודה הזו? אי אפשר לבטל.')) { delete S.certs[C.id]; save(); closeSheet(); openCert(C.id); } };
+  if ($('#sClearQs')) $('#sClearQs').onclick = () => { if (confirm(t('ask.delQs'))) { cs.custom = []; save(); closeSheet(); openCert(C.id); } };
+  $('#sReset').onclick = () => { if (confirm(t('ask.reset'))) { delete S.certs[C.id]; save(); closeSheet(); openCert(C.id); } };
 }
 
 boot();

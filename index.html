@@ -42,15 +42,18 @@
   </defs>
 </svg>
 <header class="topbar">
-  <button class="cert-switch" id="certSwitch" aria-label="בחירת תעודה"><span id="certName">…</span><svg class="i"><use href="#i-chevron"/></svg></button>
-  <button class="icon-btn" id="settingsBtn" aria-label="הגדרות"><svg class="i"><use href="#i-settings"/></svg></button>
+  <button class="cert-switch" id="certSwitch" data-ia="aria.cert" aria-label="בחירת תעודה"><span id="certName">…</span><svg class="i"><use href="#i-chevron"/></svg></button>
+  <div class="tools">
+    <button class="icon-btn lang-btn" id="langBtn" aria-label="English">EN</button>
+    <button class="icon-btn" id="settingsBtn" data-ia="aria.settings" aria-label="הגדרות"><svg class="i"><use href="#i-settings"/></svg></button>
+  </div>
 </header>
 <main id="view" class="view"></main>
 <nav class="tabbar" id="tabbar">
-  <button data-tab="home" class="active"><svg class="i"><use href="#i-home"/></svg><span>בית</span></button>
-  <button data-tab="practice"><svg class="i"><use href="#i-practice"/></svg><span>תרגול</span></button>
-  <button data-tab="learn"><svg class="i"><use href="#i-learn"/></svg><span>למידה</span></button>
-  <button data-tab="progress"><svg class="i"><use href="#i-progress"/></svg><span>התקדמות</span></button>
+  <button data-tab="home" class="active"><svg class="i"><use href="#i-home"/></svg><span data-i="tab.home">בית</span></button>
+  <button data-tab="practice"><svg class="i"><use href="#i-practice"/></svg><span data-i="tab.practice">תרגול</span></button>
+  <button data-tab="learn"><svg class="i"><use href="#i-learn"/></svg><span data-i="tab.learn">למידה</span></button>
+  <button data-tab="progress"><svg class="i"><use href="#i-progress"/></svg><span data-i="tab.progress">התקדמות</span></button>
 </nav>
 <div id="sheet" class="sheet hidden"></div>
 <script src="app.js"></script>
