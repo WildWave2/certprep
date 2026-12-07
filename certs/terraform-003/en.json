@@ -42,28 +42,27 @@
     }
   ],
   "flash": {
-    "0": "init prepares, plan previews changes, apply executes them.",
-    "1": "for_each keeps identity by key; count by index.",
-    "2": "Maps configuration to real resources. May contain sensitive values.",
-    "3": "Blocks destruction of a resource via lifecycle.",
-    "4": "state rm stops managing; destroy actually deletes.",
-    "5": "A separate state for the same configuration."
+    "1": "Removing a middle element with count shifts the addresses of the others.",
+    "2": "sensitive does not encrypt state.",
+    "6": "Left to right: highest to lowest precedence.",
+    "8": "Replaces terraform refresh.",
+    "9": "Replaces terraform taint."
   },
   "compare": {
-    "count מול for_each": "Prefer for_each when there is a natural identifier."
+    "count vs for_each": "Prefer for_each when there is a natural identifier."
   },
   "questions": {
     "tf-t1-001": {
-      "e": "A provider is a plugin that implements resources and data sources against an external service API.",
+      "e": "A provider is a plugin that implements resources and data sources against a platform API such as AWS, Azure or Kubernetes.",
       "n": [
-        "State is handled by the backend.",
+        "State is handled by the backend, not a provider.",
         "Correct.",
-        "That is the registry/module versioning.",
+        "That is the registry and version constraints.",
         "That is HCP Terraform."
       ]
     },
     "tf-t1-002": {
-      "e": "In a declarative approach you describe the desired end state and Terraform computes the steps by comparing with state.",
+      "e": "In a declarative approach you describe the desired result and Terraform compares it with state and real infrastructure to compute the required changes.",
       "n": [
         "Correct.",
         "That is the imperative approach.",
@@ -72,7 +71,7 @@
       ]
     },
     "tf-t1-003": {
-      "e": "required_providers sets source and version constraints; the lock file pins exact versions and hashes.",
+      "e": "required_providers sets the source and version constraints, and the lock file pins the exact versions and checksums.",
       "n": [
         "Correct.",
         "State does not define provider versions.",
@@ -80,8 +79,116 @@
         "Outputs return values."
       ]
     },
+    "tf-t1-004": {
+      "e": "IaC lets you keep infrastructure in version control, review changes and recreate environments consistently.",
+      "n": [
+        "Correct.",
+        "That is the opposite of IaC.",
+        "Names are still required.",
+        "Terraform shows a plan before apply."
+      ]
+    },
+    "tf-t1-005": {
+      "e": "State maps resource addresses in the configuration to real objects and stores metadata such as dependencies and attribute values.",
+      "n": [
+        "Correct.",
+        "Providers are stored in .terraform.",
+        "That is terraform fmt.",
+        "That is terraform validate."
+      ]
+    },
+    "tf-t1-006": {
+      "e": "The default is the public Terraform Registry, for example hashicorp/aws.",
+      "n": [
+        "Correct.",
+        "State is not a provider source.",
+        "Unrelated.",
+        "Not the default."
+      ]
+    },
+    "tf-t1-007": {
+      "e": "A provider alias allows several configurations of the same provider, and a resource picks one with provider = aws.<alias>.",
+      "n": [
+        "Correct.",
+        "Does not solve Region selection.",
+        "A name does not change the Region.",
+        "Possible with aliases."
+      ]
+    },
+    "tf-t1-008": {
+      "e": "You should commit the lock file so the whole team and CI use the same provider versions. It contains no secrets.",
+      "n": [
+        "Correct.",
+        "It contains no secrets.",
+        "It persists between runs.",
+        "Needed in every environment."
+      ]
+    },
+    "tf-t1-009": {
+      "e": "The ~> operator allows the rightmost specified component to increment. ~> 5.0 means >= 5.0 and < 6.0, while ~> 5.0.1 allows only patch updates.",
+      "n": [
+        "Correct.",
+        "That would be = 5.0.",
+        "That would be >= 5.0.",
+        "That would be ~> 5.0.0."
+      ]
+    },
+    "tf-t1-010": {
+      "e": "required_version in the terraform block sets which Terraform CLI versions may run the configuration.",
+      "n": [
+        "Correct.",
+        "Unrelated.",
+        "Used for providers.",
+        "Returns values."
+      ]
+    },
+    "tf-t1-011": {
+      "e": "Terraform focuses on provisioning infrastructure (networks, servers, databases) while configuration management tools install and configure software on existing machines. They can be combined.",
+      "n": [
+        "Correct.",
+        "There is a difference.",
+        "Incorrect.",
+        "Terraform creates networks."
+      ]
+    },
+    "tf-t1-012": {
+      "e": "Terraform is idempotent: when real infrastructure matches the configuration the plan is empty and there are no changes.",
+      "n": [
+        "Correct.",
+        "Does not happen.",
+        "There is no error.",
+        "Does not happen."
+      ]
+    },
+    "tf-t1-013": {
+      "e": "terraform init -upgrade downloads the newest versions that satisfy your constraints and updates the lock file.",
+      "n": [
+        "Correct.",
+        "Refreshes state, not providers.",
+        "Formatting.",
+        "Syntax check."
+      ]
+    },
+    "tf-t1-014": {
+      "e": "terraform init creates the .terraform directory with downloaded providers and modules. It should not be committed; init recreates it.",
+      "n": [
+        "Correct.",
+        "No need to commit it.",
+        "Wrong name.",
+        "It is created."
+      ]
+    },
+    "tf-t1-015": {
+      "e": "The workflow is the same for every provider. Platform-specific knowledge lives in the provider.",
+      "n": [
+        "Correct.",
+        "No separate CLI is needed.",
+        "There are many providers.",
+        "Providers are required."
+      ]
+    },
     "tf-t2-001": {
-      "e": "init prepares the working directory: configures the backend and downloads providers and modules.",
+      "e": "init prepares the working directory: it configures the backend, downloads providers and modules and creates the lock file.",
       "n": [
         "That is apply.",
         "Correct.",
@@ -90,34 +197,133 @@
       ]
     },
     "tf-t2-002": {
-      "e": "Saving the plan to a file and applying it guarantees that exactly that plan is executed.",
+      "e": "Saving the plan to a file and then applying that file executes exactly that plan, without recomputing.",
       "n": [
         "Correct.",
         "Does not guarantee it.",
-        "Skips approval.",
+        "Only skips the approval prompt.",
         "Destructive."
       ]
     },
     "tf-t2-003": {
-      "e": "validate checks the configuration locally for syntax and consistency; fmt only formats.",
+      "e": "validate checks the configuration locally for syntax, references and types.",
       "n": [
         "Correct.",
         "Creates resources.",
         "Syncs state with the real world.",
-        "Imports an existing resource."
+        "Imports a resource."
       ]
     },
     "tf-t2-004": {
-      "e": "destroy plans and applies deletion of all resources tracked in state.",
+      "e": "destroy computes a deletion plan for all resources and applies it after confirmation. terraform apply -destroy is equivalent.",
       "n": [
         "Correct.",
         "Does not exist.",
-        "Validation.",
-        "Formatting."
+        "Validation only.",
+        "Formatting only."
+      ]
+    },
+    "tf-t2-005": {
+      "e": "terraform fmt -check returns a non-zero exit code if files are not formatted, without changing them.",
+      "n": [
+        "Correct.",
+        "No such flag.",
+        "No such flag.",
+        "No such flag."
+      ]
+    },
+    "tf-t2-006": {
+      "e": "plan/apply -refresh-only updates state to match real infrastructure without changing resources. The old terraform refresh is equivalent but less safe.",
+      "n": [
+        "Correct.",
+        "Deletes.",
+        "Deprecated and marks for replacement.",
+        "Downloads providers."
+      ]
+    },
+    "tf-t2-007": {
+      "e": "-replace=ADDRESS marks a resource for replacement (destroy then create). It supersedes terraform taint.",
+      "n": [
+        "Correct.",
+        "Stops managing without deleting.",
+        "Formatting.",
+        "Imports."
+      ]
+    },
+    "tf-t2-008": {
+      "e": "-target limits the operation to selected resources and their dependencies, which can leave other parts out of date. It is meant for exceptional cases.",
+      "n": [
+        "Correct.",
+        "Incorrect.",
+        "Incorrect.",
+        "Incorrect."
+      ]
+    },
+    "tf-t2-009": {
+      "e": "-auto-approve skips the interactive approval, so it suits automation but is risky without a reviewed plan.",
+      "n": [
+        "Correct.",
+        "That is validate.",
+        "Unrelated.",
+        "Unrelated."
+      ]
+    },
+    "tf-t2-010": {
+      "e": "terraform show displays the current state or a saved plan file and can output JSON with -json.",
+      "n": [
+        "Correct.",
+        "Formatting.",
+        "Initialization.",
+        "Locks providers."
+      ]
+    },
+    "tf-t2-011": {
+      "e": "terraform output prints output values from state; with a name it prints one output (and -raw prints the raw value).",
+      "n": [
+        "Correct.",
+        "Shows the whole state.",
+        "Opens an interactive console.",
+        "Downloads modules."
+      ]
+    },
+    "tf-t2-012": {
+      "e": "terraform console opens a REPL that evaluates expressions and functions against the configuration and state.",
+      "n": [
+        "Correct.",
+        "Generates a dependency graph.",
+        "Prints outputs.",
+        "Validation."
+      ]
+    },
+    "tf-t2-013": {
+      "e": "terraform graph outputs the dependency graph in DOT format, which can be rendered with Graphviz.",
+      "n": [
+        "Correct.",
+        "Shows state.",
+        "Lists providers.",
+        "Prints values."
+      ]
+    },
+    "tf-t2-014": {
+      "e": "The TF_LOG environment variable enables logging at levels such as TRACE and DEBUG, and TF_LOG_PATH writes them to a file.",
+      "n": [
+        "Correct.",
+        "No such argument.",
+        "Formatting only.",
+        "Unrelated."
+      ]
+    },
+    "tf-t2-015": {
+      "e": "After changing the backend run terraform init, with -migrate-state to copy existing state or -reconfigure to ignore the previous one.",
+      "n": [
+        "Correct.",
+        "No such flag.",
+        "No such flag.",
+        "No such flag."
       ]
     },
     "tf-t3-001": {
-      "e": "sensitive hides the value in plan and output, but it is still stored in state.",
+      "e": "sensitive = true hides the value in plan and apply output, but the value is still stored in plain text in state.",
       "n": [
         "Correct.",
         "Sets the type.",
@@ -126,16 +332,16 @@
       ]
     },
     "tf-t3-002": {
-      "e": "for_each creates one instance per element with a stable key identity, unlike count which is index-based.",
+      "e": "for_each creates one instance per element with a stable identity based on the key, unlike count which is index based.",
       "n": [
         "Correct.",
-        "Fragile indexes when removing a middle element.",
+        "Index is fragile when removing a middle element.",
         "Explicit dependency.",
         "Provider selection."
       ]
     },
     "tf-t3-003": {
-      "e": "A data block reads existing information without managing its lifecycle.",
+      "e": "A data block reads information about an existing object without managing its lifecycle, while a resource creates and manages it.",
       "n": [
         "Correct.",
         "There is a difference.",
@@ -144,7 +350,7 @@
       ]
     },
     "tf-t3-004": {
-      "e": "prevent_destroy makes any plan that would delete the resource fail with an error.",
+      "e": "prevent_destroy makes any plan that would destroy the resource fail with an error. You must remove it to destroy.",
       "n": [
         "Correct.",
         "Creates the new one before destroying the old.",
@@ -153,16 +359,16 @@
       ]
     },
     "tf-t3-005": {
-      "e": "concat joins lists, merge combines maps, join builds a string.",
+      "e": "concat combines lists, merge combines maps, join builds a string from a list.",
       "n": [
         "Correct.",
         "For maps.",
-        "Reads a map value.",
+        "Reads a value from a map.",
         "Builds a string."
       ]
     },
     "tf-t3-006": {
-      "e": "Terraform builds a dependency graph from references; depends_on is for hidden dependencies.",
+      "e": "Terraform builds a dependency graph from references between resources. depends_on is needed only for hidden dependencies.",
       "n": [
         "Correct.",
         "Files are loaded together.",
@@ -170,103 +376,580 @@
         "Unrelated."
       ]
     },
-    "tf-t4-001": {
-      "e": "Module outputs are available as module.<name>.<output>.",
+    "tf-t3-007": {
+      "e": "A validation block inside the variable defines a condition and error_message and rejects invalid values at plan time.",
       "n": [
         "Correct.",
-        "Variables pass values in.",
-        "Internal.",
+        "Hides the value.",
+        "Returns a value.",
+        "Manages lifecycle."
+      ]
+    },
+    "tf-t3-008": {
+      "e": "Precedence from highest to lowest: -var and -var-file on the command line, then *.auto.tfvars, terraform.tfvars, TF_VAR_ environment variables and finally defaults.",
+      "n": [
+        "Correct.",
+        "Lower precedence.",
+        "Lower precedence.",
+        "Lowest."
+      ]
+    },
+    "tf-t3-009": {
+      "e": "locals defines computed values for reuse within the same module. They are not used for input or output.",
+      "n": [
+        "Correct.",
+        "That is a variable.",
+        "That is an output.",
+        "That is the terraform block."
+      ]
+    },
+    "tf-t3-010": {
+      "e": "A dynamic block generates repeated nested blocks from a collection using for_each and content.",
+      "n": [
+        "Correct.",
+        "Does not generate nested blocks.",
+        "Reads information.",
+        "Runs commands."
+      ]
+    },
+    "tf-t3-011": {
+      "e": "Terraform supports a conditional expression of the form condition ? true_val : false_val.",
+      "n": [
+        "Correct.",
+        "Syntax of another language.",
+        "Does not exist.",
+        "Does not exist."
+      ]
+    },
+    "tf-t3-012": {
+      "e": "A for expression builds a new list from another, here applying upper to each element.",
+      "n": [
+        "Correct.",
+        "upper takes a string, not a list.",
+        "Not the standard way; a for expression is.",
+        "Non-existent syntax."
+      ]
+    },
+    "tf-t3-013": {
+      "e": "create_before_destroy creates the new resource before destroying the old one, useful when a dependency must not break.",
+      "n": [
+        "Correct.",
+        "Blocks destruction.",
+        "Ignores tag changes.",
+        "Does not change replacement order."
+      ]
+    },
+    "tf-t3-014": {
+      "e": "ignore_changes tells Terraform to ignore changes to specific attributes during planning.",
+      "n": [
+        "Correct.",
+        "Blocks destruction.",
+        "Replacement order.",
+        "Deletes."
+      ]
+    },
+    "tf-t3-015": {
+      "e": "Provisioners are a last resort: Terraform cannot plan or track their results and they can fail midway. Prefer native resources or user data.",
+      "n": [
+        "Correct.",
+        "The opposite.",
+        "Not recommended.",
+        "Not required."
+      ]
+    },
+    "tf-t3-016": {
+      "e": "local-exec runs on the machine running Terraform, while remote-exec runs on the remote resource.",
+      "n": [
+        "Correct.",
+        "That is remote-exec.",
+        "Incorrect.",
+        "Incorrect."
+      ]
+    },
+    "tf-t3-017": {
+      "e": "A moved block records an address change (rename or move into a module) so Terraform updates state instead of destroying and recreating.",
+      "n": [
+        "Correct.",
+        "Unrelated to address changes.",
+        "Unrelated.",
+        "Unrelated."
+      ]
+    },
+    "tf-t3-018": {
+      "e": "precondition and postcondition in lifecycle test assumptions before or after creation, and check blocks (from 1.5) run assertions that report warnings.",
+      "n": [
+        "Correct.",
+        "Changes an address.",
+        "Generates blocks.",
+        "Limits the operation."
+      ]
+    },
+    "tf-t3-019": {
+      "e": "A reference to another resource's attribute creates an implicit dependency, so Terraform creates the dependency first.",
+      "n": [
+        "Correct.",
+        "Incorrect.",
+        "Incorrect.",
+        "Incorrect."
+      ]
+    },
+    "tf-t3-020": {
+      "e": "list(string) is the correct type. Other complex types are map, set, object and tuple.",
+      "n": [
+        "Correct.",
+        "Invalid syntax.",
+        "Invalid syntax.",
+        "Not a type."
+      ]
+    },
+    "tf-t3-021": {
+      "e": "TF_VAR_ environment variables or a secrets manager keep the value out of Git. You still need to protect the state.",
+      "n": [
+        "Correct.",
+        "Stored in code.",
+        "Stored in Git.",
+        "Outputs are visible in state."
+      ]
+    },
+    "tf-t3-022": {
+      "e": "templatefile reads a template file and substitutes values, while file only reads the content as is.",
+      "n": [
+        "Correct.",
+        "Does not substitute variables.",
+        "Formats a local string.",
+        "Replaces text."
+      ]
+    },
+    "tf-t3-023": {
+      "e": "coalesce returns the first argument that is not null or empty. try handles errors in an expression.",
+      "n": [
+        "Correct.",
+        "Handles errors.",
+        "Reads a map value.",
+        "Removes empty values from a list."
+      ]
+    },
+    "tf-t2-016": {
+      "e": "plan -destroy shows the destruction plan without applying it.",
+      "n": [
+        "Correct.",
+        "Actually deletes.",
+        "No such flag.",
+        "No such flag."
+      ]
+    },
+    "tf-t3-024": {
+      "e": "count instances are indexed from 0, so the second instance is [1]. You can also use a splat such as aws_instance.web[*].id.",
+      "n": [
+        "Correct.",
+        "Invalid syntax.",
+        "Invalid syntax.",
+        "A string key fits for_each."
+      ]
+    },
+    "tf-t3-025": {
+      "e": "try returns the result of the first expression that does not error, useful for accessing an attribute that may be missing.",
+      "n": [
+        "Correct.",
+        "Reads a map value with a default.",
+        "Combines maps.",
+        "Returns a length."
+      ]
+    },
+    "tf-t4-001": {
+      "e": "A module's outputs are available as module.<name>.<output>. Variables pass input into the module.",
+      "n": [
+        "Correct.",
+        "Variables receive values.",
+        "Internal to the module.",
         "Unrelated."
       ]
     },
     "tf-t4-002": {
-      "e": "Modules can come from public/private registries, Git or a local path.",
+      "e": "Modules can come from public or private registries, Git, Mercurial, HTTP, S3, GCS or a local path.",
       "n": [
         "Correct.",
-        "There are others.",
-        "There are others.",
-        "There are."
+        "There are other sources.",
+        "There are other sources.",
+        "There are other sources."
       ]
     },
     "tf-t4-003": {
-      "e": "The version argument constrains module versions from registry sources.",
+      "e": "The version argument works only for registry modules. For Git sources use ref.",
       "n": [
         "Correct.",
-        "No.",
-        "Formatting.",
-        "No."
+        "Unrelated.",
+        "Formatting only.",
+        "Unrelated."
       ]
     },
     "tf-t4-004": {
-      "e": "A local source (./modules/x) lets you split configuration into reusable components.",
+      "e": "A local source lets you organize code into components inside the same repository without publishing them.",
       "n": [
         "Correct.",
-        "No.",
-        "No.",
+        "Independent of HCP.",
+        "Meant for modules.",
         "It exists."
       ]
     },
-    "tf-t5-001": {
-      "e": "A remote backend (e.g. S3 with locking, or HCP) shares state and locks it during operations.",
+    "tf-t4-005": {
+      "e": "A variable with no default is required. The module call must set it, otherwise the plan fails.",
       "n": [
         "Correct.",
-        "Not the point.",
-        "No.",
-        "No."
+        "Does not happen.",
+        "Does not happen.",
+        "Does not happen."
+      ]
+    },
+    "tf-t4-006": {
+      "e": "The root module is the configuration in the working directory; it calls the child modules.",
+      "n": [
+        "Correct.",
+        "Unrelated.",
+        "Unrelated.",
+        "State does not belong to one module."
+      ]
+    },
+    "tf-t4-007": {
+      "e": "init downloads modules into .terraform/modules. terraform get downloads modules only.",
+      "n": [
+        "Correct.",
+        "Only validates.",
+        "Formatting.",
+        "Prints outputs."
+      ]
+    },
+    "tf-t4-008": {
+      "e": "Since 0.13 you can use count and for_each on module blocks as well.",
+      "n": [
+        "Correct.",
+        "Used inside resources.",
+        "Records an address change.",
+        "A resource block."
+      ]
+    },
+    "tf-t4-009": {
+      "e": "The providers argument on the module block passes provider configurations (for example an alias) to the child module.",
+      "n": [
+        "Correct.",
+        "The child does not see the parent's alias.",
+        "It is possible.",
+        "Outputs do not pass providers."
+      ]
+    },
+    "tf-t4-010": {
+      "e": "A registry module address is namespace/name/provider.",
+      "n": [
+        "Correct.",
+        "Invalid format.",
+        "Invalid format.",
+        "Invalid format."
+      ]
+    },
+    "tf-t4-011": {
+      "e": "A child module cannot see the caller's resources directly. All information flows through input variables.",
+      "n": [
+        "Correct.",
+        "Not possible.",
+        "Not recommended or supported.",
+        "Not automatic."
+      ]
+    },
+    "tf-t4-012": {
+      "e": "The registry requires a repository named terraform-<PROVIDER>-<NAME> and semantic version tags.",
+      "n": [
+        "Correct.",
+        "Invalid name.",
+        "Tags are required.",
+        "Invalid name."
+      ]
+    },
+    "tf-t4-013": {
+      "e": "For Git sources you specify a ref (tag, branch or commit) in the source URL. version works only for registry modules.",
+      "n": [
+        "Correct.",
+        "Not supported for Git.",
+        "Unrelated.",
+        "Unrelated."
+      ]
+    },
+    "tf-t4-014": {
+      "e": "Reusable modules declare required_providers but not provider configurations, so the caller decides settings such as Region and authentication.",
+      "n": [
+        "Correct.",
+        "Secrets in code.",
+        "Hinders reuse.",
+        "Modules need providers."
+      ]
+    },
+    "tf-t4-015": {
+      "e": "Modules provide reuse, consistency and encapsulation behind an interface of variables and outputs.",
+      "n": [
+        "Correct.",
+        "State is still needed.",
+        "Incorrect.",
+        "Planning still happens."
+      ]
+    },
+    "tf-t5-001": {
+      "e": "A remote backend (for example S3 with locking, or HCP Terraform) shares state and locks it during operations to prevent conflicts.",
+      "n": [
+        "Correct.",
+        "Not the main purpose.",
+        "Unrelated.",
+        "init is still required."
       ]
     },
     "tf-t5-002": {
-      "e": "state rm stops managing the resource; the real resource keeps existing.",
+      "e": "state rm stops managing a resource; the real resource keeps existing.",
       "n": [
         "Correct.",
         "That is destroy.",
-        "No.",
+        "Incorrect.",
         "That is import."
       ]
     },
     "tf-t5-003": {
-      "e": "import links an existing resource to an address in the configuration and state.",
+      "e": "import links an existing resource to an address in the configuration and state. From 1.5 you can also use an import block with plan.",
       "n": [
         "Correct.",
-        "Updates status.",
+        "Only refreshes status.",
         "Formatting.",
         "Deletes."
       ]
     },
     "tf-t5-004": {
-      "e": "Each workspace holds its own state (default is the initial one).",
+      "e": "Each workspace has its own state (default is the first), useful for similar environments from one configuration.",
       "n": [
         "Correct.",
-        "No.",
-        "No.",
-        "No."
+        "Unrelated.",
+        "Unrelated.",
+        "Unrelated."
+      ]
+    },
+    "tf-t5-005": {
+      "e": "state mv changes a resource address in state. A moved block in code also works.",
+      "n": [
+        "Correct.",
+        "Stops managing.",
+        "Marks for replacement.",
+        "Initialization."
+      ]
+    },
+    "tf-t5-006": {
+      "e": "state list shows addresses, and state show prints the attributes of one resource.",
+      "n": [
+        "Correct.",
+        "Not such commands.",
+        "Formatting and validation.",
+        "Graph and console."
+      ]
+    },
+    "tf-t5-007": {
+      "e": "State can contain secrets in plain text, so it should be encrypted at rest with restricted access.",
+      "n": [
+        "Correct.",
+        "Terraform does not encrypt state itself.",
+        "It is stored.",
+        "Stored in state."
+      ]
+    },
+    "tf-t5-008": {
+      "e": "The S3 backend supports state locking to prevent concurrent runs.",
+      "n": [
+        "Correct.",
+        "Unrelated.",
+        "Unrelated.",
+        "Workspaces do not lock."
+      ]
+    },
+    "tf-t5-009": {
+      "e": "force-unlock releases a stuck lock. Use it carefully so you do not break an active run.",
+      "n": [
+        "Correct.",
+        "Removes a resource.",
+        "Does not exist.",
+        "Does not release the lock."
+      ]
+    },
+    "tf-t5-010": {
+      "e": "terraform_remote_state reads root module outputs from another state. It grants access to that state, so data sources or a parameter store are sometimes preferred.",
+      "n": [
+        "Correct.",
+        "A resource for storing values and triggering replacement, not for reading another state.",
+        "Does not exist.",
+        "Does not exist."
+      ]
+    },
+    "tf-t5-011": {
+      "e": "Partial configuration lets you pass some backend settings through a file or init arguments instead of code.",
+      "n": [
+        "Correct.",
+        "Exposes them in code.",
+        "Unrelated.",
+        "Exposes them in Git."
+      ]
+    },
+    "tf-t5-012": {
+      "e": "Do not edit state by hand. Use the state commands and a secured backend.",
+      "n": [
+        "Correct.",
+        "May expose secrets.",
+        "Risky.",
+        "Insecure."
+      ]
+    },
+    "tf-t5-013": {
+      "e": "An import block is code that can be previewed in a plan and reviewed. The command changes state immediately.",
+      "n": [
+        "Correct.",
+        "Incorrect.",
+        "Works anywhere.",
+        "Unrelated."
+      ]
+    },
+    "tf-t5-014": {
+      "e": "state pull downloads the state from the backend and prints it. state push uploads a local state and needs care.",
+      "n": [
+        "Correct.",
+        "Uploads state.",
+        "Does not exist.",
+        "Downloads modules."
+      ]
+    },
+    "tf-t5-015": {
+      "e": "-lock-timeout makes Terraform wait up to the given time for the lock to be released.",
+      "n": [
+        "Correct.",
+        "The default, does not wait.",
+        "No such flag.",
+        "No such flag."
+      ]
+    },
+    "tf-t5-016": {
+      "e": "-refresh=false skips refreshing state against real infrastructure. It is faster but may hide drift.",
+      "n": [
+        "Correct.",
+        "Disables locking, not refresh.",
+        "Invalid value.",
+        "Invalid value."
+      ]
+    },
+    "tf-t5-017": {
+      "e": "The default is the local backend and a terraform.tfstate file. Teams move to a remote backend.",
+      "n": [
+        "Correct.",
+        "Requires configuration.",
+        "Requires configuration.",
+        "It is saved to a file."
+      ]
+    },
+    "tf-t5-018": {
+      "e": "terraform.workspace returns the name of the current workspace.",
+      "n": [
+        "Correct.",
+        "Not defined automatically.",
+        "Does not exist.",
+        "Does not exist."
+      ]
+    },
+    "tf-t5-019": {
+      "e": "CLI workspaces share one configuration, backend and credentials. For real isolation use separate backends or accounts, or HCP Terraform workspaces.",
+      "n": [
+        "Correct.",
+        "They have state.",
+        "They do.",
+        "Incorrect."
+      ]
+    },
+    "tf-t5-020": {
+      "e": "Terraform keeps a backup of the previous local state when an operation changes it.",
+      "n": [
+        "Correct.",
+        "Incorrect.",
+        "Incorrect.",
+        "Incorrect."
       ]
     },
     "tf-t6-001": {
-      "e": "HCP Terraform supports Sentinel and OPA to evaluate plans before apply.",
+      "e": "HCP Terraform supports Sentinel and OPA to evaluate plans before apply and can block or require approval.",
       "n": [
         "Correct.",
         "Formatting.",
-        "No.",
+        "No enforcement.",
         "Does not scale."
       ]
     },
     "tf-t6-002": {
-      "e": "Remote runs give managed state, locking, access control and a central run log.",
+      "e": "Remote runs give managed state, locking, access control, a central run log and a consistent execution environment.",
       "n": [
         "Correct.",
-        "No.",
-        "No.",
-        "There is."
+        "Incorrect.",
+        "Apply is possible too.",
+        "There are benefits."
       ]
     },
     "tf-t6-003": {
-      "e": "Sensitive variables are stored encrypted; dynamic credentials (OIDC) avoid long-lived keys.",
+      "e": "Sensitive variables are stored encrypted, and dynamic credentials with OIDC avoid long-lived keys.",
       "n": [
         "Correct.",
         "Exposes them.",
         "Exposes them.",
         "Exposes them."
+      ]
+    },
+    "tf-t6-004": {
+      "e": "In the VCS-driven workflow the workspace is connected to a repository and a push or pull request triggers a plan automatically.",
+      "n": [
+        "Correct.",
+        "Needs a manual CLI run.",
+        "Requires API calls.",
+        "There is one."
+      ]
+    },
+    "tf-t6-005": {
+      "e": "The private registry lets an organization publish and share modules and providers internally with versioning.",
+      "n": [
+        "Correct.",
+        "They host state and runs.",
+        "Integrate external checks.",
+        "Shows dependencies."
+      ]
+    },
+    "tf-t6-006": {
+      "e": "An HCP Terraform workspace is a full unit of work, not only an extra state as with the CLI.",
+      "n": [
+        "Correct.",
+        "There is a difference.",
+        "It has state.",
+        "CLI workspaces have no permissions."
+      ]
+    },
+    "tf-t6-007": {
+      "e": "Run triggers start a plan in a dependent workspace when the source workspace finishes applying.",
+      "n": [
+        "Correct.",
+        "Changes an address.",
+        "Shows a graph.",
+        "Generates blocks."
+      ]
+    },
+    "tf-t6-008": {
+      "e": "A cloud block inside the terraform block sets the organization and workspace, and after terraform login and init the commands run in HCP Terraform.",
+      "n": [
+        "Correct.",
+        "Not a provider.",
+        "Not an output.",
+        "No such command."
+      ]
+    },
+    "tf-t6-009": {
+      "e": "Variable sets define variables once and apply them to multiple workspaces or a project.",
+      "n": [
+        "Correct.",
+        "Repeats itself.",
+        "Unrelated.",
+        "Unrelated."
       ]
     }
   }

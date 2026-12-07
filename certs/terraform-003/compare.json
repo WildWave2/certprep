@@ -1,62 +1,131 @@
 [
  {
-  "title": "count מול for_each",
+  "title": "count vs for_each",
   "cols": [
-   "מאפיין",
+   "Aspect",
    "count",
    "for_each"
   ],
   "rows": [
    [
-    "קלט",
-    "מספר",
-    "map או set"
+    "Input",
+    "A number",
+    "A map or a set of strings"
    ],
    [
-    "זהות",
-    "אינדקס",
-    "מפתח"
+    "Identity",
+    "Index (0, 1, 2)",
+    "Key"
    ],
    [
-    "מחיקת איבר באמצע",
-    "משנה כתובות",
-    "לא משנה אחרים"
+    "Remove a middle element",
+    "Shifts addresses of later items",
+    "Does not affect others"
+   ],
+   [
+    "Reference",
+    "aws_instance.web[0]",
+    "aws_instance.web[\"key\"]"
    ]
   ],
   "note": "העדיפו for_each כשיש מזהה טבעי."
  },
  {
-  "title": "פקודות State",
+  "title": "State commands",
   "cols": [
-   "פקודה",
-   "פעולה",
-   "משפיע על המשאב האמיתי"
+   "Command",
+   "Action",
+   "Changes real infrastructure"
   ],
   "rows": [
    [
     "state list",
-    "מציג משאבים",
-    "לא"
+    "Lists resources",
+    "No"
+   ],
+   [
+    "state show",
+    "Shows one resource",
+    "No"
    ],
    [
     "state rm",
-    "מסיר מה-state",
-    "לא"
+    "Removes from state",
+    "No"
    ],
    [
     "state mv",
-    "משנה כתובת",
-    "לא"
+    "Changes an address",
+    "No"
    ],
    [
     "import",
-    "מוסיף ל-state",
-    "לא"
+    "Adds to state",
+    "No"
    ],
    [
     "destroy",
-    "מוחק",
-    "כן"
+    "Deletes resources",
+    "Yes"
+   ]
+  ]
+ },
+ {
+  "title": "Variable sources (highest to lowest)",
+  "cols": [
+   "Order",
+   "Source"
+  ],
+  "rows": [
+   [
+    "1",
+    "-var and -var-file on the command line"
+   ],
+   [
+    "2",
+    "*.auto.tfvars and *.auto.tfvars.json"
+   ],
+   [
+    "3",
+    "terraform.tfvars.json and terraform.tfvars"
+   ],
+   [
+    "4",
+    "TF_VAR_name environment variables"
+   ],
+   [
+    "5",
+    "default in the variable block"
+   ]
+  ]
+ },
+ {
+  "title": "CLI workspace vs HCP Terraform workspace",
+  "cols": [
+   "",
+   "CLI workspace",
+   "HCP Terraform workspace"
+  ],
+  "rows": [
+   [
+    "State",
+    "Separate state",
+    "Separate state"
+   ],
+   [
+    "Variables",
+    "Shared config",
+    "Per workspace and variable sets"
+   ],
+   [
+    "Access control",
+    "Same as backend",
+    "Per workspace permissions"
+   ],
+   [
+    "Run history",
+    "No",
+    "Yes"
    ]
   ]
  }

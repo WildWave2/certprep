@@ -1,27 +1,71 @@
 [
  {
-  "front": "init → plan → apply",
-  "back": "init מכין, plan מציג שינויים, apply מבצע."
+  "front": "init, plan, apply",
+  "back": "init prepares the directory, plan previews changes, apply executes them."
  },
  {
-  "front": "count מול for_each",
-  "back": "for_each שומר זהות לפי מפתח; count לפי אינדקס."
+  "front": "count vs for_each",
+  "back": "for_each keeps identity by key; count by index.",
+  "note": "מחיקת איבר באמצע ב-count משנה כתובות של האחרים."
  },
  {
   "front": "State",
-  "back": "קובץ שממפה קונפיגורציה למשאבים אמיתיים. מכיל גם ערכים רגישים.",
-  "note": "sensitive לא מצפין את ה-state"
+  "back": "Maps configuration to real resources. May contain secrets in plain text.",
+  "note": "sensitive לא מצפין את ה-state."
  },
  {
   "front": "prevent_destroy",
-  "back": "מונע מחיקה של משאב דרך lifecycle."
+  "back": "lifecycle setting that makes any plan that would destroy the resource fail."
  },
  {
-  "front": "state rm מול destroy",
-  "back": "state rm מפסיק לנהל; destroy מוחק בפועל."
+  "front": "state rm vs destroy",
+  "back": "state rm stops managing the resource; destroy actually deletes it."
  },
  {
-  "front": "Workspace",
-  "back": "state נפרד לאותה קונפיגורציה."
+  "front": "Workspace (CLI)",
+  "back": "A separate state for the same configuration and backend."
+ },
+ {
+  "front": "Variable precedence",
+  "back": "-var / -var-file > *.auto.tfvars > terraform.tfvars > TF_VAR_ env > default",
+  "note": "משמאל לימין: מהעדיפות הגבוהה לנמוכה."
+ },
+ {
+  "front": "~> 5.0",
+  "back": "Any 5.x version, at least 5.0, below 6.0."
+ },
+ {
+  "front": "-refresh-only",
+  "back": "Updates state to match real infrastructure without changing resources.",
+  "note": "מחליף את terraform refresh."
+ },
+ {
+  "front": "-replace=ADDRESS",
+  "back": "Forces recreation of one resource on the next apply.",
+  "note": "מחליף את terraform taint."
+ },
+ {
+  "front": "moved block",
+  "back": "Records a rename or move so Terraform updates state instead of destroying and recreating."
+ },
+ {
+  "front": "import block",
+  "back": "Declarative import (1.5+); preview in plan."
+ },
+ {
+  "front": "Module sources",
+  "back": "Registry (version works), Git (use ?ref=), local path, HTTP, S3, GCS."
+ },
+ {
+  "front": "Registry module naming",
+  "back": "Repository terraform-<PROVIDER>-<NAME>; semver tags like v1.2.0."
+ },
+ {
+  "front": "cloud block",
+  "back": "terraform { cloud { organization, workspaces } } connects the CLI to HCP Terraform."
+ },
+ {
+  "front": "Sentinel and OPA",
+  "back": "Policy as code enforced on plans in HCP Terraform."
  }
 ]

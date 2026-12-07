@@ -1,67 +1,97 @@
 [
  {
-  "title": "אסטרטגיות פריסה",
+  "title": "Deployment strategies",
   "cols": [
-   "אסטרטגיה",
+   "Strategy",
    "Downtime",
    "Rollback",
-   "עלות"
+   "Cost"
   ],
   "rows": [
    [
     "In-place",
-    "יש/חלקי",
-    "איטי",
-    "נמוכה"
+    "Possible",
+    "Slow (redeploy)",
+    "Low"
    ],
    [
     "Rolling",
-    "לא",
-    "בינוני",
-    "נמוכה"
+    "No",
+    "Medium",
+    "Low"
    ],
    [
     "Blue/green",
-    "לא",
-    "מהיר",
-    "גבוהה זמנית"
+    "No",
+    "Fast (switch back)",
+    "Temporarily higher"
    ],
    [
     "Canary",
-    "לא",
-    "מהיר",
-    "בינונית"
+    "No",
+    "Fast",
+    "Medium"
    ]
   ],
   "note": "Blue/green מחליף את כל הסביבה; canary חושף אחוז קטן קודם."
  },
  {
-  "title": "שירותי תגובה ותיקון",
+  "title": "Detection and remediation services",
   "cols": [
-   "שירות",
-   "תפקיד",
-   "טריגר"
+   "Service",
+   "Role",
+   "Trigger"
   ],
   "rows": [
    [
     "EventBridge",
-    "ניתוב אירועים",
-    "אירוע/לוח זמנים"
+    "Routes events to targets",
+    "Event or schedule"
    ],
    [
-    "Config",
-    "זיהוי אי-תאימות",
-    "שינוי קונפיגורציה"
+    "AWS Config",
+    "Detects non-compliant configuration",
+    "Configuration change"
    ],
    [
     "SSM Automation",
-    "ביצוע runbook",
-    "ידני או אוטומטי"
+    "Runs a runbook",
+    "Manual or automated"
    ],
    [
     "Step Functions",
-    "תזמור",
-    "אירוע/API"
+    "Orchestrates multi-step workflows",
+    "Event or API"
+   ]
+  ],
+  "note": "EventBridge מנתב, Config מזהה, SSM Automation מתקן."
+ },
+ {
+  "title": "Secrets and configuration stores",
+  "cols": [
+   "",
+   "Secrets Manager",
+   "Parameter Store",
+   "AppConfig"
+  ],
+  "rows": [
+   [
+    "Best for",
+    "Secrets with rotation",
+    "Config values and simple secrets",
+    "Feature flags and dynamic config"
+   ],
+   [
+    "Rotation",
+    "Built in (Lambda)",
+    "No",
+    "No"
+   ],
+   [
+    "Gradual rollout",
+    "No",
+    "No",
+    "Yes, with alarm rollback"
    ]
   ]
  }

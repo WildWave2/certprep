@@ -13,17 +13,13 @@
     "name": "AWS Certified DevOps Engineer – Professional",
     "desc": "מבחן מתקדם ל-CI/CD, IaC, ניטור, תגובה לאירועים ואבטחה אוטומטית ב-AWS",
     "descEn": "Advanced exam on CI/CD, IaC, monitoring, incident response and automated security on AWS",
-    "path": "certs/dop-c02/",
-    "stats": "75 שאלות · 180 דקות · ציון עובר 750",
-    "statsEn": "75 questions · 180 minutes · passing score 750"
+    "path": "certs/dop-c02/"
   },
   {
     "id": "terraform-003",
     "name": "HashiCorp Certified: Terraform Associate (003)",
     "desc": "מבחן Associate של HashiCorp: IaC, workflow, state, מודולים ו-HCP Terraform",
     "descEn": "HashiCorp Associate exam: IaC, workflow, state, modules and HCP Terraform",
-    "path": "certs/terraform-003/",
-    "stats": "57 שאלות · 60 דקות",
-    "statsEn": "57 questions · 60 minutes"
+    "path": "certs/terraform-003/"
   }
 ]

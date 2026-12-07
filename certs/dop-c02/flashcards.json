@@ -1,37 +1,63 @@
 [
  {
-  "front": "Canary מול Linear ב-CodeDeploy",
-  "back": "Canary: אחוז קטן ואז כל השאר. Linear: תוספות שוות במרווחי זמן.",
+  "front": "Canary vs Linear (CodeDeploy)",
+  "back": "Canary: small % first, then the rest. Linear: equal increments at fixed intervals.",
   "note": "Canary10Percent5Minutes, Linear10PercentEvery1Minute"
  },
  {
-  "front": "SCP מול IAM policy",
-  "back": "SCP מגביל מקסימום הרשאות בחשבון ואינו מעניק הרשאות. IAM policy מעניקה.",
-  "note": "SCP לא משפיע על management account"
+  "front": "SCP vs IAM policy",
+  "back": "SCP limits the maximum permissions; it grants none. IAM policy grants.",
+  "note": "SCP לא משפיע על ה-management account."
  },
  {
-  "front": "DeletionPolicy ב-CloudFormation",
-  "back": "Delete, Retain או Snapshot בעת מחיקת משאב.",
-  "note": "Snapshot זמין למשאבים כמו RDS ו-EBS"
+  "front": "DeletionPolicy (CloudFormation)",
+  "back": "Delete, Retain or Snapshot when a resource is removed or replaced.",
+  "note": "Snapshot זמין ל-RDS, EBS ועוד."
  },
  {
   "front": "StackSets",
-  "back": "פריסת תבנית לכמה חשבונות ו-Regions. service-managed מתממשק ל-Organizations."
+  "back": "Deploy one template to many accounts and Regions. Service-managed integrates with Organizations.",
+  "note": "automatic deployment כולל חשבונות חדשים."
  },
  {
-  "front": "Lifecycle hook",
-  "back": "עוצר instance ב-Pending:Wait או Terminating:Wait לפעולה מותאמת."
+  "front": "Lifecycle hook (Auto Scaling)",
+  "back": "Holds an instance in Pending:Wait or Terminating:Wait for custom actions."
  },
  {
-  "front": "Config מול CloudTrail",
-  "back": "Config: מצב והיסטוריית קונפיגורציה. CloudTrail: מי קרא ל-API ומתי."
+  "front": "Config vs CloudTrail",
+  "back": "Config: resource configuration state and history. CloudTrail: who called which API and when."
  },
  {
-  "front": "RPO ו-RTO",
-  "back": "RPO: כמה נתונים מותר לאבד. RTO: כמה זמן מותר להיות למטה."
+  "front": "RPO vs RTO",
+  "back": "RPO: how much data loss is acceptable. RTO: how long downtime is acceptable."
  },
  {
   "front": "X-Ray",
-  "back": "tracing מבוזר ו-service map למציאת צוואר בקבוק."
+  "back": "Distributed tracing and a service map to find bottlenecks."
+ },
+ {
+  "front": "CodeDeploy hooks (EC2)",
+  "back": "ApplicationStop, BeforeInstall, AfterInstall, ApplicationStart, ValidateService",
+  "note": "ValidateService הוא האחרון, לבדיקת בריאות."
+ },
+ {
+  "front": "CodeDeploy hooks (Lambda)",
+  "back": "BeforeAllowTraffic, AfterAllowTraffic"
+ },
+ {
+  "front": "Immutable (Elastic Beanstalk)",
+  "back": "New Auto Scaling group; fast rollback by terminating the new instances."
+ },
+ {
+  "front": "Pilot light vs warm standby",
+  "back": "Pilot light: core (database) runs, app tier off. Warm standby: scaled-down full copy running."
+ },
+ {
+  "front": "Preventive vs detective guardrails",
+  "back": "Preventive = SCPs. Detective = AWS Config rules."
+ },
+ {
+  "front": "KMS multi-Region key",
+  "back": "Same key ID and material in multiple Regions; decrypt replicated data without re-encrypting."
  }
 ]
