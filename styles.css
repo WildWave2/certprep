@@ -116,9 +116,9 @@ h3{font-size:15px;line-height:1.4;font-weight:700;margin:0 0 8px}
 .timer{font-weight:700}
 .timer.low{color:var(--bad)}
 .qprog{height:4px;background:var(--track);border-radius:2px;margin-bottom:20px}.qprog>i{display:block;height:100%;background:var(--blue);border-radius:2px}
-.qtext{text-align:start;font-family:"Noto Sans",var(--sans);font-size:16px;line-height:1.6;margin-bottom:8px;white-space:pre-line}
-.qmeta{text-align:start;color:var(--text2);font-size:13px;margin-bottom:12px}
-.opt{text-align:start;display:flex;gap:12px;width:100%;padding:12px;margin-bottom:8px;border-radius:var(--r-c);
+.qtext{direction:ltr;text-align:left;font-family:"Noto Sans",var(--sans);font-size:16px;line-height:1.6;margin-bottom:8px;white-space:pre-line}
+.qmeta{direction:ltr;text-align:left;color:var(--text2);font-size:13px;margin-bottom:12px}
+.opt{direction:ltr;text-align:left;display:flex;gap:12px;width:100%;padding:12px;margin-bottom:8px;border-radius:var(--r-c);
   background:var(--card);border:1px solid var(--line2);font-family:"Noto Sans",var(--sans);font-size:15px;line-height:1.5}
 .opt:hover{background:var(--hover)}
 .opt .k{flex:none;width:24px;height:24px;border-radius:50%;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:var(--text2)}
@@ -152,10 +152,10 @@ h3{font-size:15px;line-height:1.4;font-weight:700;margin:0 0 8px}
 
 /* flashcards, tables, plan */
 .flash{min-height:224px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:"Noto Sans",var(--sans);font-size:20px;line-height:1.4;font-weight:700;
-  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-bottom:12px;cursor:pointer}
+  background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;margin-bottom:12px;direction:ltr;cursor:pointer}
 .flash.back{background:var(--blue-bg);border-color:var(--blue)}
-table.cmp{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5}
-table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:8px;text-align:start;vertical-align:top}
+table.cmp{width:100%;border-collapse:collapse;font-size:13px;line-height:1.5;direction:ltr}
+table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}
 table.cmp tr:first-child th{background:var(--raised);color:var(--text2);font-weight:700}
 table.cmp th{font-weight:700}
 .scroll-x{overflow-x:auto}
