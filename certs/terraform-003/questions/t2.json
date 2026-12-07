@@ -1,18 +1,407 @@
 [
-{"id": "tf-t2-001", "d": "t2", "s": ["Terraform CLI"], "q": "What does terraform init do?", "o": ["Applies the planned changes", "Initializes the backend and downloads providers and modules", "Deletes the state", "Shows an execution plan"], "a": [1], "e": "init מכין את תיקיית העבודה: מגדיר backend, מוריד providers ומודולים ויוצר את קובץ ה-lock.", "n": ["זה apply.", "נכון.", "זה destroy או state rm.", "זה plan."]},
-{"id": "tf-t2-002", "d": "t2", "s": ["Terraform CLI"], "q": "How can you make sure apply performs exactly the changes that were reviewed in a plan?", "o": ["Run terraform plan -out=tfplan and then terraform apply tfplan", "Run apply twice", "Use -auto-approve", "Delete the state before apply"], "a": [0], "e": "שמירת plan לקובץ ואז apply עליו מבטיחה ביצוע של אותו plan בדיוק, בלי חישוב מחדש.", "n": ["נכון.", "לא מבטיח.", "מדלג על האישור בלבד.", "הרסני."]},
-{"id": "tf-t2-003", "d": "t2", "s": ["Terraform CLI"], "q": "Which command checks the configuration for syntax and internal consistency without accessing remote services?", "o": ["terraform validate", "terraform apply", "terraform refresh", "terraform import"], "a": [0], "e": "validate בודק תקינות הקונפיגורציה מקומית (תחביר, הפניות, טיפוסים).", "n": ["נכון.", "יוצר משאבים.", "מסנכרן state מול העולם האמיתי.", "מייבא משאב."]},
-{"id": "tf-t2-004", "d": "t2", "s": ["Terraform CLI"], "q": "Which command deletes all resources that are tracked by the current configuration and state?", "o": ["terraform destroy", "terraform init -reset", "terraform validate", "terraform fmt"], "a": [0], "e": "destroy מחשב plan של מחיקה לכל המשאבים ומחיל אותו אחרי אישור. כל אחד מ-apply -destroy ו-plan -destroy שקול.", "n": ["נכון.", "אינו קיים.", "בדיקה בלבד.", "פורמט בלבד."]},
-{"id": "tf-t2-005", "d": "t2", "s": ["Terraform CLI"], "q": "A CI pipeline must fail if configuration files are not canonically formatted. Which command should it run?", "o": ["terraform fmt -check", "terraform validate -fmt", "terraform plan -check", "terraform init -format"], "a": [0], "e": "terraform fmt -check מחזיר קוד יציאה שאינו אפס כשיש קבצים שלא מעוצבים, בלי לשנות אותם.", "n": ["נכון.", "flag לא קיים.", "flag לא קיים.", "flag לא קיים."]},
-{"id": "tf-t2-006", "d": "t2", "s": ["Terraform CLI", "State"], "q": "Someone changed a resource manually outside Terraform. You want to update the state to reflect real infrastructure without changing any resource. Which command is recommended?", "o": ["terraform apply -refresh-only", "terraform destroy", "terraform taint", "terraform init -upgrade"], "a": [0], "e": "plan/apply -refresh-only מעדכן את ה-state לפי המצב בפועל בלי לשנות תשתית. הפקודה terraform refresh הישנה שקולה אך פחות בטוחה.", "n": ["נכון.", "מוחק.", "deprecated ומסמן להחלפה.", "מוריד providers."]},
-{"id": "tf-t2-007", "d": "t2", "s": ["Terraform CLI"], "q": "What is the recommended way to force Terraform to recreate a single resource on the next apply?", "o": ["terraform apply -replace=ADDRESS", "terraform state rm ADDRESS", "terraform fmt", "terraform import ADDRESS"], "a": [0], "e": "-replace=ADDRESS מסמן משאב להחלפה (destroy ו-create). הפקודה terraform taint הוחלפה בו.", "n": ["נכון.", "מפסיק לנהל בלי למחוק.", "פורמט.", "מייבא."]},
-{"id": "tf-t2-008", "d": "t2", "s": ["Terraform CLI"], "q": "Why should you use the -target option sparingly?", "o": ["It can leave infrastructure out of sync with the configuration because related resources are skipped", "It deletes the state", "It only works with local backends", "It disables providers"], "a": [0], "e": "-target מגביל את הפעולה למשאבים נבחרים ולתלויות שלהם, ולכן עלול להשאיר חלקים אחרים לא מעודכנים. מיועד למצבי חירום.", "n": ["נכון.", "לא נכון.", "לא נכון.", "לא נכון."]},
-{"id": "tf-t2-009", "d": "t2", "s": ["Terraform CLI"], "q": "What does the -auto-approve flag do with terraform apply?", "o": ["It skips the interactive approval prompt", "It validates the configuration", "It encrypts the state", "It runs the plan twice"], "a": [0], "e": "-auto-approve מדלג על שאלת האישור, ולכן מתאים לאוטומציה אך מסוכן ללא plan שנבדק.", "n": ["נכון.", "זה validate.", "לא קשור.", "לא קשור."]},
-{"id": "tf-t2-010", "d": "t2", "s": ["Terraform CLI", "State"], "q": "Which command prints a human-readable view of the current state or of a saved plan file?", "o": ["terraform show", "terraform fmt", "terraform init", "terraform providers lock"], "a": [0], "e": "terraform show מציג את ה-state הנוכחי או קובץ plan שנשמר, ויכול להפיק JSON עם -json.", "n": ["נכון.", "פורמט.", "אתחול.", "נועל providers."]},
-{"id": "tf-t2-011", "d": "t2", "s": ["Terraform CLI", "Outputs"], "q": "How do you read the value of a root module output after apply from the command line?", "o": ["terraform output NAME", "terraform show NAME", "terraform console NAME", "terraform get NAME"], "a": [0], "e": "terraform output מציג את ערכי ה-outputs מה-state, ועם שם מציג output אחד (ועם -raw ערך גולמי).", "n": ["נכון.", "מציג state כולו.", "מפעיל קונסולה אינטראקטיבית.", "מוריד מודולים."]},
-{"id": "tf-t2-012", "d": "t2", "s": ["Terraform CLI", "Expressions"], "q": "You want to experiment with expressions and functions against the current state interactively. Which command do you use?", "o": ["terraform console", "terraform graph", "terraform output", "terraform validate"], "a": [0], "e": "terraform console פותח REPL שמעריך ביטויים ופונקציות מול הקונפיגורציה וה-state.", "n": ["נכון.", "מייצר גרף תלויות.", "מציג outputs.", "בדיקה."]},
-{"id": "tf-t2-013", "d": "t2", "s": ["Terraform CLI"], "q": "Which command generates a visual representation of the dependency graph in DOT format?", "o": ["terraform graph", "terraform show", "terraform providers", "terraform output"], "a": [0], "e": "terraform graph מפיק את גרף התלויות בפורמט DOT שאפשר להמיר לתמונה עם Graphviz.", "n": ["נכון.", "מציג state.", "מציג providers.", "מציג ערכים."]},
-{"id": "tf-t2-014", "d": "t2", "s": ["Terraform CLI"], "q": "How do you enable detailed debug logging for Terraform?", "o": ["Set the TF_LOG environment variable (for example TF_LOG=DEBUG)", "Add debug = true to a resource", "Run terraform fmt", "Use a provider alias"], "a": [0], "e": "משתנה הסביבה TF_LOG מפעיל לוגים ברמות כמו TRACE ו-DEBUG, ו-TF_LOG_PATH שומר אותם לקובץ.", "n": ["נכון.", "אין ארגומנט כזה.", "פורמט בלבד.", "לא קשור."]},
-{"id": "tf-t2-015", "d": "t2", "s": ["Terraform CLI", "Backends"], "q": "You changed the backend configuration from local to a remote backend and want to copy the existing state to it. Which command do you run?", "o": ["terraform init -migrate-state", "terraform apply -migrate", "terraform refresh -backend", "terraform fmt -migrate"], "a": [0], "e": "אחרי שינוי backend מריצים terraform init (עם -migrate-state כדי להעתיק state קיים, או -reconfigure כדי להתעלם מהקודם).", "n": ["נכון.", "flag לא קיים.", "flag לא קיים.", "flag לא קיים."]},
-{"id": "tf-t2-016", "d": "t2", "s": ["Terraform CLI"], "q": "You want to preview what terraform destroy would remove, without deleting anything. What do you run?", "o": ["terraform plan -destroy", "terraform destroy -auto-approve", "terraform validate -destroy", "terraform fmt -destroy"], "a": [0], "e": "plan -destroy מציג את התוכנית למחיקה בלי להחיל אותה.", "n": ["נכון.", "מוחק בפועל.", "flag לא קיים.", "flag לא קיים."]}
+ {
+  "id": "tf-t2-001",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "What does terraform init do?",
+  "o": [
+   "Applies the planned changes",
+   "Initializes the backend and downloads providers and modules",
+   "Deletes the state",
+   "Shows an execution plan"
+  ],
+  "a": [
+   1
+  ],
+  "e": "init מכין את תיקיית העבודה: מאתחל את ה-backend, מוריד providers ו-modules ורושם את גרסאות ה-providers בקובץ ה-lock.",
+  "n": [
+   "לא נכון. זו פעולת apply, ש-init לא מבצע: init לא משנה תשתית.",
+   "נכון. init מאתחל backend, מתקין providers ו-modules ויוצר/מעדכן את .terraform.lock.hcl.",
+   "לא נכון. מחיקת state נעשית ב-destroy (משאבים) או state rm (רשומות), לא ב-init.",
+   "לא נכון. תוכנית ביצוע מוצגת על ידי plan, ש-init לא מריץ."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
+ },
+ {
+  "id": "tf-t2-002",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "How can you make sure apply performs exactly the changes that were reviewed in a plan?",
+  "o": [
+   "Run terraform plan -out=tfplan and then terraform apply tfplan",
+   "Run apply twice",
+   "Use -auto-approve",
+   "Delete the state before apply"
+  ],
+  "a": [
+   0
+  ],
+  "e": "שמירת ה-plan לקובץ (-out) והרצת apply על הקובץ מבצעת בדיוק את אותה תוכנית שנבדקה, בלי לחשב אותה מחדש. אם ה-state השתנה בינתיים, ה-apply ייכשל כי התוכנית התיישנה.",
+  "n": [
+   "נכון. apply על קובץ plan שמור מבצע בדיוק את השינויים שנסקרו ולא מחשב תוכנית חדשה.",
+   "לא נכון. כל apply מחשב plan חדש מול המצב הנוכחי, ולכן אין ערובה שהשינויים זהים לאלה שנסקרו.",
+   "לא נכון. -auto-approve רק מדלג על בקשת האישור ולא מקבע את התוכנית שנסקרה.",
+   "לא נכון. מחיקת state גורמת ל-Terraform לחשוב שכלום לא קיים ויכולה ליצור כפילויות; זה הרסני ולא קשור למימוש תוכנית שנסקרה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t2-003",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Which command checks the configuration for syntax and internal consistency without accessing remote services?",
+  "o": [
+   "terraform validate",
+   "terraform apply",
+   "terraform refresh",
+   "terraform import"
+  ],
+  "a": [
+   0
+  ],
+  "e": "validate בודק מקומית את התצורה (תחביר, הפניות, טיפוסים) בלי לגשת ל-state מרוחק או ל-APIs של providers. יש להריץ init קודם (אפשר init -backend=false).",
+  "n": [
+   "נכון. validate בודק תחביר ועקביות פנימית ואינו ניגש לשירותים מרוחקים.",
+   "לא נכון. apply ניגש ל-providers, מחשב תוכנית ויוצר/משנה משאבים.",
+   "לא נכון. refresh קורא את המשאבים האמיתיים דרך ה-APIs של ה-providers כדי לעדכן state, ולכן ניגש לשירותים מרוחקים (וגם deprecated).",
+   "לא נכון. import ניגש ל-provider כדי לקשור משאב קיים ל-state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/validate"
+ },
+ {
+  "id": "tf-t2-004",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Which command deletes all resources that are tracked by the current configuration and state?",
+  "o": [
+   "terraform destroy",
+   "terraform init -reset",
+   "terraform validate",
+   "terraform fmt"
+  ],
+  "a": [
+   0
+  ],
+  "e": "destroy מחשב תוכנית מחיקה לכל המשאבים המנוהלים ומבצע אותה לאחר אישור. הוא כינוי נוח ל-terraform apply -destroy; ו-terraform plan -destroy רק מציג תצוגה מקדימה של המחיקה בלי לבצעה.",
+  "n": [
+   "נכון. destroy מוחק את כל האובייקטים המנוהלים על ידי התצורה וה-state.",
+   "לא נכון. הדגל init -reset אינו קיים, ו-init לא מוחק משאבים.",
+   "לא נכון. validate בודק תחביר בלבד ואינו משנה דבר.",
+   "לא נכון. fmt רק מעצב קבצי תצורה ואינו נוגע בתשתית."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/destroy"
+ },
+ {
+  "id": "tf-t2-005",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "A CI pipeline must fail if configuration files are not canonically formatted. Which command should it run?",
+  "o": [
+   "terraform fmt -check",
+   "terraform validate -fmt",
+   "terraform plan -check",
+   "terraform init -format"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform fmt -check מחזיר קוד יציאה שאינו אפס אם קבצים אינם מעוצבים ומציג את שמותיהם, בלי לשנות אותם, ולכן מתאים ל-CI.",
+  "n": [
+   "נכון. fmt -check מחזיר exit code שונה מאפס כשהעיצוב לא קנוני ואינו משכתב קבצים.",
+   "לא נכון. ל-validate אין הדגל -fmt; הוא בודק תחביר ולא עיצוב.",
+   "לא נכון. ל-plan אין הדגל -check; plan מחשב שינויים ואינו בודק עיצוב.",
+   "לא נכון. ל-init אין הדגל -format; הוא רק מאתחל את סביבת העבודה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/fmt"
+ },
+ {
+  "id": "tf-t2-006",
+  "d": "t2",
+  "s": [
+   "Terraform CLI",
+   "State"
+  ],
+  "q": "Someone changed a resource manually outside Terraform. You want to update the state to reflect real infrastructure without changing any resource. Which command is recommended?",
+  "o": [
+   "terraform apply -refresh-only",
+   "terraform destroy",
+   "terraform taint",
+   "terraform init -upgrade"
+  ],
+  "a": [
+   0
+  ],
+  "e": "plan/apply -refresh-only מעדכן את ה-state כך שיתאים לתשתית האמיתית בלי לשנות משאבים, ומציג את השינויים לאישור. הפקודה הישנה terraform refresh deprecated ומעדכנת state ללא אישור.",
+  "n": [
+   "נכון. -refresh-only מעדכן רק את ה-state ואת ה-outputs, מציג את הסטייה ומבקש אישור, בלי לשנות תשתית.",
+   "לא נכון. destroy מוחק את כל המשאבים ולא רק מסנכרן state.",
+   "לא נכון. taint deprecated (מחליף אותו -replace) ומסמן משאב להחלפה בהרצה הבאה, כלומר מוביל לשינוי תשתית ולא לסנכרון state.",
+   "לא נכון. init -upgrade רק מעדכן גרסאות providers ואינו מסנכרן את ה-state עם התשתית."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/refresh"
+ },
+ {
+  "id": "tf-t2-007",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "What is the recommended way to force Terraform to recreate a single resource on the next apply?",
+  "o": [
+   "terraform apply -replace=ADDRESS",
+   "terraform state rm ADDRESS",
+   "terraform fmt",
+   "terraform import ADDRESS"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-replace=ADDRESS מסמן משאב להחלפה (destroy ואז create) ומופיע בתוכנית כך שאפשר לסקור אותו. הוא מחליף את terraform taint שהוא deprecated.",
+  "n": [
+   "נכון. apply -replace=ADDRESS מכריח יצירה מחדש של המשאב הספציפי, והשינוי נראה ב-plan.",
+   "לא נכון. state rm מפסיק לנהל את המשאב בלי למחוק אותו בתשתית, ולכן אינו יוצר אותו מחדש.",
+   "לא נכון. fmt רק מעצב קבצי תצורה.",
+   "לא נכון. import מקשר משאב קיים ל-state ואינו מחליף משאב."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t2-008",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Why should you use the -target option sparingly?",
+  "o": [
+   "It can leave infrastructure out of sync with the configuration because related resources are skipped",
+   "It deletes the state",
+   "It only works with local backends",
+   "It disables providers"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-target מגביל את הפעולה למשאבים שנבחרו ולתלויות שלהם, ולכן חלקים אחרים עלולים להישאר לא מעודכנים (drift). התיעוד מגדיר אותו לשימוש בנסיבות חריגות בלבד.",
+  "n": [
+   "נכון. משאבים קשורים שלא נבחרו מדולגים, וכך התשתית עלולה לסטות מהתצורה בלי שיבחינו.",
+   "לא נכון. -target לא מוחק את ה-state; הוא רק מצמצם את היקף ה-plan/apply.",
+   "לא נכון. -target עובד עם כל סוגי ה-backend.",
+   "לא נכון. -target לא משבית providers; הם נטענים כרגיל."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t2-009",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "What does the -auto-approve flag do with terraform apply?",
+  "o": [
+   "It skips the interactive approval prompt",
+   "It validates the configuration",
+   "It encrypts the state",
+   "It runs the plan twice"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-auto-approve מדלג על שאלת האישור, ולכן מתאים לאוטומציה אך מסוכן ללא plan שנבדק.",
+  "n": [
+   "נכון: מדלג על בקשת האישור האינטראקטיבית (ומתעלם ממנה כשמעבירים plan שמור). מתאים לאוטומציה אך מסוכן ללא plan שנבדק.",
+   "שגוי: אימות הקונפיגורציה הוא terraform validate.",
+   "שגוי: ההצפנה של ה-state תלויה ב-backend ולא בדגל הזה.",
+   "שגוי: הדגל לא מריץ plan פעמיים; הוא רק מוותר על האישור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/apply"
+ },
+ {
+  "id": "tf-t2-010",
+  "d": "t2",
+  "s": [
+   "Terraform CLI",
+   "State"
+  ],
+  "q": "Which command prints a human-readable view of the current state or of a saved plan file?",
+  "o": [
+   "terraform show",
+   "terraform fmt",
+   "terraform init",
+   "terraform providers lock"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform show מציג את ה-state הנוכחי או קובץ plan שנשמר, ויכול להפיק JSON עם -json.",
+  "n": [
+   "נכון: מציג state נוכחי או קובץ plan שמור בפורמט קריא, ועם -json פלט JSON.",
+   "שגוי: fmt מעצב קבצי קונפיגורציה ולא מציג state.",
+   "שגוי: init מאתחל את תיקיית העבודה.",
+   "שגוי: providers lock כותב checksums של providers לקובץ הנעילה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/show"
+ },
+ {
+  "id": "tf-t2-011",
+  "d": "t2",
+  "s": [
+   "Terraform CLI",
+   "Outputs"
+  ],
+  "q": "How do you read the value of a root module output after apply from the command line?",
+  "o": [
+   "terraform output NAME",
+   "terraform show NAME",
+   "terraform console NAME",
+   "terraform get NAME"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform output מציג את ערכי ה-outputs מה-state, ועם שם מציג output אחד (ועם -raw ערך גולמי).",
+  "n": [
+   "נכון: קורא ערך output מה-state; עם שם מדפיס רק אותו (-raw למחרוזת גולמית).",
+   "שגוי: show מציג את כל ה-state/plan ואינו מקבל שם output.",
+   "שגוי: console פותח REPL אינטראקטיבי ואינו קורא כך ערך מהשורה.",
+   "שגוי: get מוריד modules ולא קורא outputs."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/output"
+ },
+ {
+  "id": "tf-t2-012",
+  "d": "t2",
+  "s": [
+   "Terraform CLI",
+   "Expressions"
+  ],
+  "q": "You want to experiment with expressions and functions against the current state interactively. Which command do you use?",
+  "o": [
+   "terraform console",
+   "terraform graph",
+   "terraform output",
+   "terraform validate"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform console פותח REPL שמעריך ביטויים ופונקציות מול הקונפיגורציה וה-state.",
+  "n": [
+   "נכון: REPL שמעריך ביטויים ופונקציות מול הקונפיגורציה וה-state.",
+   "שגוי: graph מפיק גרף תלויות בפורמט DOT.",
+   "שגוי: output מדפיס ערכי outputs ואינו אינטראקטיבי.",
+   "שגוי: validate בודק תקינות קונפיגורציה בלבד."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/console"
+ },
+ {
+  "id": "tf-t2-013",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Which command generates a visual representation of the dependency graph in DOT format?",
+  "o": [
+   "terraform graph",
+   "terraform show",
+   "terraform providers",
+   "terraform output"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform graph מפיק את גרף התלויות בפורמט DOT שאפשר להמיר לתמונה עם Graphviz.",
+  "n": [
+   "נכון: מפיק גרף תלויות בפורמט DOT שניתן לרנדר עם Graphviz.",
+   "שגוי: show מציג state או plan, לא גרף.",
+   "שגוי: providers מציג את ה-providers הנדרשים בעץ.",
+   "שגוי: output מדפיס ערכי outputs."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/graph"
+ },
+ {
+  "id": "tf-t2-014",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "How do you enable detailed debug logging for Terraform?",
+  "o": [
+   "Set the TF_LOG environment variable (for example TF_LOG=DEBUG)",
+   "Add debug = true to a resource",
+   "Run terraform fmt",
+   "Use a provider alias"
+  ],
+  "a": [
+   0
+  ],
+  "e": "משתנה הסביבה TF_LOG מפעיל לוגים ברמות כמו TRACE ו-DEBUG, ו-TF_LOG_PATH שומר אותם לקובץ.",
+  "n": [
+   "נכון: TF_LOG מפעיל לוגים ברמות TRACE/DEBUG/INFO/WARN/ERROR; TF_LOG_PATH שומר לקובץ (דורש גם TF_LOG).",
+   "שגוי: אין ארגומנט debug במשאב.",
+   "שגוי: fmt רק מעצב קוד.",
+   "שגוי: provider alias משמש לתצורות provider מרובות, לא ללוגים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/internals/debugging"
+ },
+ {
+  "id": "tf-t2-015",
+  "d": "t2",
+  "s": [
+   "Terraform CLI",
+   "Backends"
+  ],
+  "q": "You changed the backend configuration from local to a remote backend and want to copy the existing state to it. Which command do you run?",
+  "o": [
+   "terraform init -migrate-state",
+   "terraform apply -migrate",
+   "terraform refresh -backend",
+   "terraform fmt -migrate"
+  ],
+  "a": [
+   0
+  ],
+  "e": "אחרי שינוי backend מריצים terraform init (עם -migrate-state כדי להעתיק state קיים, או -reconfigure כדי להתעלם מהקודם).",
+  "n": [
+   "נכון: terraform init -migrate-state מעתיק את ה-state הקיים ל-backend החדש; -reconfigure מתעלם מהישן בלי להעתיק.",
+   "שגוי: ל-apply אין דגל -migrate; ההגירה נעשית ב-init.",
+   "שגוי: refresh אינו מקבל -backend ואינו מעביר state.",
+   "שגוי: fmt אינו קשור ל-backend ואין לו -migrate."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
+ },
+ {
+  "id": "tf-t2-016",
+  "d": "t2",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "You want to preview what terraform destroy would remove, without deleting anything. What do you run?",
+  "o": [
+   "terraform plan -destroy",
+   "terraform destroy -auto-approve",
+   "terraform validate -destroy",
+   "terraform fmt -destroy"
+  ],
+  "a": [
+   0
+  ],
+  "e": "plan -destroy מציג את התוכנית למחיקה בלי להחיל אותה.",
+  "n": [
+   "נכון: plan -destroy מציג מה יימחק בלי למחוק בפועל.",
+   "שגוי: destroy -auto-approve מוחק מיד ללא אישור.",
+   "שגוי: ל-validate אין דגל -destroy.",
+   "שגוי: ל-fmt אין דגל -destroy."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ }
 ]

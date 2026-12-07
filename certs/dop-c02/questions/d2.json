@@ -1,20 +1,459 @@
 [
-{"id": "dop-d2-001", "d": "d2", "s": ["CloudFormation", "RDS"], "q": "A CloudFormation stack update might replace an Amazon RDS database and delete its data.\nHow can the team reduce the risk before running the update?", "o": ["Run the update directly and check the result afterwards", "Create a change set to see whether the database has Replacement set to True, and set DeletionPolicy: Snapshot on the resource", "Disable rollback on the stack", "Delete the stack and create it again"], "a": [1], "e": "Change set מציג מראש אילו משאבים יוחלפו (Replacement: True). DeletionPolicy: Snapshot (או Retain) שומר גיבוי או את המשאב כשהוא נמחק או מוחלף.", "n": ["מסוכן ובלתי הפיך.", "נכון.", "ביטול rollback לא מגן על הנתונים.", "מחיקה מוחקת הכול."]},
-{"id": "dop-d2-002", "d": "d2", "s": ["CloudFormation", "Organizations"], "q": "A company must deploy the same CloudFormation template to dozens of accounts and Regions in an AWS Organization, including accounts created in the future, with minimal effort.\nWhat should the DevOps engineer use?", "o": ["CloudFormation StackSets with service-managed permissions and automatic deployment enabled", "A script that runs create-stack in a loop", "Nested stacks", "Change sets"], "a": [0], "e": "StackSets עם service-managed permissions משתלבים עם AWS Organizations, ועם automatic deployment הם פורסים אוטומטית לחשבונות חדשים שמצטרפים ל-OU.", "n": ["נכון.", "לא מטפל בחשבונות חדשים ולא מנוהל.", "Nested stacks מארגנים תבניות בתוך חשבון אחד.", "Change set הוא תצוגה מקדימה לעדכון."]},
-{"id": "dop-d2-003", "d": "d2", "s": ["Systems Manager"], "q": "A company needs to manage configuration and patch thousands of EC2 and on-premises servers without opening SSH ports or running bastion hosts.\nWhich service should they use?", "o": ["AWS Systems Manager (Run Command, Patch Manager, Session Manager)", "AWS Elastic Beanstalk", "AWS CodeDeploy only", "AWS Backup"], "a": [0], "e": "Systems Manager עם SSM Agent מספק Run Command, Patch Manager ו-Session Manager בלי SSH, גם לשרתים on-premises דרך hybrid activations.", "n": ["נכון.", "פלטפורמת פריסה, לא ניהול צי שרתים.", "פריסת אפליקציה, לא patching של מערכת הפעלה.", "גיבוי."]},
-{"id": "dop-d2-004", "d": "d2", "s": ["AppConfig", "Lambda"], "q": "A team wants to change feature flags in an application without redeploying, roll the change out gradually, and roll back automatically if a CloudWatch alarm fires.\nWhat should they use?", "o": ["AWS AppConfig with a gradual deployment strategy and a CloudWatch alarm monitor", "Lambda environment variables", "A configuration file in S3 read on each request", "AWS Secrets Manager"], "a": [0], "e": "AppConfig מיועד לקונפיגורציה דינמית ו-feature flags: validators, אסטרטגיית פריסה הדרגתית ו-rollback אוטומטי כש-alarm נדלק.", "n": ["נכון.", "שינוי דורש עדכון ופריסה של הפונקציה.", "אין פריסה הדרגתית או rollback.", "מיועד לסודות, לא ל-feature flags."]},
-{"id": "dop-d2-005", "d": "d2", "s": ["CloudFormation"], "q": "A CloudFormation template must create a resource type that CloudFormation does not support natively, for example calling a third-party API during stack creation.\nWhat is the recommended approach?", "o": ["Use a Lambda-backed custom resource that sends its response to the pre-signed S3 URL", "Create the resource by hand and ignore the template", "Use a stack policy", "Use DeletionPolicy: Retain"], "a": [0], "e": "Custom resource מגובה Lambda מריץ קוד ביצירה, עדכון ומחיקה. הפונקציה חייבת לשלוח תשובה ל-ResponseURL (pre-signed S3 URL), אחרת ה-stack יתקע עד timeout.", "n": ["נכון.", "שובר את ה-IaC.", "stack policy מגן מעדכונים ולא יוצר משאבים.", "קשור למחיקה בלבד."]},
-{"id": "dop-d2-006", "d": "d2", "s": ["CloudFormation"], "q": "Operators sometimes change resources by hand in the console. The team wants to find resources whose configuration no longer matches the CloudFormation template.\nWhat should they use?", "o": ["CloudFormation drift detection", "AWS Cost Explorer", "VPC Flow Logs", "CloudFormation change sets"], "a": [0], "e": "Drift detection משווה את הקונפיגורציה בפועל לתבנית ומדווח על סטייה. הוא רק מזהה, ולא מתקן.", "n": ["נכון.", "עלויות.", "תעבורת רשת.", "מציג שינויי תבנית, לא שינויים ידניים שבוצעו."]},
-{"id": "dop-d2-007", "d": "d2", "s": ["CloudFormation", "EC2"], "q": "A CloudFormation stack launches EC2 instances that install software with cfn-init. The stack must only reach CREATE_COMPLETE after the software is installed successfully on all instances.\nWhat should be added?", "o": ["A CreationPolicy on the resource and cfn-signal in the user data", "DeletionPolicy: Retain", "An Output section", "A stack policy"], "a": [0], "e": "CreationPolicy (או WaitCondition) גורם ל-CloudFormation להמתין לאותות מ-cfn-signal. אם האותות לא מגיעים בזמן, היצירה נכשלת ומתבצע rollback.", "n": ["נכון.", "לא קשור להמתנה.", "מציג ערכים בלבד.", "מגן מעדכונים, לא ממתין להתקנה."]},
-{"id": "dop-d2-008", "d": "d2", "s": ["CloudFormation"], "q": "A network stack exports a VPC ID, and several application stacks import it with Fn::ImportValue. An engineer tries to delete the network stack.\nWhat happens?", "o": ["The deletion fails while other stacks still import the export", "The deletion succeeds and the importing stacks are deleted automatically", "The deletion succeeds and imports become empty", "The export is copied to the other stacks"], "a": [0], "e": "אי אפשר למחוק או לשנות export שיש stack שמייבא אותו. קודם צריך לבטל את התלות.", "n": ["נכון.", "אין מחיקה אוטומטית של stacks אחרים.", "לא קורה.", "לא קורה."]},
-{"id": "dop-d2-009", "d": "d2", "s": ["CloudFormation"], "q": "An operations team wants to make sure that production database resources in a stack cannot be updated or replaced accidentally during future stack updates, while other resources remain updatable.\nWhat should they configure?", "o": ["A stack policy that denies update actions on the database resources", "Disable rollback", "A larger instance type", "Remove the database from the template"], "a": [0], "e": "Stack policy מגדיר אילו פעולות עדכון מותרות על משאבים ספציפיים ב-stack, וחוסם עדכונים לא מכוונים של משאבים קריטיים.", "n": ["נכון.", "לא מגן על משאבים.", "לא קשור.", "מוחק את המסד."]},
-{"id": "dop-d2-010", "d": "d2", "s": ["CloudFormation"], "q": "A single CloudFormation template has grown close to the limit of resources per stack and is hard to maintain. Parts of it, such as a standard load balancer pattern, are repeated across applications.\nWhat should the team do?", "o": ["Split it into nested stacks (or modules) that are reused by a parent stack", "Delete unused outputs", "Move everything to one larger template", "Use a stack policy"], "a": [0], "e": "Nested stacks או CloudFormation modules מאפשרים לפרק תבנית גדולה לרכיבים שניתנים לשימוש חוזר ועוקפים את מגבלת המשאבים ל-stack אחד.", "n": ["נכון.", "לא פותר את הבעיה.", "מחמיר את הבעיה.", "אינו מארגן תבניות."]},
-{"id": "dop-d2-011", "d": "d2", "s": ["CloudFormation", "Secrets Manager", "RDS"], "q": "A CloudFormation template creates an RDS instance. The master password must not appear in the template or in the stack parameters.\nHow should the template get the password?", "o": ["Use a dynamic reference to a Secrets Manager secret: {{resolve:secretsmanager:...}} or let RDS manage the master password", "A plaintext parameter with NoEcho off", "Hard-code it in the template", "Put it in a tag"], "a": [0], "e": "Dynamic reference ל-Secrets Manager מושך את הערך בזמן הפריסה בלי לשמור אותו בתבנית. אפשר גם לתת ל-RDS לנהל את סיסמת ה-master ב-Secrets Manager.", "n": ["נכון.", "הסיסמה גלויה.", "הסיסמה בקוד.", "תגיות גלויות."]},
-{"id": "dop-d2-012", "d": "d2", "s": ["Systems Manager"], "q": "A team wants every instance in a fleet to keep a specific configuration (for example the CloudWatch agent installed and running) and to be corrected automatically if it drifts.\nWhich Systems Manager capability fits?", "o": ["State Manager associations", "Session Manager", "Parameter Store", "Inventory"], "a": [0], "e": "State Manager מחיל document על instances לפי לוח זמנים או בזמן אמת, ומחזיר אותם למצב הרצוי אם הם סוטים.", "n": ["נכון.", "גישה אינטראקטיבית.", "אחסון פרמטרים.", "איסוף מידע בלבד."]},
-{"id": "dop-d2-013", "d": "d2", "s": ["Service Catalog"], "q": "A company wants developers to launch approved infrastructure stacks themselves, without granting them broad IAM permissions to create the underlying resources.\nWhat should the platform team use?", "o": ["AWS Service Catalog portfolios with launch constraints", "Distribute IAM administrator access", "Share the CloudFormation templates by email", "Budgets"], "a": [0], "e": "Service Catalog מאפשר להגדיר products ו-portfolios. launch constraint נותן ל-Service Catalog role להקים את המשאבים בשם המשתמש, בלי שיהיו לו ההרשאות.", "n": ["נכון.", "הרשאות רחבות מדי.", "אין בקרה.", "עלויות בלבד."]},
-{"id": "dop-d2-014", "d": "d2", "s": ["Systems Manager"], "q": "A company wants to patch production instances only on Sunday nights between 01:00 and 03:00 using approved patch baselines.\nWhat should they configure?", "o": ["A Systems Manager maintenance window running Patch Manager with the approved patch baseline", "A cron job on each instance", "An Auto Scaling scheduled action", "A CloudFormation update"], "a": [0], "e": "Maintenance window מגדיר חלון זמן, ו-Patch Manager משתמש ב-patch baseline שמגדיר אילו תיקונים מאושרים. כך הטיפול מתבצע בחלון נקבע ומנוהל מרכזית.", "n": ["נכון.", "לא מנוהל מרכזית.", "מתאים להתאמת קיבולת.", "לא מבצע patching."]},
-{"id": "dop-d2-015", "d": "d2", "s": ["Control Tower", "Organizations"], "q": "A company needs to create new AWS accounts on request with a consistent baseline (logging, guardrails, networking) and wants this to be as automated as possible.\nWhich solution should they use?", "o": ["AWS Control Tower Account Factory (optionally with customizations)", "Create each account by hand in the console", "A shared IAM user", "Elastic Beanstalk"], "a": [0], "e": "Control Tower Account Factory יוצר חשבונות עם baseline מוגדר וגם guardrails. אפשר להרחיב אותו עם Account Factory for Terraform או Customizations for Control Tower.", "n": ["נכון.", "ידני ולא עקבי.", "אנטי-פטרן אבטחתי.", "לא קשור."]},
-{"id": "dop-d2-016", "d": "d2", "s": ["CloudFormation"], "q": "A company wants to block CloudFormation templates that create unencrypted EBS volumes or public S3 buckets before they are deployed, as part of the CI pipeline.\nWhat should the DevOps engineer add?", "o": ["A CloudFormation Guard (cfn-guard) policy-as-code validation step in CodeBuild", "A CloudWatch dashboard", "A manual review once a quarter", "An S3 lifecycle rule"], "a": [0], "e": "CloudFormation Guard בודק תבניות מול כללי policy-as-code לפני הפריסה, ושלב ב-CodeBuild יכול להיכשל כשיש הפרה. כך חוסמים קונפיגורציה לא תקינה בשלב מוקדם.", "n": ["נכון.", "תצוגה בלבד, לא אוכף.", "איטי ולא אוטומטי.", "לא קשור לבדיקת תבניות."]},
-{"id": "dop-d2-017", "d": "d2", "s": ["CloudFormation"], "q": "A stack update fails and the stack ends in UPDATE_ROLLBACK_FAILED because a resource cannot be rolled back (for example it was deleted manually).\nWhat can the engineer do to recover the stack?", "o": ["Run ContinueUpdateRollback, optionally skipping the failed resources, after fixing the cause", "Delete the template file", "Run the same update again immediately", "Wait for the stack to fix itself"], "a": [0], "e": "ב-UPDATE_ROLLBACK_FAILED אפשר לתקן את הסיבה ולהריץ ContinueUpdateRollback, ובמידת הצורך לדלג על משאבים שנכשלו כדי להחזיר את ה-stack למצב תקין.", "n": ["נכון.", "אין קשר לקובץ התבנית שנשמר.", "ה-stack במצב שאינו מאפשר עדכון חדש.", "לא יתקן את עצמו."]},
-{"id": "dop-d2-018", "d": "d2", "s": ["CloudFormation"], "q": "A team defines infrastructure in the AWS CDK. Before the first deployment into a new account and Region, the deployment fails because required resources are missing.\nWhat is missing?", "o": ["Running cdk bootstrap for that account and Region", "Running cdk destroy", "Enabling CloudTrail", "Creating an IAM user for each developer"], "a": [0], "e": "cdk bootstrap יוצר את משאבי ה-CDKToolkit (למשל bucket לנכסים ו-roles) שנדרשים לפריסה בחשבון וב-Region חדשים. ה-CDK מייצר תבנית CloudFormation דרך cdk synth.", "n": ["נכון.", "מוחק stacks.", "לא קשור לפריסת CDK.", "לא נדרש."]}
+ {
+  "id": "dop-d2-001",
+  "d": "d2",
+  "s": [
+   "CloudFormation",
+   "RDS"
+  ],
+  "q": "A CloudFormation stack update might replace an Amazon RDS database and delete its data.\nHow can the team reduce the risk before running the update?",
+  "o": [
+   "Run the update directly and check the result afterwards",
+   "Create a change set to see whether the database has Replacement set to True, and set UpdateReplacePolicy: Snapshot on the resource",
+   "Disable rollback on the stack",
+   "Delete the stack and create it again"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Change set מציג מראש אילו משאבים יוחלפו (Replacement: True) בלי לבצע שינוי. UpdateReplacePolicy: Snapshot (או Retain) גורם ל-CloudFormation ליצור snapshot של מסד הנתונים הישן (או לשמור אותו) לפני שהוא נמחק בעת החלפה במהלך עדכון. DeletionPolicy חל רק על מחיקת stack או הסרת המשאב מהתבנית, ולכן לא מכסה החלפה.",
+  "n": [
+   "מסוכן ובלתי הפיך: המסד עלול להימחק לפני שמבינים מה קרה.",
+   "נכון. ה-change set חושף החלפה מראש, ו-UpdateReplacePolicy: Snapshot שומר גיבוי של המסד הישן כשהוא מוחלף.",
+   "ביטול rollback לא מגן על הנתונים; הוא רק משאיר את ה-stack במצב כושל.",
+   "מחיקה ויצירה מחדש מוחקת את כל הנתונים, בניגוד למטרה."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-updatereplacepolicy.html"
+ },
+ {
+  "id": "dop-d2-002",
+  "d": "d2",
+  "s": [
+   "CloudFormation",
+   "Organizations"
+  ],
+  "q": "A company must deploy the same CloudFormation template to dozens of accounts and Regions in an AWS Organization, including accounts created in the future, with minimal effort.\nWhat should the DevOps engineer use?",
+  "o": [
+   "CloudFormation StackSets with service-managed permissions and automatic deployment enabled",
+   "A script that runs create-stack in a loop",
+   "Nested stacks",
+   "Change sets"
+  ],
+  "a": [
+   0
+  ],
+  "e": "StackSets עם service-managed permissions משתלבים עם AWS Organizations, ועם automatic deployment הם פורסים אוטומטית לחשבונות חדשים שמצטרפים ל-OU.",
+  "n": [
+   "נכון.",
+   "לא מטפל בחשבונות חדשים ולא מנוהל.",
+   "Nested stacks מארגנים תבניות בתוך חשבון אחד.",
+   "Change set הוא תצוגה מקדימה לעדכון."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html"
+ },
+ {
+  "id": "dop-d2-003",
+  "d": "d2",
+  "s": [
+   "Systems Manager"
+  ],
+  "q": "A company needs to manage configuration and patch thousands of EC2 and on-premises servers without opening SSH ports or running bastion hosts.\nWhich service should they use?",
+  "o": [
+   "AWS Systems Manager (Run Command, Patch Manager, Session Manager)",
+   "AWS Elastic Beanstalk",
+   "AWS CodeDeploy only",
+   "AWS Backup"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Systems Manager עם SSM Agent מספק Run Command, Patch Manager ו-Session Manager בלי SSH, גם לשרתים on-premises דרך hybrid activations.",
+  "n": [
+   "נכון.",
+   "פלטפורמת פריסה, לא ניהול צי שרתים.",
+   "פריסת אפליקציה, לא patching של מערכת הפעלה.",
+   "גיבוי."
+  ],
+  "src": "https://docs.aws.amazon.com/systems-manager/latest/userguide/what-is-systems-manager.html"
+ },
+ {
+  "id": "dop-d2-004",
+  "d": "d2",
+  "s": [
+   "AppConfig",
+   "Lambda"
+  ],
+  "q": "A team wants to change feature flags in an application without redeploying, roll the change out gradually, and roll back automatically if a CloudWatch alarm fires.\nWhat should they use?",
+  "o": [
+   "AWS AppConfig with a gradual deployment strategy and a CloudWatch alarm monitor",
+   "Lambda environment variables",
+   "A configuration file in S3 read on each request",
+   "AWS Secrets Manager"
+  ],
+  "a": [
+   0
+  ],
+  "e": "AppConfig מיועד לקונפיגורציה דינמית ו-feature flags: validators, אסטרטגיית פריסה הדרגתית ו-rollback אוטומטי כש-alarm נדלק.",
+  "n": [
+   "נכון.",
+   "שינוי דורש עדכון ופריסה של הפונקציה.",
+   "אין פריסה הדרגתית או rollback.",
+   "מיועד לסודות, לא ל-feature flags."
+  ],
+  "src": "https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-creating-deployment-strategy.html"
+ },
+ {
+  "id": "dop-d2-005",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "A CloudFormation template must create a resource type that CloudFormation does not support natively, for example calling a third-party API during stack creation.\nWhat is the recommended approach?",
+  "o": [
+   "Use a Lambda-backed custom resource that sends its response to the pre-signed S3 URL",
+   "Create the resource by hand and ignore the template",
+   "Use a stack policy",
+   "Use DeletionPolicy: Retain"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Custom resource מגובה Lambda מריץ קוד ביצירה, עדכון ומחיקה. הפונקציה חייבת לשלוח תשובה ל-ResponseURL (pre-signed S3 URL), אחרת ה-stack יתקע עד timeout.",
+  "n": [
+   "נכון.",
+   "שובר את ה-IaC.",
+   "stack policy מגן מעדכונים ולא יוצר משאבים.",
+   "קשור למחיקה בלבד."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/template-custom-resources.html"
+ },
+ {
+  "id": "dop-d2-006",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "Operators sometimes change resources by hand in the console. The team wants to find resources whose configuration no longer matches the CloudFormation template.\nWhat should they use?",
+  "o": [
+   "CloudFormation drift detection",
+   "AWS Cost Explorer",
+   "VPC Flow Logs",
+   "CloudFormation change sets"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Drift detection משווה את הקונפיגורציה בפועל לתבנית ומדווח על סטייה. הוא רק מזהה, ולא מתקן.",
+  "n": [
+   "נכון.",
+   "עלויות.",
+   "תעבורת רשת.",
+   "מציג שינויי תבנית, לא שינויים ידניים שבוצעו."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-drift.html"
+ },
+ {
+  "id": "dop-d2-007",
+  "d": "d2",
+  "s": [
+   "CloudFormation",
+   "EC2"
+  ],
+  "q": "A CloudFormation stack launches EC2 instances that install software with cfn-init. The stack must only reach CREATE_COMPLETE after the software is installed successfully on all instances.\nWhat should be added?",
+  "o": [
+   "A CreationPolicy on the resource and cfn-signal in the user data",
+   "DeletionPolicy: Retain",
+   "An Output section",
+   "A stack policy"
+  ],
+  "a": [
+   0
+  ],
+  "e": "CreationPolicy (או WaitCondition) גורם ל-CloudFormation להמתין לאותות מ-cfn-signal. אם האותות לא מגיעים בזמן, היצירה נכשלת ומתבצע rollback.",
+  "n": [
+   "נכון.",
+   "לא קשור להמתנה.",
+   "מציג ערכים בלבד.",
+   "מגן מעדכונים, לא ממתין להתקנה."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-attribute-creationpolicy.html"
+ },
+ {
+  "id": "dop-d2-008",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "A network stack exports a VPC ID, and several application stacks import it with Fn::ImportValue. An engineer tries to delete the network stack.\nWhat happens?",
+  "o": [
+   "The deletion fails while other stacks still import the export",
+   "The deletion succeeds and the importing stacks are deleted automatically",
+   "The deletion succeeds and imports become empty",
+   "The export is copied to the other stacks"
+  ],
+  "a": [
+   0
+  ],
+  "e": "אי אפשר למחוק או לשנות export שיש stack שמייבא אותו. קודם צריך לבטל את התלות.",
+  "n": [
+   "נכון.",
+   "אין מחיקה אוטומטית של stacks אחרים.",
+   "לא קורה.",
+   "לא קורה."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-stack-exports.html"
+ },
+ {
+  "id": "dop-d2-009",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "An operations team wants to make sure that production database resources in a stack cannot be updated or replaced accidentally during future stack updates, while other resources remain updatable.\nWhat should they configure?",
+  "o": [
+   "A stack policy that denies update actions on the database resources",
+   "Disable rollback",
+   "A larger instance type",
+   "Remove the database from the template"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Stack policy מגדיר אילו פעולות עדכון מותרות על משאבים ספציפיים ב-stack, וחוסם עדכונים לא מכוונים של משאבים קריטיים.",
+  "n": [
+   "נכון.",
+   "לא מגן על משאבים.",
+   "לא קשור.",
+   "מוחק את המסד."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/protect-stack-resources.html"
+ },
+ {
+  "id": "dop-d2-010",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "A single CloudFormation template has grown close to the limit of resources per stack and is hard to maintain. Parts of it, such as a standard load balancer pattern, are repeated across applications.\nWhat should the team do?",
+  "o": [
+   "Split it into nested stacks (or modules) that are reused by a parent stack",
+   "Delete unused outputs",
+   "Move everything to one larger template",
+   "Use a stack policy"
+  ],
+  "a": [
+   0
+  ],
+  "e": "פיצול התבנית ל-nested stacks (או ל-CloudFormation modules) מאפשר לשים תבניות משותפות, כמו דפוס load balancer, בתבנית ייעודית שנעשה בה שימוש חוזר, ומקטין את מספר המשאבים בכל stack ובכך עוקף את מגבלת המשאבים לכל stack.",
+  "n": [
+   "נכון. תבנית ייעודית שמופנית דרך AWS::CloudFormation::Stack משותפת לכמה אפליקציות, וכל stack מכיל פחות משאבים.",
+   "שגוי. outputs אינם נחשבים למשאבים, ולכן מחיקתם לא מורידה את מספר המשאבים ולא פותרת את הכפילות.",
+   "שגוי. תבנית אחת גדולה יותר רק מחמירה את הבעיה: המגבלה לכל stack נשארת וקשה יותר לתחזק.",
+   "שגוי. stack policy מגנה על משאבים מפני עדכונים לא רצויים ואינה מארגנת או מפצלת תבניות."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-nested-stacks.html"
+ },
+ {
+  "id": "dop-d2-011",
+  "d": "d2",
+  "s": [
+   "CloudFormation",
+   "Secrets Manager",
+   "RDS"
+  ],
+  "q": "A CloudFormation template creates an RDS instance. The master password must not appear in the template or in the stack parameters.\nHow should the template get the password?",
+  "o": [
+   "Use a dynamic reference to a Secrets Manager secret: {{resolve:secretsmanager:...}} or let RDS manage the master password",
+   "A plaintext parameter with NoEcho off",
+   "Hard-code it in the template",
+   "Put it in a tag"
+  ],
+  "a": [
+   0
+  ],
+  "e": "dynamic reference ל-Secrets Manager נפתר בזמן יצירה או עדכון של המשאב, כך שהסיסמה אינה נשמרת בתבנית או בפרמטרים. אפשר גם לתת ל-RDS לנהל את סיסמת ה-master ב-Secrets Manager.",
+  "n": [
+   "נכון. הסיסמה נשמרת ב-Secrets Manager והתבנית מכילה רק הפניה אליה.",
+   "שגוי. פרמטר ללא NoEcho חושף את הסיסמה בטקסט גלוי בקונסול וב-API, ובנוסף היא מופיעה בפרמטרים של ה-stack.",
+   "שגוי. סיסמה בקוד התבנית נחשפת בכל מי שרואה את התבנית ובמערכת ניהול הגרסאות.",
+   "שגוי. תגיות גלויות לכל מי שיכול לקרוא את המשאב ואינן מנגנון לאחסון סודות."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/dynamic-references-secretsmanager.html"
+ },
+ {
+  "id": "dop-d2-012",
+  "d": "d2",
+  "s": [
+   "Systems Manager"
+  ],
+  "q": "A team wants every instance in a fleet to keep a specific configuration (for example the CloudWatch agent installed and running) and to be corrected automatically if it drifts.\nWhich Systems Manager capability fits?",
+  "o": [
+   "State Manager associations",
+   "Session Manager",
+   "Parameter Store",
+   "Inventory"
+  ],
+  "a": [
+   0
+  ],
+  "e": "State Manager מפעיל document על instances לפי לוח זמנים או אירוע, ומחיל אותו מחדש כדי להחזיר את ה-instances למצב הרצוי כשיש סטייה, וגם מדווח על compliance.",
+  "n": [
+   "נכון. association מצמיד document ליעדים ולתזמון ומיישם שוב את ההגדרה, כולל על instances חדשים שמצטרפים.",
+   "שגוי. Session Manager נותן גישת shell אינטראקטיבית ואינו מתחזק תצורה.",
+   "שגוי. Parameter Store שומר ערכי הגדרה וסודות, אך לא מיישם תצורה על instances.",
+   "שגוי. Inventory רק אוסף מידע על ה-instances ואינו מתקן סטיות."
+  ],
+  "src": "https://docs.aws.amazon.com/systems-manager/latest/userguide/state-manager-vs-maintenance-windows.html"
+ },
+ {
+  "id": "dop-d2-013",
+  "d": "d2",
+  "s": [
+   "Service Catalog"
+  ],
+  "q": "A company wants developers to launch approved infrastructure stacks themselves, without granting them broad IAM permissions to create the underlying resources.\nWhat should the platform team use?",
+  "o": [
+   "AWS Service Catalog portfolios with launch constraints",
+   "Distribute IAM administrator access",
+   "Share the CloudFormation templates by email",
+   "Budgets"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ב-Service Catalog מגדירים products ו-portfolios מאושרים. launch constraint מציין IAM role ש-Service Catalog מניח בעת ההפעלה, כך שהמפתחים צריכים הרשאות מינימליות בלבד ולא הרשאות ליצירת המשאבים עצמם.",
+  "n": [
+   "נכון. המפתחים משיקים products מאושרים ו-Service Catalog יוצר את המשאבים באמצעות ה-launch role.",
+   "שגוי. הרשאות מנהל נותנות הרשאות רחבות מאוד, בניגוד לדרישה.",
+   "שגוי. תבניות במייל אינן מאפשרות שליטה במה שמשוגר ומחייבות הרשאות IAM ליוצר.",
+   "שגוי. AWS Budgets מנטר עלויות ואינו מספק הפעלה מבוקרת של תשתית."
+  ],
+  "src": "https://docs.aws.amazon.com/servicecatalog/latest/adminguide/constraints-launch.html"
+ },
+ {
+  "id": "dop-d2-014",
+  "d": "d2",
+  "s": [
+   "Systems Manager"
+  ],
+  "q": "A company wants to patch production instances only on Sunday nights between 01:00 and 03:00 using approved patch baselines.\nWhat should they configure?",
+  "o": [
+   "A Systems Manager maintenance window running Patch Manager with the approved patch baseline",
+   "A cron job on each instance",
+   "An Auto Scaling scheduled action",
+   "A CloudFormation update"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Maintenance window מגדיר חלון זמן, ו-Patch Manager משתמש ב-patch baseline שמגדיר אילו טלאים מאושרים. הטלאה רצה רק בחלון המוגדר ומנוהלת מרכזית.",
+  "n": [
+   "נכון. החלון קובע מתי, ה-baseline קובע אילו טלאים, ו-Patch Manager מבצע.",
+   "שגוי. cron בכל instance אינו מנוהל מרכזית, אינו משתמש ב-patch baselines ואין בו דיווח compliance.",
+   "שגוי. scheduled action של Auto Scaling משנה קיבולת של הקבוצה ואינו מטליא.",
+   "שגוי. עדכון CloudFormation משנה תצורת משאבים ואינו מיישם טלאי מערכת הפעלה לפי baseline."
+  ],
+  "src": "https://docs.aws.amazon.com/systems-manager/latest/userguide/maintenance-windows.html"
+ },
+ {
+  "id": "dop-d2-015",
+  "d": "d2",
+  "s": [
+   "Control Tower",
+   "Organizations"
+  ],
+  "q": "A company needs to create new AWS accounts on request with a consistent baseline (logging, guardrails, networking) and wants this to be as automated as possible.\nWhich solution should they use?",
+  "o": [
+   "AWS Control Tower Account Factory (optionally with customizations)",
+   "Create each account by hand in the console",
+   "A shared IAM user",
+   "Elastic Beanstalk"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Control Tower Account Factory יוצר חשבונות עם baseline אחיד ו-guardrails. אפשר להרחיב אותו עם Account Factory for Terraform (AFT) או עם התאמות לחשבונות לצורך רשת ומשאבים נוספים.",
+  "n": [
+   "נכון. אספקת חשבונות אוטומטית בתוך ה-landing zone עם logging ו-guardrails אחידים.",
+   "שגוי. יצירה ידנית אינה עקבית וגוררת סטיות בין חשבונות ואינה אוטומטית.",
+   "שגוי. משתמש IAM משותף הוא אנטי-דפוס אבטחה ואינו יוצר חשבונות או baseline.",
+   "שגוי. Elastic Beanstalk הוא שירות להרצת אפליקציות ואינו קשור ליצירת חשבונות."
+  ],
+  "src": "https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html"
+ },
+ {
+  "id": "dop-d2-016",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "A company wants to block CloudFormation templates that create unencrypted EBS volumes or public S3 buckets before they are deployed, as part of the CI pipeline.\nWhat should the DevOps engineer add?",
+  "o": [
+   "A CloudFormation Guard (cfn-guard) policy-as-code validation step in CodeBuild",
+   "A CloudWatch dashboard",
+   "A manual review once a quarter",
+   "An S3 lifecycle rule"
+  ],
+  "a": [
+   0
+  ],
+  "e": "CloudFormation Guard מאמת תבניות מול כללי policy-as-code לפני הפריסה. הפקודה cfn-guard validate מחזירה קוד יציאה שונה מאפס כשיש הפרה, ולכן שלב ב-CodeBuild יכול להיכשל וכך חוסם תצורה לא תקינה מוקדם.",
+  "n": [
+   "נכון. כללי Guard בודקים למשל Encrypted ב-EBS וחסימת גישה ציבורית ב-S3, ושלב ה-CI נכשל על הפרות.",
+   "שגוי. dashboard רק מציג נתונים ואינו בודק או חוסם תבניות לפני פריסה.",
+   "שגוי. סקירה ידנית רבעונית איטית, אינה אוטומטית ואינה חוסמת לפני הפריסה.",
+   "שגוי. lifecycle rule מנהל מחזור חיים של אובייקטים ואינו בודק תבניות."
+  ],
+  "src": "https://docs.aws.amazon.com/cfn-guard/latest/ug/validating-rules.html"
+ },
+ {
+  "id": "dop-d2-017",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "A stack update fails and the stack ends in UPDATE_ROLLBACK_FAILED because a resource cannot be rolled back (for example it was deleted manually).\nWhat can the engineer do to recover the stack?",
+  "o": [
+   "Run ContinueUpdateRollback, optionally skipping the failed resources, after fixing the cause",
+   "Delete the template file",
+   "Run the same update again immediately",
+   "Wait for the stack to fix itself"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ב-UPDATE_ROLLBACK_FAILED אי אפשר לעדכן את ה-stack, אבל אפשר לתקן את הסיבה ולהריץ ContinueUpdateRollback, ובמידת הצורך לדלג על משאבים שנכשלו (ResourcesToSkip או force rollback) כדי להחזיר את ה-stack ל-UPDATE_ROLLBACK_COMPLETE. משאבים שדולגו עלולים להיות לא עקביים עם התבנית ויש ליישר אותם לפני העדכון הבא.",
+  "n": [
+   "נכון. ContinueUpdateRollback ממשיך את הגלגול לאחור ומחזיר את ה-stack למצב עובד.",
+   "שגוי. קובץ התבנית המקומי אינו קשור למצב ה-stack, ש-CloudFormation שומר בעצמו.",
+   "שגוי. stack במצב UPDATE_ROLLBACK_FAILED אינו מאפשר עדכון חדש.",
+   "שגוי. ה-stack נשאר תקוע במצב הכשל עד שמתערבים."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-continueupdaterollback.html"
+ },
+ {
+  "id": "dop-d2-018",
+  "d": "d2",
+  "s": [
+   "CloudFormation"
+  ],
+  "q": "A team defines infrastructure in the AWS CDK. Before the first deployment into a new account and Region, the deployment fails because required resources are missing.\nWhat is missing?",
+  "o": [
+   "Running cdk bootstrap for that account and Region",
+   "Running cdk destroy",
+   "Enabling CloudTrail",
+   "Creating an IAM user for each developer"
+  ],
+  "a": [
+   0
+  ],
+  "e": "cdk bootstrap יוצר את stack בשם CDKToolkit (bucket ל-assets, repository ב-ECR ו-roles) הנדרש לפריסה לכל סביבה, כלומר חשבון ו-Region. כל סביבה חייבת bootstrap משלה.",
+  "n": [
+   "נכון. כל חשבון ו-Region חדשים דורשים הרצת cdk bootstrap פעם אחת לפני הפריסה הראשונה.",
+   "שגוי. cdk destroy מוחק stacks ולא מכין את הסביבה.",
+   "שגוי. CloudTrail הוא שירות ביקורת ואינו תנאי לפריסת CDK.",
+   "שגוי. אין צורך במשתמש IAM לכל מפתח כדי לפרוס עם CDK, וזה לא יוצר את משאבי ה-bootstrap."
+  ],
+  "src": "https://docs.aws.amazon.com/cdk/v2/guide/bootstrapping.html"
+ }
 ]

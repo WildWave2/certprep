@@ -1,74 +1,313 @@
 [
-{"id":"saa-d4-001","d":"d4","s":["S3"],
-"q":"A company stores log files in Amazon S3. Logs are accessed frequently for the first 30 days, rarely for the next 90 days, and must be retained for 7 years for compliance but are almost never accessed after that.\nWhich solution is MOST cost-effective?",
-"o":["Keep all objects in S3 Standard","Use a lifecycle policy: S3 Standard → S3 Standard-IA after 30 days → S3 Glacier Deep Archive after 120 days, expire after 7 years","Use S3 Intelligent-Tiering for all objects","Store logs in Amazon EFS"],
-"a":[1],
-"e":"כשדפוס הגישה ידוע מראש, lifecycle עם מעבר בין storage classes הוא הזול ביותר. Deep Archive הוא הזול ביותר לשמירה ארוכה, עם זמן שליפה של עד 12 שעות.",
-"n":["יקר לשמירה ארוכה.","נכון.","Intelligent-Tiering מתאים לדפוס לא ידוע, ויש בו עמלת ניטור לכל אובייקט.","יקר בהרבה מ-S3."]},
-{"id":"saa-d4-002","d":"d4","s":["EC2 Spot","EC2"],
-"q":"A company runs nightly batch jobs that can be interrupted and restarted without issue. The jobs run for about 2 hours on 50 EC2 instances.\nWhich purchasing option is MOST cost-effective?",
-"o":["On-Demand Instances","Reserved Instances","Spot Instances","Dedicated Hosts"],
-"a":[2],
-"e":"Spot נותן עד 90% הנחה מ-On-Demand, תמורת אפשרות שהמכונה תופסק עם התראה של 2 דקות. כשהעבודה 'can be interrupted', התשובה היא Spot.",
-"n":["הכי יקר מבין האפשרויות הסבירות.","מחייב התחייבות ל-1 או 3 שנים, וזה מיותר לשעתיים בלילה.","נכון.","יקר מאוד. מיועד לרישוי ול-compliance."]},
-{"id":"saa-d4-003","d":"d4","s":["Savings Plans","EC2","Lambda","Fargate"],
-"q":"A company has a steady compute baseline that will run for the next 3 years. Workloads are migrating gradually from EC2 to AWS Fargate and Lambda, and instance families may change.\nWhich purchasing option provides the MOST flexibility and savings?",
-"o":["Standard Reserved Instances","Convertible Reserved Instances","Compute Savings Plans","EC2 Instance Savings Plans"],
-"a":[2],
-"e":"Compute Savings Plans חלים על EC2 (כל family וכל Region), על Fargate ועל Lambda. זה ההסדר הגמיש ביותר מבין סוגי ההתחייבות.",
-"n":["נעול ל-family ול-Region, ולא חל על Fargate או Lambda.","גמיש ב-EC2, אבל לא חל על Fargate או Lambda.","נכון.","נעול ל-instance family ול-Region."]},
-{"id":"saa-d4-004","d":"d4","s":["VPC","S3"],
-"q":"A company notices high NAT gateway data processing charges. Analysis shows most traffic is from EC2 instances in private subnets downloading objects from Amazon S3 and reading from DynamoDB in the same Region.\nHow can the company reduce costs?",
-"o":["Replace the NAT gateway with a NAT instance","Add gateway VPC endpoints for S3 and DynamoDB","Move the instances to public subnets","Enable S3 Transfer Acceleration"],
-"a":[1],
-"e":"Gateway endpoints ל-S3 ול-DynamoDB חינמיים ומוציאים את התעבורה הזו מה-NAT gateway, שגובה לפי GB.",
-"n":["חוסך מעט, אבל דורש ניהול ופוגע בזמינות.","נכון.","פוגע באבטחה.","מוסיף עלות."]},
-{"id":"saa-d4-005","d":"d4","s":["S3"],
-"q":"A company has millions of objects in S3 with unpredictable and changing access patterns. The company wants to optimize storage costs automatically without performance impact or retrieval fees.\nWhich storage class should be used?",
-"o":["S3 Standard-IA","S3 One Zone-IA","S3 Intelligent-Tiering","S3 Glacier Flexible Retrieval"],
-"a":[2],
-"e":"Intelligent-Tiering מעביר אובייקטים בין tiers לפי השימוש בפועל, בלי עמלות שליפה (בשכבות האוטומטיות). כשרואים 'unpredictable access', זו התשובה.",
-"n":["יש עמלת שליפה, ומתאים רק כשהגישה ידועה כנדירה.","AZ אחד ועמלת שליפה.","נכון.","שליפה איטית ובתשלום."]},
-{"id":"saa-d4-006","d":"d4","s":["Lambda","EC2"],
-"q":"An internal application runs on an EC2 instance 24/7 but processes only a few hundred requests per day, each taking under one second.\nWhich change will MOST reduce cost?",
-"o":["Move the application to AWS Lambda behind API Gateway","Purchase a Reserved Instance","Use a larger instance with burstable credits","Add an Auto Scaling group with a minimum of 2 instances"],
-"a":[0],
-"e":"כשיש מעט בקשות קצרות, Lambda גובה רק על זמן הריצה בפועל. ככמה מאות בקשות ביום כנראה ייכנסו ב-free tier. מכונה שרצה 24/7 משלמת גם על זמן מת.",
-"n":["נכון.","עדיין משלמים על מכונה שרצה כל הזמן.","מייקר.","מכפיל את העלות."]},
-{"id":"saa-d4-007","d":"d4","s":["Compute Optimizer","EC2"],
-"q":"A company suspects that many of its EC2 instances are over-provisioned. It wants data-driven recommendations for right-sizing based on actual utilization.\nWhich service should be used?",
-"o":["AWS Compute Optimizer","AWS Budgets","AWS Pricing Calculator","Amazon Inspector"],
-"a":[0],
-"e":"Compute Optimizer מנתח metrics מ-CloudWatch וממליץ על גודל מתאים ל-EC2, ל-ASG, ל-EBS, ל-Lambda ול-ECS על Fargate.",
-"n":["נכון.","מתריע על חריגה מתקציב, לא ממליץ על גודל.","הערכה מראש, לא ניתוח של שימוש בפועל.","חולשות אבטחה."]},
-{"id":"saa-d4-008","d":"d4","s":["DynamoDB"],
-"q":"A new application with highly unpredictable traffic uses DynamoDB. Traffic ranges from zero to thousands of requests per second with no clear pattern.\nWhich capacity mode is MOST cost-effective and requires the least management?",
-"o":["Provisioned capacity with auto scaling","On-demand capacity mode","Provisioned capacity with reserved capacity","Provisioned capacity set to peak load"],
-"a":[1],
-"e":"On-demand מתאים לעומס לא צפוי: משלמים לכל בקשה, בלי תכנון קיבולת. Provisioned עם auto scaling זול יותר כשהעומס צפוי ויציב.",
-"n":["מגיב לאט לקפיצות חדות, ומשלמים על מינימום.","נכון.","מחייב התחייבות, וזה רע לעומס לא צפוי.","בזבוז רוב הזמן."]},
-{"id":"saa-d4-009","d":"d4","s":["Storage Gateway","S3"],
-"q":"A company wants to replace its on-premises tape backup infrastructure with cloud storage while keeping its existing backup software, which writes to a tape library over iSCSI.\nWhich solution is MOST cost-effective?",
-"o":["AWS Storage Gateway Tape Gateway with archiving to S3 Glacier Deep Archive","AWS DataSync to Amazon EFS","Amazon FSx for Windows File Server","AWS Snowball Edge monthly shipments"],
-"a":[0],
-"e":"Tape Gateway מציג virtual tape library (VTL) לתוכנת הגיבוי הקיימת, ומעביר את הקלטות לארכיון זול ב-Glacier.",
-"n":["נכון.","EFS יקר, ותוכנת הגיבוי מצפה לקלטות.","SMB, לא VTL.","ידני ואיטי."]},
-{"id":"saa-d4-010","d":"d4","s":["S3"],
-"q":"A company stores easily reproducible thumbnail images that can be regenerated from originals if lost. Thumbnails are accessed infrequently.\nWhich storage class is MOST cost-effective?",
-"o":["S3 Standard","S3 Standard-IA","S3 One Zone-IA","S3 Glacier Deep Archive"],
-"a":[2],
-"e":"One Zone-IA זול בכ-20% מ-Standard-IA, אבל שומר את הנתונים ב-AZ אחד. זה מתאים לנתונים שאפשר לשחזר ושניגשים אליהם לעיתים רחוקות.",
-"n":["יקר לגישה נדירה.","יקר יותר בלי סיבה, כי אפשר לייצר את התמונות מחדש.","נכון.","שליפה של שעות לא מתאימה לתמונות שמוצגות באתר."]},
-{"id":"saa-d4-011","d":"d4","s":["CloudFront","S3"],
-"q":"A company serves a large amount of static content directly from S3 to users worldwide and pays high data transfer out (DTO) costs.\nWhich solution reduces data transfer costs while improving performance?",
-"o":["Serve the content through Amazon CloudFront","Enable S3 Requester Pays","Move the content to EBS volumes","Enable S3 Versioning"],
-"a":[0],
-"e":"העברת נתונים מ-S3 ל-CloudFront חינמית. התעריף של CloudFront ליציאה לאינטרנט בדרך כלל זול יותר, ו-caching מוריד את מספר הבקשות ל-origin.",
-"n":["נכון.","מעביר את העלות למשתמשים, ולא מתאים לאתר ציבורי.","יקר ולא מתרחב.","מייקר."]},
-{"id":"saa-d4-012","d":"d4","s":["EC2","Auto Scaling","EC2 Spot"],
-"q":"A stateless web application on an Auto Scaling group has a constant baseline of 4 instances and unpredictable peaks of up to 20 instances. The application tolerates the loss of individual instances.\nWhich purchasing strategy is MOST cost-effective?",
-"o":["All instances On-Demand","Reserved Instances (or Savings Plan) for the baseline of 4, and Spot Instances for the peak capacity using a mixed instances policy","Reserved Instances for all 20 instances","All Spot Instances, including the baseline"],
-"a":[1],
-"e":"התבנית הקלאסית: התחייבות (RI או Savings Plan) על ה-baseline הקבוע, ו-Spot לשיאים במסגרת mixed instances policy של ASG. ככה מקבלים חיסכון מקסימלי עם יציבות.",
-"n":["יקר.","נכון.","משלמים על 16 מכונות שרוב הזמן לא בשימוש.","מסוכן ל-baseline, כי Spot יכול להיגמר בבת אחת."]}
+ {
+  "id": "saa-d4-001",
+  "d": "d4",
+  "s": [
+   "S3"
+  ],
+  "q": "A company stores log files in Amazon S3. Logs are accessed frequently for the first 30 days, rarely for the next 90 days, and must be retained for 7 years for compliance but are almost never accessed after that.\nWhich solution is MOST cost-effective?",
+  "o": [
+   "Keep all objects in S3 Standard",
+   "Use a lifecycle policy: S3 Standard → S3 Standard-IA after 30 days → S3 Glacier Deep Archive after 120 days, expire after 7 years",
+   "Use S3 Intelligent-Tiering for all objects",
+   "Store logs in Amazon EFS"
+  ],
+  "a": [
+   1
+  ],
+  "e": "כשדפוס הגישה ידוע מראש, lifecycle עם מעבר בין storage classes הוא הזול ביותר. Deep Archive הוא הזול ביותר לשמירה ארוכה, עם זמן שליפה של עד 12 שעות.",
+  "n": [
+   "יקר לשמירה ארוכה.",
+   "נכון.",
+   "Intelligent-Tiering מתאים לדפוס לא ידוע, ויש בו עמלת ניטור לכל אובייקט.",
+   "יקר בהרבה מ-S3."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/lifecycle-transition-general-considerations.html"
+ },
+ {
+  "id": "saa-d4-002",
+  "d": "d4",
+  "s": [
+   "EC2 Spot",
+   "EC2"
+  ],
+  "q": "A company runs nightly batch jobs that can be interrupted and restarted without issue. The jobs run for about 2 hours on 50 EC2 instances.\nWhich purchasing option is MOST cost-effective?",
+  "o": [
+   "On-Demand Instances",
+   "Reserved Instances",
+   "Spot Instances",
+   "Dedicated Hosts"
+  ],
+  "a": [
+   2
+  ],
+  "e": "Spot נותן עד 90% הנחה מ-On-Demand, תמורת אפשרות שהמכונה תופסק עם התראה של 2 דקות. כשהעבודה 'can be interrupted', התשובה היא Spot.",
+  "n": [
+   "הכי יקר מבין האפשרויות הסבירות.",
+   "מחייב התחייבות ל-1 או 3 שנים, וזה מיותר לשעתיים בלילה.",
+   "נכון.",
+   "יקר מאוד. מיועד לרישוי ול-compliance."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/spot-instance-termination-notices.html"
+ },
+ {
+  "id": "saa-d4-003",
+  "d": "d4",
+  "s": [
+   "Savings Plans",
+   "EC2",
+   "Lambda",
+   "Fargate"
+  ],
+  "q": "A company has a steady compute baseline that will run for the next 3 years. Workloads are migrating gradually from EC2 to AWS Fargate and Lambda, and instance families may change.\nWhich purchasing option provides the MOST flexibility and savings?",
+  "o": [
+   "Standard Reserved Instances",
+   "Convertible Reserved Instances",
+   "Compute Savings Plans",
+   "EC2 Instance Savings Plans"
+  ],
+  "a": [
+   2
+  ],
+  "e": "Compute Savings Plans חלים על EC2 (כל family וכל Region), על Fargate ועל Lambda. זה ההסדר הגמיש ביותר מבין סוגי ההתחייבות.",
+  "n": [
+   "נעול ל-family ול-Region, ולא חל על Fargate או Lambda.",
+   "גמיש ב-EC2, אבל לא חל על Fargate או Lambda.",
+   "נכון.",
+   "נעול ל-instance family ול-Region."
+  ],
+  "src": "https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html"
+ },
+ {
+  "id": "saa-d4-004",
+  "d": "d4",
+  "s": [
+   "VPC",
+   "S3"
+  ],
+  "q": "A company notices high NAT gateway data processing charges. Analysis shows most traffic is from EC2 instances in private subnets downloading objects from Amazon S3 and reading from DynamoDB in the same Region.\nHow can the company reduce costs?",
+  "o": [
+   "Replace the NAT gateway with a NAT instance",
+   "Add gateway VPC endpoints for S3 and DynamoDB",
+   "Move the instances to public subnets",
+   "Enable S3 Transfer Acceleration"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Gateway endpoints ל-S3 ול-DynamoDB חינמיים ומוציאים את התעבורה הזו מה-NAT gateway, שגובה לפי GB.",
+  "n": [
+   "חוסך מעט, אבל דורש ניהול ופוגע בזמינות.",
+   "נכון.",
+   "פוגע באבטחה.",
+   "מוסיף עלות."
+  ],
+  "src": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpce-gateway.html"
+ },
+ {
+  "id": "saa-d4-005",
+  "d": "d4",
+  "s": [
+   "S3"
+  ],
+  "q": "A company has millions of objects in S3 with unpredictable and changing access patterns. The company wants to optimize storage costs automatically without performance impact or retrieval fees.\nWhich storage class should be used?",
+  "o": [
+   "S3 Standard-IA",
+   "S3 One Zone-IA",
+   "S3 Intelligent-Tiering",
+   "S3 Glacier Flexible Retrieval"
+  ],
+  "a": [
+   2
+  ],
+  "e": "Intelligent-Tiering מעביר אובייקטים אוטומטית בין שכבות גישה לפי שימוש בפועל, בלי השפעה על הביצועים ובלי עמלות שליפה (יש רק עמלת ניטור ואוטומציה קטנה לכל אובייקט). כשרואים 'unpredictable access', זו התשובה.",
+  "n": [
+   "יש עמלת שליפה לכל GB ודמי אחסון מינימום ל-30 יום, ואין הזזה אוטומטית חזרה לשכבה חמה; מתאים רק כשהגישה ידועה כנדירה.",
+   "שמור ב-AZ אחד בלבד (פחות עמיד), יש עמלת שליפה ו-30 יום מינימום, ואין אופטימיזציה אוטומטית.",
+   "נכון: ניטור אוטומטי של דפוסי גישה, מעבר בין tiers בלי עמלות שליפה ובלי פגיעה בביצועים.",
+   "שליפה איטית (דקות עד שעות) ובתשלום, ודורשת restore; לא עומדת בדרישת 'ללא השפעה על ביצועים'."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/intelligent-tiering.html"
+ },
+ {
+  "id": "saa-d4-006",
+  "d": "d4",
+  "s": [
+   "Lambda",
+   "EC2"
+  ],
+  "q": "An internal application runs on an EC2 instance 24/7 but processes only a few hundred requests per day, each taking under one second.\nWhich change will MOST reduce cost?",
+  "o": [
+   "Move the application to AWS Lambda behind API Gateway",
+   "Purchase a Reserved Instance",
+   "Use a larger instance with burstable credits",
+   "Add an Auto Scaling group with a minimum of 2 instances"
+  ],
+  "a": [
+   0
+  ],
+  "e": "כשיש מעט בקשות קצרות, Lambda גובה רק על מספר הבקשות וזמן הריצה בפועל. כמה מאות בקשות ביום ייכנסו כנראה ב-free tier של Lambda. מכונה שרצה 24/7 משלמת גם על זמן מת.",
+  "n": [
+   "נכון: תשלום לפי שימוש בלבד, בלי עלות על זמן סרק, ואין ניהול שרתים.",
+   "Reserved Instance מוריד את המחיר לשעה, אבל עדיין משלמים על מכונה שרצה כל היום כמעט בלי עומס.",
+   "instance גדול יותר עולה יותר, וקרדיטים burstable לא פותרים את הבעיה של תשלום על זמן סרק.",
+   "מינימום 2 מכונות מכפיל את העלות הקבועה בלי להועיל לעומס כל כך קטן."
+  ],
+  "src": "https://docs.aws.amazon.com/lambda/latest/dg/welcome.html"
+ },
+ {
+  "id": "saa-d4-007",
+  "d": "d4",
+  "s": [
+   "Compute Optimizer",
+   "EC2"
+  ],
+  "q": "A company suspects that many of its EC2 instances are over-provisioned. It wants data-driven recommendations for right-sizing based on actual utilization.\nWhich service should be used?",
+  "o": [
+   "AWS Compute Optimizer",
+   "AWS Budgets",
+   "AWS Pricing Calculator",
+   "Amazon Inspector"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Compute Optimizer מנתח metrics מ-CloudWatch וממליץ על גודל מתאים ל-EC2, ל-ASG, ל-EBS, ל-Lambda ול-ECS על Fargate.",
+  "n": [
+   "נכון.",
+   "מתריע על חריגה מתקציב, לא ממליץ על גודל.",
+   "הערכה מראש, לא ניתוח של שימוש בפועל.",
+   "חולשות אבטחה."
+  ],
+  "src": "https://docs.aws.amazon.com/compute-optimizer/latest/ug/what-is-compute-optimizer.html"
+ },
+ {
+  "id": "saa-d4-008",
+  "d": "d4",
+  "s": [
+   "DynamoDB"
+  ],
+  "q": "A new application with highly unpredictable traffic uses DynamoDB. Traffic ranges from zero to thousands of requests per second with no clear pattern.\nWhich capacity mode is MOST cost-effective and requires the least management?",
+  "o": [
+   "Provisioned capacity with auto scaling",
+   "On-demand capacity mode",
+   "Provisioned capacity with reserved capacity",
+   "Provisioned capacity set to peak load"
+  ],
+  "a": [
+   1
+  ],
+  "e": "On-demand מתאים לעומס לא צפוי: משלמים לכל בקשה, בלי תכנון קיבולת. Provisioned עם auto scaling זול יותר כשהעומס צפוי ויציב.",
+  "n": [
+   "מגיב לאט לקפיצות חדות, ומשלמים על מינימום.",
+   "נכון.",
+   "מחייב התחייבות, וזה רע לעומס לא צפוי.",
+   "בזבוז רוב הזמן."
+  ],
+  "src": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/capacity-mode.html"
+ },
+ {
+  "id": "saa-d4-009",
+  "d": "d4",
+  "s": [
+   "Storage Gateway",
+   "S3"
+  ],
+  "q": "A company wants to replace its on-premises tape backup infrastructure with cloud storage while keeping its existing backup software, which writes to a tape library over iSCSI.\nWhich solution is MOST cost-effective?",
+  "o": [
+   "AWS Storage Gateway Tape Gateway with archiving to S3 Glacier Deep Archive",
+   "AWS DataSync to Amazon EFS",
+   "Amazon FSx for Windows File Server",
+   "AWS Snowball Edge monthly shipments"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Tape Gateway מציג virtual tape library (VTL) לתוכנת הגיבוי הקיימת, ומעביר את הקלטות לארכיון זול ב-Glacier.",
+  "n": [
+   "נכון.",
+   "EFS יקר, ותוכנת הגיבוי מצפה לקלטות.",
+   "SMB, לא VTL.",
+   "ידני ואיטי."
+  ],
+  "src": "https://aws.amazon.com/storagegateway/vtl/"
+ },
+ {
+  "id": "saa-d4-010",
+  "d": "d4",
+  "s": [
+   "S3"
+  ],
+  "q": "A company stores easily reproducible thumbnail images that can be regenerated from originals if lost. Thumbnails are accessed infrequently.\nWhich storage class is MOST cost-effective?",
+  "o": [
+   "S3 Standard",
+   "S3 Standard-IA",
+   "S3 One Zone-IA",
+   "S3 Glacier Deep Archive"
+  ],
+  "a": [
+   2
+  ],
+  "e": "One Zone-IA זול בכ-20% מ-Standard-IA, אבל שומר את הנתונים ב-AZ אחד. זה מתאים לנתונים שאפשר לשחזר ושניגשים אליהם לעיתים רחוקות.",
+  "n": [
+   "יקר לגישה נדירה.",
+   "יקר יותר בלי סיבה, כי אפשר לייצר את התמונות מחדש.",
+   "נכון.",
+   "שליפה של שעות לא מתאימה לתמונות שמוצגות באתר."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html"
+ },
+ {
+  "id": "saa-d4-011",
+  "d": "d4",
+  "s": [
+   "CloudFront",
+   "S3"
+  ],
+  "q": "A company serves a large amount of static content directly from S3 to users worldwide and pays high data transfer out (DTO) costs.\nWhich solution reduces data transfer costs while improving performance?",
+  "o": [
+   "Serve the content through Amazon CloudFront",
+   "Enable S3 Requester Pays",
+   "Move the content to EBS volumes",
+   "Enable S3 Versioning"
+  ],
+  "a": [
+   0
+  ],
+  "e": "העברת נתונים מ-S3 ל-CloudFront חינמית. התעריף של CloudFront ליציאה לאינטרנט בדרך כלל זול יותר, ו-caching מוריד את מספר הבקשות ל-origin.",
+  "n": [
+   "נכון.",
+   "מעביר את העלות למשתמשים, ולא מתאים לאתר ציבורי.",
+   "יקר ולא מתרחב.",
+   "מייקר."
+  ],
+  "src": "https://aws.amazon.com/cloudfront/faqs/"
+ },
+ {
+  "id": "saa-d4-012",
+  "d": "d4",
+  "s": [
+   "EC2",
+   "Auto Scaling",
+   "EC2 Spot"
+  ],
+  "q": "A stateless web application on an Auto Scaling group has a constant baseline of 4 instances and unpredictable peaks of up to 20 instances. The application tolerates the loss of individual instances.\nWhich purchasing strategy is MOST cost-effective?",
+  "o": [
+   "All instances On-Demand",
+   "Reserved Instances (or Savings Plan) for the baseline of 4, and Spot Instances for the peak capacity using a mixed instances policy",
+   "Reserved Instances for all 20 instances",
+   "All Spot Instances, including the baseline"
+  ],
+  "a": [
+   1
+  ],
+  "e": "התבנית הקלאסית: התחייבות (RI או Savings Plan) על ה-baseline הקבוע, ו-Spot לשיאים במסגרת mixed instances policy של ASG. ככה מקבלים חיסכון מקסימלי עם יציבות.",
+  "n": [
+   "יקר.",
+   "נכון.",
+   "משלמים על 16 מכונות שרוב הזמן לא בשימוש.",
+   "מסוכן ל-baseline, כי Spot יכול להיגמר בבת אחת."
+  ],
+  "src": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-mixed-instances-groups.html"
+ }
 ]

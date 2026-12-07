@@ -1,23 +1,546 @@
 [
-{"id": "dop-d1-001", "d": "d1", "s": ["CodeDeploy", "Lambda"], "q": "A team deploys a Lambda function that serves production traffic. They want to send 10% of traffic to the new version, wait 10 minutes, and then shift the rest, with an automatic rollback if a CloudWatch alarm goes into ALARM.\nWhich solution meets these requirements?", "o": ["Use CodeDeploy with the CodeDeployDefault.LambdaCanary10Percent10Minutes configuration and attach the alarm to the deployment group", "Manually change the alias weights after checking the metrics", "Add a manual approval action to CodePipeline before each deployment", "Use a CloudFormation UpdatePolicy on the function"], "a": [0], "e": "CodeDeploy מזיז תעבורה בין גרסאות Lambda דרך alias. הקונפיגורציה Canary10Percent10Minutes שולחת 10% מהתעבורה לגרסה החדשה ואחרי 10 דקות את היתר, וחיבור alarm ל-deployment group מחזיר אוטומטית את ה-alias לגרסה הקודמת.", "n": ["נכון: canary מובנה עם rollback אוטומטי על alarm.", "ידני, איטי ולא אוטומטי.", "אישור ידני לא מבצע הסטת תעבורה הדרגתית ולא מגיב ל-alarm.", "UpdatePolicy אינו מנגנון להסטת תעבורה בין גרסאות Lambda."]},
-{"id": "dop-d1-002", "d": "d1", "s": ["CodeBuild"], "q": "A CodeBuild project takes 15 minutes because it downloads the same dependencies from the internet on every build. The team does not want to change the application code.\nWhat is the MOST effective way to shorten the build?", "o": ["Increase the compute type to the largest available size only", "Enable caching (Amazon S3 or local cache) and cache the dependency directory", "Move the builds to self-managed EC2 instances", "Remove the install phase from the buildspec"], "a": [1], "e": "CodeBuild תומך ב-cache: S3 cache (משותף בין builds) ו-local cache (source, Docker layers, custom). שמירת תיקיית התלויות ב-cache חוסכת הורדה חוזרת בכל build.", "n": ["מחשב חזק יותר עשוי לעזור קצת אבל לא פותר הורדה חוזרת.", "נכון.", "מוסיף תפעול ולא פותר את הבעיה.", "בלי install ה-build ייכשל כי התלויות חסרות."]},
-{"id": "dop-d1-003", "d": "d1", "s": ["CodePipeline", "CloudFormation", "KMS", "S3"], "q": "A pipeline in a tooling account must deploy a CloudFormation stack to a production account. The pipeline uses an S3 artifact bucket encrypted with a KMS key.\nWhat must be configured so the deployment works securely?", "o": ["Create an IAM user with long-term access keys in the production account and store them in the pipeline", "Create a cross-account role in the production account that the pipeline can assume, and allow the production account to use the artifact bucket and a customer managed KMS key", "Duplicate the pipeline in the production account and copy artifacts by hand", "Make the artifact bucket public so the production account can read it"], "a": [1], "e": "פריסה cross-account דורשת role בחשבון היעד ש-CodePipeline מניח (AssumeRole), וגם גישה ל-artifact bucket ול-KMS key. מפתח AWS managed אינו ניתן לשיתוף בין חשבונות, ולכן נדרש customer managed key.", "n": ["מפתחות ארוכי טווח הם אנטי-פטרן אבטחתי.", "נכון.", "לא מבטל את הצורך בשיתוף artifacts ומוסיף עבודה ידנית.", "חושף את ה-artifacts לכולם."]},
-{"id": "dop-d1-004", "d": "d1", "s": ["ECR", "EventBridge"], "q": "A company wants to make sure container images with critical vulnerabilities are never deployed to production.\nWhich solution automates this?", "o": ["Review every image manually before deployment", "Enable enhanced scanning for ECR (Amazon Inspector) and use an EventBridge rule on critical findings to stop the pipeline or block promotion", "Compress the images before pushing them", "Tag all images with the latest tag"], "a": [1], "e": "ECR image scanning (enhanced scanning דרך Inspector) מפיק ממצאים. כלל EventBridge על ממצא קריטי יכול לעצור את ה-pipeline או לחסום promotion של התמונה.", "n": ["לא ניתן להרחבה ונוטה לטעויות.", "נכון: שער איכות אוטומטי.", "דחיסה לא קשורה לפגיעויות.", "latest אינו בקרת אבטחה ואף מקשה על מעקב גרסאות."]},
-{"id": "dop-d1-005", "d": "d1", "s": ["CodeDeploy", "Auto Scaling", "ELB"], "q": "An application runs on EC2 instances in an Auto Scaling group behind an Application Load Balancer. The team uses CodeDeploy and needs to keep the previous version running for fast rollback, and to shift traffic only after the new instances are healthy.\nWhich deployment type should they use?", "o": ["In-place deployment with CodeDeployDefault.AllAtOnce", "In-place deployment with CodeDeployDefault.OneAtATime", "Blue/green deployment, where CodeDeploy provisions a replacement Auto Scaling group and reroutes ALB traffic", "Create a second Auto Scaling group by hand and swap a Route 53 record"], "a": [2], "e": "ב-blue/green עם Auto Scaling group, CodeDeploy יוצר group חלופי, מתקין בו את הגרסה החדשה, מעביר את תעבורת ה-ALB ולאחר זמן המתנה מסיים את ה-instances המקוריים. עד אז הגרסה הישנה זמינה ל-rollback מהיר.", "n": ["AllAtOnce מחליף את כולם בבת אחת, ללא גרסה ישנה זמינה.", "OneAtATime הוא in-place: ה-instances הקיימים מעודכנים, אין סביבה ישנה לשמירה.", "נכון.", "עובד אבל ידני ולא ממומש דרך CodeDeploy כנדרש."]},
-{"id": "dop-d1-006", "d": "d1", "s": ["CodeDeploy", "EC2"], "q": "A team uses a CodeDeploy in-place deployment on EC2 instances. They need a script that verifies the application responds with HTTP 200 after the application has started, and fails the deployment if it does not.\nWhich appspec lifecycle hook should run this script?", "o": ["BeforeInstall", "AfterInstall", "ValidateService", "ApplicationStop"], "a": [2], "e": "ב-in-place על EC2 סדר ה-hooks הוא ApplicationStop, DownloadBundle, BeforeInstall, Install, AfterInstall, ApplicationStart ו-ValidateService. ValidateService הוא האחרון, ונועד לאמת שהאפליקציה עובדת אחרי שהתחילה.", "n": ["רץ לפני העתקת הקבצים, האפליקציה עדיין לא רצה.", "רץ אחרי העתקת הקבצים אך לפני ההפעלה, מיועד לקונפיגורציה.", "נכון.", "עוצר את הגרסה הקודמת."]},
-{"id": "dop-d1-007", "d": "d1", "s": ["CodeDeploy", "Lambda"], "q": "A team deploys a Lambda function with CodeDeploy. They want to run an integration-test Lambda function against the new version BEFORE any production traffic is shifted to it.\nWhich appspec hook should they configure?", "o": ["AfterAllowTraffic", "BeforeAllowTraffic", "ValidateService", "BeforeInstall"], "a": [1], "e": "ב-appspec של Lambda קיימים רק BeforeAllowTraffic ו-AfterAllowTraffic. BeforeAllowTraffic רץ לפני שתעבורה מוסטת לגרסה החדשה, ולכן מתאים לבדיקות מקדימות.", "n": ["רץ אחרי שהתעבורה כבר הוסטה.", "נכון.", "hook של EC2/on-premises, לא קיים ב-Lambda.", "hook של EC2/on-premises, לא קיים ב-Lambda."]},
-{"id": "dop-d1-008", "d": "d1", "s": ["CodeDeploy", "ECS", "ELB"], "q": "A company wants to use CodeDeploy for blue/green deployments of an Amazon ECS service behind an Application Load Balancer.\nWhat must be configured on the load balancer side?", "o": ["A single target group with two listener ports", "Two target groups (blue and green) associated with the production listener, and optionally a test listener", "A Classic Load Balancer with two registered instances", "Route 53 weighted records that point at two services"], "a": [1], "e": "ל-ECS blue/green דרך CodeDeploy נדרשים ALB או NLB עם שני target groups ו-listener אחד לפחות (production listener, ואפשר test listener). CodeDeploy מעביר את ה-listener בין ה-target groups.", "n": ["דרושים שני target groups.", "נכון.", "Classic Load Balancer אינו נתמך לתרחיש הזה.", "DNS אינו המנגנון של CodeDeploy ל-ECS."]},
-{"id": "dop-d1-009", "d": "d1", "s": ["CodeBuild", "Secrets Manager"], "q": "A CodeBuild project needs a database password during integration tests. The password must not appear in plaintext in the project configuration or the source repository.\nWhat should the team do?", "o": ["Add the password as a plaintext environment variable in the build project", "Hard-code the password in buildspec.yml", "Reference the secret in the buildspec env section using secrets-manager and grant the CodeBuild service role secretsmanager:GetSecretValue", "Commit an encrypted password file and the decryption key to the repository"], "a": [2], "e": "בקטע env של buildspec אפשר להגדיר secrets-manager (או parameter-store) כך שהערך נשלף בזמן ה-build. ה-service role של CodeBuild צריך הרשאת קריאה לסוד. משתנה plaintext גלוי בקונסולה ובלוגים.", "n": ["גלוי בקונסולה, אנטי-פטרן.", "הסיסמה נשמרת ב-repository.", "נכון.", "המפתח והקובץ באותו מקום, אין הגנה אמיתית."]},
-{"id": "dop-d1-010", "d": "d1", "s": ["CodePipeline", "SNS"], "q": "A release process requires a team lead to approve the deployment before the production stage and to be notified by email when approval is needed.\nWhich CodePipeline configuration does this?", "o": ["Add a Lambda action that sleeps for 24 hours", "Add a manual approval action before the production stage and configure an SNS topic for notifications", "Add a CodeBuild action that waits with a sleep command", "Disable the transition to the production stage and ask the lead to enable it by email"], "a": [1], "e": "Manual approval action עוצר את ה-pipeline עד שמאשרים או דוחים. ה-SNS topic שולח התראה למאשרים, וההרשאה codepipeline:PutApprovalResult קובעת מי רשאי לאשר. כך גם נשמר audit.", "n": ["המתנה עיוורת, בלי אישור אמיתי ובלי audit.", "נכון.", "שורף זמן build ואינו מנגנון אישור.", "עובד טכנית אבל ללא התראה אוטומטית וללא רישום אישור."]},
-{"id": "dop-d1-011", "d": "d1", "s": ["CodePipeline", "S3"], "q": "A CodePipeline pipeline runs in us-east-1 and must deploy a CloudFormation stack in eu-west-1 as one of its actions.\nWhat is required for the cross-Region action?", "o": ["A single artifact bucket in us-east-1 is enough", "An artifact store (S3 bucket) in each Region where the pipeline has actions", "S3 Cross-Region Replication configured by the team from us-east-1 to eu-west-1", "StackSets must replace the pipeline action"], "a": [1], "e": "ל-pipeline עם פעולות בכמה Regions נדרש artifact bucket בכל Region שבו יש פעולה. CodePipeline מעתיק את ה-artifacts אליהם בעצמו.", "n": ["לא מספיק לפעולות ב-Region אחר.", "נכון.", "אין צורך להגדיר שכפול בעצמכם.", "לא נדרש להחליף את הפעולה."]},
-{"id": "dop-d1-012", "d": "d1", "s": ["CodeArtifact", "CodeBuild"], "q": "Developers pull npm packages directly from the public registry during builds. The company wants central control of approved packages, caching of upstream packages, and builds that still work if the public registry is slow.\nWhat should the DevOps engineer implement?", "o": ["Store tarballs in an S3 static website and point npm at it", "Create an AWS CodeArtifact repository with an external connection to the public npm registry and configure builds to use it", "Store node_modules in the source repository", "Use ECR to host npm packages"], "a": [1], "e": "CodeArtifact הוא repository מנוהל לחבילות (npm, Maven, PyPI ועוד). חיבור upstream לרישום הציבורי מאפשר cache של חבילות והבקרה של מה זמין לצוותים.", "n": ["אינו מנהל גרסאות או הרשאות.", "נכון.", "מנפח את ה-repository ומקשה על עדכוני אבטחה.", "ECR מיועד ל-container images."]},
-{"id": "dop-d1-013", "d": "d1", "s": ["Elastic Beanstalk"], "q": "A company runs a production web application on Elastic Beanstalk. Deployments must never reduce capacity, and if the new version fails health checks the rollback must be fast and automatic, without redeploying the old version.\nWhich deployment policy meets these requirements?", "o": ["All at once", "Rolling", "Rolling with additional batch", "Immutable"], "a": [3], "e": "Immutable מפעיל Auto Scaling group זמני עם instances חדשים. אם הבדיקות נכשלות, ה-instances החדשים פשוט מסוימים והגרסה הישנה לא נפגעה. ב-Rolling with additional batch הקיבולת נשמרת, אבל אחרי כשל צריך לפרוס מחדש את הגרסה הקודמת.", "n": ["מעדכן את כולם בבת אחת, יש השבתה אפשרית.", "מוריד קיבולת בזמן הפריסה.", "שומר קיבולת, אבל rollback דורש פריסה מחדש.", "נכון."]},
-{"id": "dop-d1-014", "d": "d1", "s": ["CodeBuild", "VPC"], "q": "A CodeBuild project must run integration tests against an Amazon RDS database in a private subnet.\nWhat should the engineer do?", "o": ["Make the RDS instance publicly accessible", "Configure the CodeBuild project to run inside the VPC with subnets and a security group that the database security group allows", "Run a VPN server on the build container", "Move the tests to a separate Lambda function in a different Region"], "a": [1], "e": "אפשר להגדיר ל-CodeBuild project להריץ בתוך VPC (subnets ו-security groups). אז ה-build ניגש למשאבים פרטיים. אם הוא צריך גם אינטרנט, צריך NAT gateway או VPC endpoints.", "n": ["חושף את מסד הנתונים, פגיעה באבטחה.", "נכון.", "מסובך ולא נדרש.", "לא פותר את הנגישות לרשת הפרטית."]},
-{"id": "dop-d1-015", "d": "d1", "s": ["CodePipeline", "CloudFormation"], "q": "A pipeline deploys infrastructure with CloudFormation. Reviewers must be able to inspect the exact changes before they are applied to production.\nHow should the stages be designed?", "o": ["Use CREATE_UPDATE stack and add a manual approval after it", "Create or replace a change set, add a manual approval, then execute the change set", "Use DELETE_ONLY and recreate the stack", "Run the deployment twice and compare outputs"], "a": [1], "e": "הפעולות CHANGE_SET_REPLACE, אישור ידני ואז CHANGE_SET_EXECUTE מאפשרות לבדוק את ה-change set לפני שהוא מוחל. אישור אחרי CREATE_UPDATE מאוחר מדי.", "n": ["השינויים כבר הוחלו בשלב הזה.", "נכון.", "הרסני וללא סקירה.", "לא מציג מראש את השינויים."]},
-{"id": "dop-d1-016", "d": "d1", "s": ["ECR"], "q": "A CI process pushes many images to an Amazon ECR repository, and untagged images from old builds keep accumulating, increasing storage cost.\nWhat should the engineer do?", "o": ["Configure an ECR lifecycle policy that expires untagged images after a number of days", "Delete images manually each month", "Enable image scanning on push", "Enable cross-Region replication"], "a": [0], "e": "Lifecycle policy ב-ECR מוחק אוטומטית images לפי כללים, למשל untagged אחרי N ימים או שמירה של N התמונות האחרונות.", "n": ["נכון.", "ידני ולא עקבי.", "סריקה לא מקטינה אחסון.", "שכפול מגדיל את העלות."]},
-{"id": "dop-d1-017", "d": "d1", "s": ["ECS"], "q": "An ECS service runs 4 tasks and uses the rolling update deployment type. The team needs deployments with no loss of capacity.\nWhich deployment configuration should they set?", "o": ["minimumHealthyPercent 50 and maximumPercent 100", "minimumHealthyPercent 100 and maximumPercent 200", "minimumHealthyPercent 0 and maximumPercent 100", "minimumHealthyPercent 100 and maximumPercent 100"], "a": [1], "e": "עם minimumHealthyPercent=100 ו-maximumPercent=200, ECS מפעיל tasks חדשים לפני שמסיים ישנים, כך שהקיבולת לא יורדת. עם maximumPercent=100 אין מקום לטאסקים נוספים והפריסה נתקעת.", "n": ["מאפשר ירידה ל-50% מהקיבולת.", "נכון.", "מאפשר ירידה ל-0.", "אין מקום להפעיל task חדש, הפריסה לא מתקדמת."]},
-{"id": "dop-d1-018", "d": "d1", "s": ["EC2 Image Builder"], "q": "A company wants to build hardened golden AMIs automatically, apply OS patches and run tests, rebuild when the base image is updated, and distribute the AMIs to multiple Regions.\nWhich service should they use?", "o": ["EC2 Image Builder pipelines", "AWS CodeDeploy", "Systems Manager Patch Manager only", "Manually creating AMIs from a running instance"], "a": [0], "e": "EC2 Image Builder מגדיר pipeline עם components לבנייה ובדיקה, טריגר לפי לוח זמנים או עדכון של base image, והפצה ל-Regions וחשבונות.", "n": ["נכון.", "פריסת אפליקציות, לא בניית AMI.", "מטפל ב-instances רצים, לא יוצר AMI חדש.", "ידני ולא ניתן לשחזור."]},
-{"id": "dop-d1-019", "d": "d1", "s": ["CodePipeline", "EventBridge", "SNS"], "q": "A team wants an email whenever any pipeline execution fails.\nWhat is the MOST operationally efficient solution?", "o": ["Create an EventBridge rule for the CodePipeline pipeline execution state change event with state FAILED and target an SNS topic", "Create a CloudWatch alarm on EC2 CPU utilization", "Create an AWS Config rule for pipelines", "Run a cron Lambda function that polls every pipeline each minute"], "a": [0], "e": "CodePipeline שולח אירועים ל-EventBridge. כלל על 'CodePipeline Pipeline Execution State Change' עם FAILED שמפעיל SNS הוא הפתרון הפשוט והמנוהל. אפשר גם notification rules.", "n": ["נכון.", "לא קשור לכשלי pipeline.", "Config עוקב אחר קונפיגורציה, לא ריצות.", "עובד אבל דורש קוד ותפעול."]},
-{"id": "dop-d1-020", "d": "d1", "s": ["CodeDeploy"], "q": "A CodeDeploy in-place deployment to EC2 instances fails on some instances and automatic rollback is enabled.\nWhat does CodeDeploy do?", "o": ["Restores the instances from the latest EBS snapshot", "Redeploys the last known good revision as a new deployment", "Terminates all instances in the deployment group", "Reverts the Auto Scaling launch template to an earlier version"], "a": [1], "e": "Rollback אוטומטי ב-CodeDeploy מפעיל פריסה חדשה של ה-revision האחרון שהצליח. הוא לא משחזר snapshots, לא מוחק instances ולא משנה launch template.", "n": ["CodeDeploy לא עובד עם snapshots.", "נכון.", "הרסני ולא מה שקורה.", "לא חלק מהמנגנון."]},
-{"id": "dop-d1-021", "d": "d1", "s": ["CodePipeline"], "q": "A company wants a CodePipeline pipeline to start automatically when code is pushed to a GitHub repository, without storing personal access tokens in the pipeline.\nWhat should they use?", "o": ["A personal access token stored in a pipeline environment variable", "A connection (AWS CodeConnections, formerly CodeStar Connections) to GitHub as the source action", "A zip file uploaded manually to S3", "Mirror the repository to a public S3 bucket"], "a": [1], "e": "מקור מסוג connection (CodeConnections) מתחבר ל-GitHub דרך GitHub App ומפעיל את ה-pipeline אוטומטית, בלי לשמור tokens אישיים.", "n": ["אחסון token אישי הוא אנטי-פטרן.", "נכון.", "ידני, ללא טריגר אוטומטי.", "חושף את הקוד."]}
+ {
+  "id": "dop-d1-001",
+  "d": "d1",
+  "s": [
+   "CodeDeploy",
+   "Lambda"
+  ],
+  "q": "A team deploys a Lambda function that serves production traffic. They want to send 10% of traffic to the new version, wait 10 minutes, and then shift the rest, with an automatic rollback if a CloudWatch alarm goes into ALARM.\nWhich solution meets these requirements?",
+  "o": [
+   "Use CodeDeploy with the CodeDeployDefault.LambdaCanary10Percent10Minutes configuration and attach the alarm to the deployment group",
+   "Manually change the alias weights after checking the metrics",
+   "Add a manual approval action to CodePipeline before each deployment",
+   "Use a CloudFormation UpdatePolicy on the function"
+  ],
+  "a": [
+   0
+  ],
+  "e": "CodeDeploy מזיז תעבורה בין גרסאות Lambda דרך alias. הקונפיגורציה Canary10Percent10Minutes שולחת 10% מהתעבורה לגרסה החדשה ואחרי 10 דקות את היתר, וחיבור alarm ל-deployment group מחזיר אוטומטית את ה-alias לגרסה הקודמת.",
+  "n": [
+   "נכון: canary מובנה עם rollback אוטומטי על alarm.",
+   "ידני, איטי ולא אוטומטי.",
+   "אישור ידני לא מבצע הסטת תעבורה הדרגתית ולא מגיב ל-alarm.",
+   "UpdatePolicy אינו מנגנון להסטת תעבורה בין גרסאות Lambda."
+  ],
+  "src": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html#deployment-configuration-lambda"
+ },
+ {
+  "id": "dop-d1-002",
+  "d": "d1",
+  "s": [
+   "CodeBuild"
+  ],
+  "q": "A CodeBuild project takes 15 minutes because it downloads the same dependencies from the internet on every build. The team does not want to change the application code.\nWhat is the MOST effective way to shorten the build?",
+  "o": [
+   "Increase the compute type to the largest available size only",
+   "Enable caching (Amazon S3 or local cache) and cache the dependency directory",
+   "Move the builds to self-managed EC2 instances",
+   "Remove the install phase from the buildspec"
+  ],
+  "a": [
+   1
+  ],
+  "e": "CodeBuild תומך ב-cache: S3 cache (משותף בין builds) ו-local cache (source, Docker layers, custom). שמירת תיקיית התלויות ב-cache חוסכת הורדה חוזרת בכל build.",
+  "n": [
+   "מחשב חזק יותר עשוי לעזור קצת אבל לא פותר הורדה חוזרת.",
+   "נכון.",
+   "מוסיף תפעול ולא פותר את הבעיה.",
+   "בלי install ה-build ייכשל כי התלויות חסרות."
+  ],
+  "src": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-caching.html"
+ },
+ {
+  "id": "dop-d1-003",
+  "d": "d1",
+  "s": [
+   "CodePipeline",
+   "CloudFormation",
+   "KMS",
+   "S3"
+  ],
+  "q": "A pipeline in a tooling account must deploy a CloudFormation stack to a production account. The pipeline uses an S3 artifact bucket encrypted with a KMS key.\nWhat must be configured so the deployment works securely?",
+  "o": [
+   "Create an IAM user with long-term access keys in the production account and store them in the pipeline",
+   "Create a cross-account role in the production account that the pipeline can assume, and allow the production account to use the artifact bucket and a customer managed KMS key",
+   "Duplicate the pipeline in the production account and copy artifacts by hand",
+   "Make the artifact bucket public so the production account can read it"
+  ],
+  "a": [
+   1
+  ],
+  "e": "פריסה cross-account דורשת role בחשבון היעד ש-CodePipeline מניח (AssumeRole), וגם גישה ל-artifact bucket ול-KMS key. מפתח AWS managed אינו ניתן לשיתוף בין חשבונות, ולכן נדרש customer managed key.",
+  "n": [
+   "מפתחות ארוכי טווח הם אנטי-פטרן אבטחתי.",
+   "נכון.",
+   "לא מבטל את הצורך בשיתוף artifacts ומוסיף עבודה ידנית.",
+   "חושף את ה-artifacts לכולם."
+  ],
+  "src": "https://docs.aws.amazon.com/codepipeline/latest/userguide/pipelines-create-cross-account.html"
+ },
+ {
+  "id": "dop-d1-004",
+  "d": "d1",
+  "s": [
+   "ECR",
+   "EventBridge"
+  ],
+  "q": "A company wants to make sure container images with critical vulnerabilities are never deployed to production.\nWhich solution automates this?",
+  "o": [
+   "Review every image manually before deployment",
+   "Enable enhanced scanning for ECR (Amazon Inspector) and use an EventBridge rule on critical findings to stop the pipeline or block promotion",
+   "Compress the images before pushing them",
+   "Tag all images with the latest tag"
+  ],
+  "a": [
+   1
+  ],
+  "e": "ECR image scanning (enhanced scanning דרך Inspector) מפיק ממצאים. כלל EventBridge על ממצא קריטי יכול לעצור את ה-pipeline או לחסום promotion של התמונה.",
+  "n": [
+   "לא ניתן להרחבה ונוטה לטעויות.",
+   "נכון: שער איכות אוטומטי.",
+   "דחיסה לא קשורה לפגיעויות.",
+   "latest אינו בקרת אבטחה ואף מקשה על מעקב גרסאות."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/image-scanning-enhanced.html"
+ },
+ {
+  "id": "dop-d1-005",
+  "d": "d1",
+  "s": [
+   "CodeDeploy",
+   "Auto Scaling",
+   "ELB"
+  ],
+  "q": "An application runs on EC2 instances in an Auto Scaling group behind an Application Load Balancer. The team uses CodeDeploy and needs to keep the previous version running for fast rollback, and to shift traffic only after the new instances are healthy.\nWhich deployment type should they use?",
+  "o": [
+   "In-place deployment with CodeDeployDefault.AllAtOnce",
+   "In-place deployment with CodeDeployDefault.OneAtATime",
+   "Blue/green deployment, where CodeDeploy provisions a replacement Auto Scaling group and reroutes ALB traffic",
+   "Create a second Auto Scaling group by hand and swap a Route 53 record"
+  ],
+  "a": [
+   2
+  ],
+  "e": "ב-blue/green עם Auto Scaling group, CodeDeploy יוצר group חלופי, מתקין בו את הגרסה החדשה, מעביר את תעבורת ה-ALB ולאחר זמן המתנה מסיים את ה-instances המקוריים. עד אז הגרסה הישנה זמינה ל-rollback מהיר.",
+  "n": [
+   "AllAtOnce מחליף את כולם בבת אחת, ללא גרסה ישנה זמינה.",
+   "OneAtATime הוא in-place: ה-instances הקיימים מעודכנים, אין סביבה ישנה לשמירה.",
+   "נכון.",
+   "עובד אבל ידני ולא ממומש דרך CodeDeploy כנדרש."
+  ],
+  "src": "https://docs.aws.amazon.com/codedeploy/latest/userguide/welcome.html#welcome-deployment-overview-blue-green"
+ },
+ {
+  "id": "dop-d1-006",
+  "d": "d1",
+  "s": [
+   "CodeDeploy",
+   "EC2"
+  ],
+  "q": "A team uses a CodeDeploy in-place deployment on EC2 instances. They need a script that verifies the application responds with HTTP 200 after the application has started, and fails the deployment if it does not.\nWhich appspec lifecycle hook should run this script?",
+  "o": [
+   "BeforeInstall",
+   "AfterInstall",
+   "ValidateService",
+   "ApplicationStop"
+  ],
+  "a": [
+   2
+  ],
+  "e": "ב-in-place על EC2 סדר ה-hooks הוא ApplicationStop, DownloadBundle, BeforeInstall, Install, AfterInstall, ApplicationStart ו-ValidateService. ValidateService הוא האחרון, ונועד לאמת שהאפליקציה עובדת אחרי שהתחילה.",
+  "n": [
+   "רץ לפני העתקת הקבצים, האפליקציה עדיין לא רצה.",
+   "רץ אחרי העתקת הקבצים אך לפני ההפעלה, מיועד לקונפיגורציה.",
+   "נכון.",
+   "עוצר את הגרסה הקודמת."
+  ],
+  "src": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html"
+ },
+ {
+  "id": "dop-d1-007",
+  "d": "d1",
+  "s": [
+   "CodeDeploy",
+   "Lambda"
+  ],
+  "q": "A team deploys a Lambda function with CodeDeploy. They want to run an integration-test Lambda function against the new version BEFORE any production traffic is shifted to it.\nWhich appspec hook should they configure?",
+  "o": [
+   "AfterAllowTraffic",
+   "BeforeAllowTraffic",
+   "ValidateService",
+   "BeforeInstall"
+  ],
+  "a": [
+   1
+  ],
+  "e": "ב-appspec של Lambda קיימים רק BeforeAllowTraffic ו-AfterAllowTraffic. BeforeAllowTraffic רץ לפני שתעבורה מוסטת לגרסה החדשה, ולכן מתאים לבדיקות מקדימות.",
+  "n": [
+   "רץ אחרי שהתעבורה כבר הוסטה.",
+   "נכון.",
+   "hook של EC2/on-premises, לא קיים ב-Lambda.",
+   "hook של EC2/on-premises, לא קיים ב-Lambda."
+  ],
+  "src": "https://docs.aws.amazon.com/codedeploy/latest/userguide/reference-appspec-file-structure-hooks.html#appspec-hooks-lambda"
+ },
+ {
+  "id": "dop-d1-008",
+  "d": "d1",
+  "s": [
+   "CodeDeploy",
+   "ECS",
+   "ELB"
+  ],
+  "q": "A company wants to use CodeDeploy for blue/green deployments of an Amazon ECS service behind an Application Load Balancer.\nWhat must be configured on the load balancer side?",
+  "o": [
+   "A single target group with two listener ports",
+   "Two target groups (blue and green) associated with the production listener, and optionally a test listener",
+   "A Classic Load Balancer with two registered instances",
+   "Route 53 weighted records that point at two services"
+  ],
+  "a": [
+   1
+  ],
+  "e": "ל-ECS blue/green דרך CodeDeploy נדרשים ALB או NLB עם שני target groups ו-listener אחד לפחות (production listener, ואפשר test listener). CodeDeploy מעביר את ה-listener בין ה-target groups.",
+  "n": [
+   "דרושים שני target groups.",
+   "נכון.",
+   "Classic Load Balancer אינו נתמך לתרחיש הזה.",
+   "DNS אינו המנגנון של CodeDeploy ל-ECS."
+  ],
+  "src": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-steps-ecs.html"
+ },
+ {
+  "id": "dop-d1-009",
+  "d": "d1",
+  "s": [
+   "CodeBuild",
+   "Secrets Manager"
+  ],
+  "q": "A CodeBuild project needs a database password during integration tests. The password must not appear in plaintext in the project configuration or the source repository.\nWhat should the team do?",
+  "o": [
+   "Add the password as a plaintext environment variable in the build project",
+   "Hard-code the password in buildspec.yml",
+   "Reference the secret in the buildspec env section using secrets-manager and grant the CodeBuild service role secretsmanager:GetSecretValue",
+   "Commit an encrypted password file and the decryption key to the repository"
+  ],
+  "a": [
+   2
+  ],
+  "e": "בקטע env של buildspec אפשר להגדיר secrets-manager (או parameter-store) כך שהערך נשלף בזמן ה-build. ה-service role של CodeBuild צריך הרשאת קריאה לסוד. משתנה plaintext גלוי בקונסולה ובלוגים.",
+  "n": [
+   "גלוי בקונסולה, אנטי-פטרן.",
+   "הסיסמה נשמרת ב-repository.",
+   "נכון.",
+   "המפתח והקובץ באותו מקום, אין הגנה אמיתית."
+  ],
+  "src": "https://docs.aws.amazon.com/codebuild/latest/userguide/build-spec-ref.html"
+ },
+ {
+  "id": "dop-d1-010",
+  "d": "d1",
+  "s": [
+   "CodePipeline",
+   "SNS"
+  ],
+  "q": "A release process requires a team lead to approve the deployment before the production stage and to be notified by email when approval is needed.\nWhich CodePipeline configuration does this?",
+  "o": [
+   "Add a Lambda action that sleeps for 24 hours",
+   "Add a manual approval action before the production stage and configure an SNS topic for notifications",
+   "Add a CodeBuild action that waits with a sleep command",
+   "Disable the transition to the production stage and ask the lead to enable it by email"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Manual approval action עוצר את ה-pipeline עד שמאשרים או דוחים. ה-SNS topic שולח התראה למאשרים, וההרשאה codepipeline:PutApprovalResult קובעת מי רשאי לאשר. כך גם נשמר audit.",
+  "n": [
+   "המתנה עיוורת, בלי אישור אמיתי ובלי audit.",
+   "נכון.",
+   "שורף זמן build ואינו מנגנון אישור.",
+   "עובד טכנית אבל ללא התראה אוטומטית וללא רישום אישור."
+  ],
+  "src": "https://docs.aws.amazon.com/codepipeline/latest/userguide/approvals-action-add.html"
+ },
+ {
+  "id": "dop-d1-011",
+  "d": "d1",
+  "s": [
+   "CodePipeline",
+   "S3"
+  ],
+  "q": "A CodePipeline pipeline runs in us-east-1 and must deploy a CloudFormation stack in eu-west-1 as one of its actions.\nWhat is required for the cross-Region action?",
+  "o": [
+   "A single artifact bucket in us-east-1 is enough",
+   "An artifact store (S3 bucket) in each Region where the pipeline has actions",
+   "S3 Cross-Region Replication configured by the team from us-east-1 to eu-west-1",
+   "StackSets must replace the pipeline action"
+  ],
+  "a": [
+   1
+  ],
+  "e": "ל-pipeline עם פעולות בכמה Regions נדרש artifact bucket בכל Region שבו יש פעולה. CodePipeline מעתיק את ה-artifacts אליהם בעצמו.",
+  "n": [
+   "לא מספיק לפעולות ב-Region אחר.",
+   "נכון.",
+   "אין צורך להגדיר שכפול בעצמכם.",
+   "לא נדרש להחליף את הפעולה."
+  ],
+  "src": "https://docs.aws.amazon.com/codepipeline/latest/userguide/actions-create-cross-region.html"
+ },
+ {
+  "id": "dop-d1-012",
+  "d": "d1",
+  "s": [
+   "CodeArtifact",
+   "CodeBuild"
+  ],
+  "q": "Developers pull npm packages directly from the public registry during builds. The company wants central control of approved packages, caching of upstream packages, and builds that still work if the public registry is slow.\nWhat should the DevOps engineer implement?",
+  "o": [
+   "Store tarballs in an S3 static website and point npm at it",
+   "Create an AWS CodeArtifact repository with an external connection to the public npm registry and configure builds to use it",
+   "Store node_modules in the source repository",
+   "Use ECR to host npm packages"
+  ],
+  "a": [
+   1
+  ],
+  "e": "CodeArtifact הוא repository מנוהל לחבילות (npm, Maven, PyPI ועוד). חיבור upstream לרישום הציבורי מאפשר cache של חבילות והבקרה של מה זמין לצוותים.",
+  "n": [
+   "אינו מנהל גרסאות או הרשאות.",
+   "נכון.",
+   "מנפח את ה-repository ומקשה על עדכוני אבטחה.",
+   "ECR מיועד ל-container images."
+  ],
+  "src": "https://docs.aws.amazon.com/codeartifact/latest/ug/external-connection.html"
+ },
+ {
+  "id": "dop-d1-013",
+  "d": "d1",
+  "s": [
+   "Elastic Beanstalk"
+  ],
+  "q": "A company runs a production web application on Elastic Beanstalk. Deployments must never reduce capacity, and if the new version fails health checks the rollback must be fast and automatic, without redeploying the old version.\nWhich deployment policy meets these requirements?",
+  "o": [
+   "All at once",
+   "Rolling",
+   "Rolling with additional batch",
+   "Immutable"
+  ],
+  "a": [
+   3
+  ],
+  "e": "Immutable מפעיל Auto Scaling group זמני עם instances חדשים. אם הבדיקות נכשלות, ה-instances החדשים פשוט מסוימים והגרסה הישנה לא נפגעה. ב-Rolling with additional batch הקיבולת נשמרת, אבל אחרי כשל צריך לפרוס מחדש את הגרסה הקודמת.",
+  "n": [
+   "מעדכן את כולם בבת אחת, יש השבתה אפשרית.",
+   "מוריד קיבולת בזמן הפריסה.",
+   "שומר קיבולת, אבל rollback דורש פריסה מחדש.",
+   "נכון."
+  ],
+  "src": "https://docs.aws.amazon.com/elasticbeanstalk/latest/dg/using-features.rolling-version-deploy.html"
+ },
+ {
+  "id": "dop-d1-014",
+  "d": "d1",
+  "s": [
+   "CodeBuild",
+   "VPC"
+  ],
+  "q": "A CodeBuild project must run integration tests against an Amazon RDS database in a private subnet.\nWhat should the engineer do?",
+  "o": [
+   "Make the RDS instance publicly accessible",
+   "Configure the CodeBuild project to run inside the VPC with subnets and a security group that the database security group allows",
+   "Run a VPN server on the build container",
+   "Move the tests to a separate Lambda function in a different Region"
+  ],
+  "a": [
+   1
+  ],
+  "e": "אפשר להגדיר ל-CodeBuild project להריץ בתוך VPC (subnets ו-security groups). אז ה-build ניגש למשאבים פרטיים. אם הוא צריך גם אינטרנט, צריך NAT gateway או VPC endpoints.",
+  "n": [
+   "חושף את מסד הנתונים, פגיעה באבטחה.",
+   "נכון.",
+   "מסובך ולא נדרש.",
+   "לא פותר את הנגישות לרשת הפרטית."
+  ],
+  "src": "https://docs.aws.amazon.com/codebuild/latest/userguide/vpc-support.html"
+ },
+ {
+  "id": "dop-d1-015",
+  "d": "d1",
+  "s": [
+   "CodePipeline",
+   "CloudFormation"
+  ],
+  "q": "A pipeline deploys infrastructure with CloudFormation. Reviewers must be able to inspect the exact changes before they are applied to production.\nHow should the stages be designed?",
+  "o": [
+   "Use CREATE_UPDATE stack and add a manual approval after it",
+   "Create or replace a change set, add a manual approval, then execute the change set",
+   "Use DELETE_ONLY and recreate the stack",
+   "Run the deployment twice and compare outputs"
+  ],
+  "a": [
+   1
+  ],
+  "e": "הפעולות CHANGE_SET_REPLACE, אישור ידני ואז CHANGE_SET_EXECUTE מאפשרות לבדוק את ה-change set לפני שהוא מוחל. אישור אחרי CREATE_UPDATE מאוחר מדי.",
+  "n": [
+   "השינויים כבר הוחלו בשלב הזה.",
+   "נכון.",
+   "הרסני וללא סקירה.",
+   "לא מציג מראש את השינויים."
+  ],
+  "src": "https://docs.aws.amazon.com/codepipeline/latest/userguide/action-reference-CloudFormation.html"
+ },
+ {
+  "id": "dop-d1-016",
+  "d": "d1",
+  "s": [
+   "ECR"
+  ],
+  "q": "A CI process pushes many images to an Amazon ECR repository, and untagged images from old builds keep accumulating, increasing storage cost.\nWhat should the engineer do?",
+  "o": [
+   "Configure an ECR lifecycle policy that expires untagged images after a number of days",
+   "Delete images manually each month",
+   "Enable image scanning on push",
+   "Enable cross-Region replication"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Lifecycle policy ב-ECR מוחק אוטומטית images לפי כללים, למשל untagged אחרי N ימים או שמירה של N התמונות האחרונות.",
+  "n": [
+   "נכון.",
+   "ידני ולא עקבי.",
+   "סריקה לא מקטינה אחסון.",
+   "שכפול מגדיל את העלות."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonECR/latest/userguide/LifecyclePolicies.html"
+ },
+ {
+  "id": "dop-d1-017",
+  "d": "d1",
+  "s": [
+   "ECS"
+  ],
+  "q": "An ECS service runs 4 tasks and uses the rolling update deployment type. The team needs deployments with no loss of capacity.\nWhich deployment configuration should they set?",
+  "o": [
+   "minimumHealthyPercent 50 and maximumPercent 100",
+   "minimumHealthyPercent 100 and maximumPercent 200",
+   "minimumHealthyPercent 0 and maximumPercent 100",
+   "minimumHealthyPercent 100 and maximumPercent 100"
+  ],
+  "a": [
+   1
+  ],
+  "e": "עם minimumHealthyPercent=100 ו-maximumPercent=200, ECS מפעיל tasks חדשים לפני שמסיים ישנים, כך שהקיבולת לא יורדת. עם maximumPercent=100 אין מקום לטאסקים נוספים והפריסה נתקעת.",
+  "n": [
+   "מאפשר ירידה ל-50% מהקיבולת.",
+   "נכון.",
+   "מאפשר ירידה ל-0.",
+   "אין מקום להפעיל task חדש, הפריסה לא מתקדמת."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonECS/latest/developerguide/deployment-type-ecs.html"
+ },
+ {
+  "id": "dop-d1-018",
+  "d": "d1",
+  "s": [
+   "EC2 Image Builder"
+  ],
+  "q": "A company wants to build hardened golden AMIs automatically, apply OS patches and run tests, rebuild when the base image is updated, and distribute the AMIs to multiple Regions.\nWhich service should they use?",
+  "o": [
+   "EC2 Image Builder pipelines",
+   "AWS CodeDeploy",
+   "Systems Manager Patch Manager only",
+   "Manually creating AMIs from a running instance"
+  ],
+  "a": [
+   0
+  ],
+  "e": "EC2 Image Builder מגדיר pipeline עם components לבנייה ובדיקה, טריגר לפי לוח זמנים או עדכון של base image, והפצה ל-Regions וחשבונות.",
+  "n": [
+   "נכון.",
+   "פריסת אפליקציות, לא בניית AMI.",
+   "מטפל ב-instances רצים, לא יוצר AMI חדש.",
+   "ידני ולא ניתן לשחזור."
+  ],
+  "src": "https://docs.aws.amazon.com/imagebuilder/latest/userguide/how-image-builder-works.html"
+ },
+ {
+  "id": "dop-d1-019",
+  "d": "d1",
+  "s": [
+   "CodePipeline",
+   "EventBridge",
+   "SNS"
+  ],
+  "q": "A team wants an email whenever any pipeline execution fails.\nWhat is the MOST operationally efficient solution?",
+  "o": [
+   "Create an EventBridge rule for the CodePipeline pipeline execution state change event with state FAILED and target an SNS topic",
+   "Create a CloudWatch alarm on EC2 CPU utilization",
+   "Create an AWS Config rule for pipelines",
+   "Run a cron Lambda function that polls every pipeline each minute"
+  ],
+  "a": [
+   0
+  ],
+  "e": "CodePipeline שולח אירועים ל-EventBridge. כלל על 'CodePipeline Pipeline Execution State Change' עם FAILED שמפעיל SNS הוא הפתרון הפשוט והמנוהל. אפשר גם notification rules.",
+  "n": [
+   "נכון.",
+   "לא קשור לכשלי pipeline.",
+   "Config עוקב אחר קונפיגורציה, לא ריצות.",
+   "עובד אבל דורש קוד ותפעול."
+  ],
+  "src": "https://docs.aws.amazon.com/codepipeline/latest/userguide/detect-state-events-cloudwatch-events.html"
+ },
+ {
+  "id": "dop-d1-020",
+  "d": "d1",
+  "s": [
+   "CodeDeploy"
+  ],
+  "q": "A CodeDeploy in-place deployment to EC2 instances fails on some instances and automatic rollback is enabled.\nWhat does CodeDeploy do?",
+  "o": [
+   "Restores the instances from the latest EBS snapshot",
+   "Redeploys the last known good revision as a new deployment",
+   "Terminates all instances in the deployment group",
+   "Reverts the Auto Scaling launch template to an earlier version"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Rollback אוטומטי ב-CodeDeploy מפעיל פריסה חדשה של ה-revision האחרון שהצליח. הוא לא משחזר snapshots, לא מוחק instances ולא משנה launch template.",
+  "n": [
+   "CodeDeploy לא עובד עם snapshots.",
+   "נכון.",
+   "הרסני ולא מה שקורה.",
+   "לא חלק מהמנגנון."
+  ],
+  "src": "https://docs.aws.amazon.com/codedeploy/latest/userguide/deployments-rollback-and-redeploy.html"
+ },
+ {
+  "id": "dop-d1-021",
+  "d": "d1",
+  "s": [
+   "CodePipeline"
+  ],
+  "q": "A company wants a CodePipeline pipeline to start automatically when code is pushed to a GitHub repository, without storing personal access tokens in the pipeline.\nWhat should they use?",
+  "o": [
+   "A personal access token stored in a pipeline environment variable",
+   "A connection (AWS CodeConnections, formerly CodeStar Connections) to GitHub as the source action",
+   "A zip file uploaded manually to S3",
+   "Mirror the repository to a public S3 bucket"
+  ],
+  "a": [
+   1
+  ],
+  "e": "מקור מסוג connection (CodeConnections) מתחבר ל-GitHub דרך GitHub App ומפעיל את ה-pipeline אוטומטית, בלי לשמור tokens אישיים.",
+  "n": [
+   "אחסון token אישי הוא אנטי-פטרן.",
+   "נכון.",
+   "ידני, ללא טריגר אוטומטי.",
+   "חושף את הקוד."
+  ],
+  "src": "https://docs.aws.amazon.com/codepipeline/latest/userguide/connections-github.html"
+ }
 ]

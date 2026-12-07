@@ -1,987 +1,987 @@
 {
-  "plan": [
-    {
-      "title": "CI/CD",
-      "focus": "CodeBuild, CodeDeploy, CodePipeline and deployment strategies",
-      "tasks": [
-        "Blue/green, canary, rolling and in-place",
-        "buildspec.yml and appspec.yml",
-        "Cross-account pipelines",
-        "Quality gates and image scanning"
-      ]
-    },
-    {
-      "title": "IaC and configuration",
-      "focus": "CloudFormation, StackSets, Systems Manager, AppConfig",
-      "tasks": [
-        "Change sets, drift, DeletionPolicy",
-        "StackSets and Organizations",
-        "Patch Manager and State Manager",
-        "Feature flags with AppConfig"
-      ]
-    },
-    {
-      "title": "Resilience",
-      "focus": "Multi-AZ, multi-Region, Auto Scaling and DR",
-      "tasks": [
-        "Route 53 routing and health checks",
-        "Instance refresh and lifecycle hooks",
-        "Aurora Global and DynamoDB Global Tables",
-        "DR strategies and RPO/RTO"
-      ]
-    },
-    {
-      "title": "Monitoring and logging",
-      "focus": "CloudWatch, X-Ray, CloudTrail",
-      "tasks": [
-        "Metric math and composite alarms",
-        "Logs Insights and subscription filters",
-        "X-Ray service map",
-        "CloudTrail Lake and validation"
-      ]
-    },
-    {
-      "title": "Incident response",
-      "focus": "EventBridge, Config, Step Functions, SSM Automation",
-      "tasks": [
-        "EventBridge patterns",
-        "Config rules and remediation",
-        "Lifecycle hooks",
-        "Response orchestration with Step Functions"
-      ]
-    },
-    {
-      "title": "Security and compliance",
-      "focus": "SCPs, KMS, Secrets Manager, Security Hub, Control Tower",
-      "tasks": [
-        "SCPs and permission boundaries",
-        "KMS key policies",
-        "Secrets rotation",
-        "Security Hub aggregation"
-      ]
-    },
-    {
-      "title": "Review and exams",
-      "focus": "Full exams and fixing weak areas",
-      "tasks": [
-        "A full exam every other day",
-        "Review every mistake",
-        "Official practice exam in Skill Builder",
-        "Sit the exam when readiness is stable above 80%"
-      ]
-    }
-  ],
-  "flash": {
-    "0": "Canary10Percent5Minutes, Linear10PercentEvery1Minute",
-    "1": "SCPs do not affect the management account.",
-    "2": "Snapshot is available for RDS, EBS and more.",
-    "3": "Automatic deployment covers new accounts.",
-    "8": "ValidateService runs last, for health checks."
+ "plan": [
+  {
+   "title": "CI/CD",
+   "focus": "CodeBuild, CodeDeploy, CodePipeline and deployment strategies",
+   "tasks": [
+    "Blue/green, canary, rolling and in-place",
+    "buildspec.yml and appspec.yml",
+    "Cross-account pipelines",
+    "Quality gates and image scanning"
+   ]
   },
-  "compare": {
-    "Deployment strategies": "Blue/green swaps the whole environment; canary exposes a small percentage first.",
-    "Detection and remediation services": "EventBridge routes, Config detects, SSM Automation remediates."
+  {
+   "title": "IaC and configuration",
+   "focus": "CloudFormation, StackSets, Systems Manager, AppConfig",
+   "tasks": [
+    "Change sets, drift, DeletionPolicy",
+    "StackSets and Organizations",
+    "Patch Manager and State Manager",
+    "Feature flags with AppConfig"
+   ]
   },
-  "questions": {
-    "dop-d1-001": {
-      "e": "CodeDeploy shifts traffic between Lambda versions through an alias. The Canary10Percent10Minutes configuration sends 10% first and the rest after 10 minutes, and an alarm attached to the deployment group rolls the alias back automatically.",
-      "n": [
-        "Correct: built-in canary with automatic rollback on alarm.",
-        "Manual, slow and not automatic.",
-        "A manual approval neither shifts traffic gradually nor reacts to an alarm.",
-        "UpdatePolicy is not a traffic-shifting mechanism for Lambda versions."
-      ]
-    },
-    "dop-d1-002": {
-      "e": "CodeBuild supports caching: Amazon S3 cache (shared across builds) and local cache (source, Docker layer, custom). Caching the dependency directory avoids re-downloading on every build.",
-      "n": [
-        "A bigger compute type may help slightly but does not fix repeated downloads.",
-        "Correct.",
-        "Adds operational work and does not solve the problem.",
-        "Without install the build fails because dependencies are missing."
-      ]
-    },
-    "dop-d1-003": {
-      "e": "Cross-account deployment needs a role in the target account that CodePipeline assumes, plus access to the artifact bucket and the KMS key. An AWS managed key cannot be shared across accounts, so a customer managed key is required.",
-      "n": [
-        "Long-term keys are a security anti-pattern.",
-        "Correct.",
-        "Does not remove the need to share artifacts and adds manual work.",
-        "Exposes artifacts to everyone."
-      ]
-    },
-    "dop-d1-004": {
-      "e": "ECR image scanning (enhanced scanning through Amazon Inspector) produces findings. An EventBridge rule on a critical finding can stop the pipeline or block promoting the image.",
-      "n": [
-        "Does not scale and is error-prone.",
-        "Correct: an automated quality gate.",
-        "Compression is unrelated to vulnerabilities.",
-        "latest is not a security control and makes version tracking harder."
-      ]
-    },
-    "dop-d1-005": {
-      "e": "With blue/green on an Auto Scaling group, CodeDeploy provisions a replacement group, installs the new revision, reroutes ALB traffic, and terminates the original instances after a wait time. Until then the old version is available for fast rollback.",
-      "n": [
-        "AllAtOnce replaces everything at once with no old version kept.",
-        "OneAtATime is in-place: existing instances are updated and no old environment remains.",
-        "Correct.",
-        "Works but is manual and is not done through CodeDeploy as required."
-      ]
-    },
-    "dop-d1-006": {
-      "e": "For in-place EC2 deployments the hook order is ApplicationStop, DownloadBundle, BeforeInstall, Install, AfterInstall, ApplicationStart and ValidateService. ValidateService runs last and is meant to verify the application works after it starts.",
-      "n": [
-        "Runs before files are copied; the app is not running yet.",
-        "Runs after files are copied but before start; intended for configuration.",
-        "Correct.",
-        "Stops the previous version."
-      ]
-    },
-    "dop-d1-007": {
-      "e": "The Lambda appspec only has BeforeAllowTraffic and AfterAllowTraffic hooks. BeforeAllowTraffic runs before traffic is shifted to the new version, so it fits pre-traffic tests.",
-      "n": [
-        "Runs after traffic has already been shifted.",
-        "Correct.",
-        "An EC2/on-premises hook; it does not exist for Lambda.",
-        "An EC2/on-premises hook; it does not exist for Lambda."
-      ]
-    },
-    "dop-d1-008": {
-      "e": "ECS blue/green with CodeDeploy needs an ALB or NLB with two target groups and a production listener (optionally a test listener). CodeDeploy shifts the listener between the target groups.",
-      "n": [
-        "Two target groups are required.",
-        "Correct.",
-        "A Classic Load Balancer is not supported for this scenario.",
-        "DNS is not the CodeDeploy mechanism for ECS."
-      ]
-    },
-    "dop-d1-009": {
-      "e": "In the buildspec env section you can map a variable to secrets-manager (or parameter-store) so the value is fetched at build time. The CodeBuild service role needs permission to read the secret. A plaintext variable is visible in the console and logs.",
-      "n": [
-        "Visible in the console, an anti-pattern.",
-        "The password ends up in the repository.",
-        "Correct.",
-        "Key and file in the same place give no real protection."
-      ]
-    },
-    "dop-d1-010": {
-      "e": "A manual approval action pauses the pipeline until someone approves or rejects. The SNS topic notifies approvers, and the codepipeline:PutApprovalResult permission controls who can approve. It also leaves an audit trail.",
-      "n": [
-        "A blind wait with no real approval or audit trail.",
-        "Correct.",
-        "Burns build time and is not an approval mechanism.",
-        "Technically works but has no automatic notification or approval record."
-      ]
-    },
-    "dop-d1-011": {
-      "e": "A pipeline with actions in several Regions needs an artifact bucket in each Region that has an action. CodePipeline copies the artifacts there itself.",
-      "n": [
-        "Not enough for actions in another Region.",
-        "Correct.",
-        "You do not need to configure replication yourself.",
-        "Replacing the action is not required."
-      ]
-    },
-    "dop-d1-012": {
-      "e": "CodeArtifact is a managed package repository (npm, Maven, PyPI and more). An upstream connection to the public registry caches packages and lets you control what teams can use.",
-      "n": [
-        "Does not manage versions or permissions.",
-        "Correct.",
-        "Bloats the repository and makes security updates harder.",
-        "ECR is for container images."
-      ]
-    },
-    "dop-d1-013": {
-      "e": "Immutable launches a temporary Auto Scaling group with new instances. If health checks fail, the new instances are simply terminated and the old version is untouched. Rolling with additional batch also keeps capacity, but after a failure the previous version must be redeployed.",
-      "n": [
-        "Updates everything at once, causing possible downtime.",
-        "Reduces capacity during the deployment.",
-        "Keeps capacity, but rollback requires a redeploy.",
-        "Correct."
-      ]
-    },
-    "dop-d1-014": {
-      "e": "A CodeBuild project can be configured to run inside a VPC (subnets and security groups) so builds can reach private resources. If it also needs the internet, use a NAT gateway or VPC endpoints.",
-      "n": [
-        "Exposes the database, weakening security.",
-        "Correct.",
-        "Complicated and unnecessary.",
-        "Does not solve access to the private network."
-      ]
-    },
-    "dop-d1-015": {
-      "e": "The CHANGE_SET_REPLACE action, a manual approval, then CHANGE_SET_EXECUTE let reviewers inspect the change set before it is applied. Approving after CREATE_UPDATE is too late.",
-      "n": [
-        "The changes have already been applied at that point.",
-        "Correct.",
-        "Destructive and without review.",
-        "Does not show changes beforehand."
-      ]
-    },
-    "dop-d1-016": {
-      "e": "An ECR lifecycle policy automatically expires images by rule, for example untagged images after N days or keeping only the last N images.",
-      "n": [
-        "Correct.",
-        "Manual and inconsistent.",
-        "Scanning does not reduce storage.",
-        "Replication increases cost."
-      ]
-    },
-    "dop-d1-017": {
-      "e": "With minimumHealthyPercent=100 and maximumPercent=200, ECS starts new tasks before stopping old ones so capacity does not drop. With maximumPercent=100 there is no room for extra tasks and the deployment stalls.",
-      "n": [
-        "Allows capacity to drop to 50%.",
-        "Correct.",
-        "Allows capacity to drop to zero.",
-        "No room to start a new task, so the deployment cannot progress."
-      ]
-    },
-    "dop-d1-018": {
-      "e": "EC2 Image Builder defines a pipeline with build and test components, triggers on a schedule or base-image update, and distributes to Regions and accounts.",
-      "n": [
-        "Correct.",
-        "Application deployment, not AMI building.",
-        "Patches running instances, does not produce new AMIs.",
-        "Manual and not reproducible."
-      ]
-    },
-    "dop-d1-019": {
-      "e": "CodePipeline emits events to EventBridge. A rule on 'CodePipeline Pipeline Execution State Change' with FAILED that targets SNS is the simple managed solution. Notification rules are also possible.",
-      "n": [
-        "Correct.",
-        "Unrelated to pipeline failures.",
-        "Config tracks configuration, not executions.",
-        "Works but needs code and operations."
-      ]
-    },
-    "dop-d1-020": {
-      "e": "CodeDeploy automatic rollback starts a new deployment of the last successfully deployed revision. It does not restore snapshots, terminate instances or change launch templates.",
-      "n": [
-        "CodeDeploy does not work with snapshots.",
-        "Correct.",
-        "Destructive and not what happens.",
-        "Not part of the mechanism."
-      ]
-    },
-    "dop-d1-021": {
-      "e": "A connection source (CodeConnections) links to GitHub through a GitHub App and triggers the pipeline automatically, without storing personal tokens.",
-      "n": [
-        "Storing a personal token is an anti-pattern.",
-        "Correct.",
-        "Manual, with no automatic trigger.",
-        "Exposes the code."
-      ]
-    },
-    "dop-d2-001": {
-      "e": "A change set previews which resources will be replaced (Replacement: True). DeletionPolicy: Snapshot (or Retain) keeps a backup or the resource when it is deleted or replaced.",
-      "n": [
-        "Risky and irreversible.",
-        "Correct.",
-        "Disabling rollback does not protect data.",
-        "Deleting removes everything."
-      ]
-    },
-    "dop-d2-002": {
-      "e": "StackSets with service-managed permissions integrate with AWS Organizations, and with automatic deployment they deploy to new accounts that join the target OU.",
-      "n": [
-        "Correct.",
-        "Does not handle new accounts and is unmanaged.",
-        "Nested stacks organize templates within one account.",
-        "A change set is an update preview."
-      ]
-    },
-    "dop-d2-003": {
-      "e": "Systems Manager with the SSM Agent provides Run Command, Patch Manager and Session Manager without SSH, including on-premises servers through hybrid activations.",
-      "n": [
-        "Correct.",
-        "A deployment platform, not fleet management.",
-        "Application deployment, not OS patching.",
-        "Backup."
-      ]
-    },
-    "dop-d2-004": {
-      "e": "AppConfig is built for dynamic configuration and feature flags, with validators, gradual deployment strategies and automatic rollback when an alarm fires.",
-      "n": [
-        "Correct.",
-        "A change requires updating and deploying the function.",
-        "No gradual rollout or rollback.",
-        "Meant for secrets, not feature flags."
-      ]
-    },
-    "dop-d2-005": {
-      "e": "A Lambda-backed custom resource runs code on create, update and delete. The function must send a response to the ResponseURL (a pre-signed S3 URL), otherwise the stack hangs until timeout.",
-      "n": [
-        "Correct.",
-        "Breaks the IaC approach.",
-        "A stack policy protects from updates; it does not create resources.",
-        "Only affects deletion."
-      ]
-    },
-    "dop-d2-006": {
-      "e": "Drift detection compares actual resource configuration with the template and reports drift. It only detects; it does not fix.",
-      "n": [
-        "Correct.",
-        "Costs.",
-        "Network traffic.",
-        "Shows template changes, not manual changes already made."
-      ]
-    },
-    "dop-d2-007": {
-      "e": "A CreationPolicy (or WaitCondition) makes CloudFormation wait for signals from cfn-signal. If they do not arrive in time, creation fails and rolls back.",
-      "n": [
-        "Correct.",
-        "Unrelated to waiting.",
-        "Only displays values.",
-        "Protects from updates, does not wait for installation."
-      ]
-    },
-    "dop-d2-008": {
-      "e": "You cannot delete or modify an export while another stack imports it. The dependency must be removed first.",
-      "n": [
-        "Correct.",
-        "Other stacks are not deleted automatically.",
-        "Does not happen.",
-        "Does not happen."
-      ]
-    },
-    "dop-d2-009": {
-      "e": "A stack policy defines which update actions are allowed on specific resources in a stack and blocks unintended updates to critical resources.",
-      "n": [
-        "Correct.",
-        "Does not protect resources.",
-        "Unrelated.",
-        "Deletes the database."
-      ]
-    },
-    "dop-d2-010": {
-      "e": "Nested stacks or CloudFormation modules split a large template into reusable components and avoid the per-stack resource limit.",
-      "n": [
-        "Correct.",
-        "Does not solve the problem.",
-        "Makes the problem worse.",
-        "Does not organize templates."
-      ]
-    },
-    "dop-d2-011": {
-      "e": "A dynamic reference to Secrets Manager resolves the value at deployment time without storing it in the template. RDS can also manage the master password in Secrets Manager.",
-      "n": [
-        "Correct.",
-        "The password is visible.",
-        "The password is in code.",
-        "Tags are visible."
-      ]
-    },
-    "dop-d2-012": {
-      "e": "State Manager applies a document to instances on a schedule or event and brings them back to the desired state if they drift.",
-      "n": [
-        "Correct.",
-        "Interactive access.",
-        "Parameter storage.",
-        "Collects information only."
-      ]
-    },
-    "dop-d2-013": {
-      "e": "Service Catalog lets you define products and portfolios. A launch constraint lets Service Catalog use a role to create resources on the user's behalf without the user having those permissions.",
-      "n": [
-        "Correct.",
-        "Far too broad.",
-        "No control.",
-        "Costs only."
-      ]
-    },
-    "dop-d2-014": {
-      "e": "A maintenance window defines the time window, and Patch Manager uses a patch baseline that defines which patches are approved. Patching runs in a defined window and is managed centrally.",
-      "n": [
-        "Correct.",
-        "Not centrally managed.",
-        "Meant for capacity changes.",
-        "Does not patch."
-      ]
-    },
-    "dop-d2-015": {
-      "e": "Control Tower Account Factory creates accounts with a defined baseline and guardrails. It can be extended with Account Factory for Terraform or Customizations for Control Tower.",
-      "n": [
-        "Correct.",
-        "Manual and inconsistent.",
-        "A security anti-pattern.",
-        "Unrelated."
-      ]
-    },
-    "dop-d3-001": {
-      "e": "Failover routing with a health check on the primary record automatically switches to the secondary record when the check fails.",
-      "n": [
-        "Correct.",
-        "Without health checks traffic keeps going to the failed endpoint.",
-        "Latency routing optimizes performance, not dedicated failover.",
-        "Slow and error-prone."
-      ]
-    },
-    "dop-d3-002": {
-      "e": "The default is the EC2 health check, which only checks instance state. With the ELB health check type the group replaces instances that fail the target group health check.",
-      "n": [
-        "Correct.",
-        "Delays checks and does not detect app failure.",
-        "Removes failure detection.",
-        "Does not replace instances."
-      ]
-    },
-    "dop-d3-003": {
-      "e": "Instance refresh replaces instances in batches using the new launch template while keeping a minimum healthy percentage.",
-      "n": [
-        "Correct.",
-        "Causes an availability gap.",
-        "Full outage.",
-        "Destructive."
-      ]
-    },
-    "dop-d3-004": {
-      "e": "Multi-AZ keeps a synchronous standby in another AZ and fails over automatically, with the endpoint DNS pointing to the new primary. A read replica is not automatic failover.",
-      "n": [
-        "Correct.",
-        "Does not provide automatic failover.",
-        "High RPO and no failover.",
-        "Only increases storage."
-      ]
-    },
-    "dop-d3-005": {
-      "e": "Aurora Global Database replicates to secondary Regions with sub-second lag, and promoting a secondary cluster takes about a minute or less.",
-      "n": [
-        "Correct.",
-        "RPO of hours to a day.",
-        "No resilience.",
-        "Unreliable."
-      ]
-    },
-    "dop-d3-006": {
-      "e": "Global tables provide managed multi-Region, multi-active replication.",
-      "n": [
-        "Correct.",
-        "Restore, not active-active.",
-        "A cache.",
-        "Streams is not managed cross-Region replication."
-      ]
-    },
-    "dop-d3-007": {
-      "e": "PITR lets you restore to any point in the last 35 days. The restore creates a new table.",
-      "n": [
-        "Correct.",
-        "A cache.",
-        "A query index.",
-        "TTL deletes data."
-      ]
-    },
-    "dop-d3-008": {
-      "e": "Replication needs versioning on both buckets and an IAM role. It replicates new objects; existing objects require S3 Batch Replication.",
-      "n": [
-        "Correct.",
-        "Logs are not replication.",
-        "Lifecycle does not copy across Regions.",
-        "Only accelerates uploads."
-      ]
-    },
-    "dop-d3-009": {
-      "e": "The deployment circuit breaker detects a failing deployment and rolls back automatically to the previous service version.",
-      "n": [
-        "Correct.",
-        "Unrelated to deployment failure.",
-        "For load.",
-        "Unnecessary."
-      ]
-    },
-    "dop-d3-010": {
-      "e": "AWS Backup centralizes backups, copies across accounts and Regions, and Vault Lock (compliance mode) prevents deletion.",
-      "n": [
-        "Correct.",
-        "Same account and no protection.",
-        "Does not cover EBS and RDS.",
-        "Not managed."
-      ]
-    },
-    "dop-d3-011": {
-      "e": "Global Accelerator gives two static anycast IPs and routes by endpoint health without depending on DNS TTL, so failover is faster.",
-      "n": [
-        "Correct.",
-        "A long TTL slows failover.",
-        "A CDN, not application failover.",
-        "Not suitable."
-      ]
-    },
-    "dop-d3-012": {
-      "e": "The deregistration delay gives in-flight requests time to complete before the target is fully removed.",
-      "n": [
-        "Correct.",
-        "Unrelated.",
-        "Unrelated.",
-        "Prevents failure detection."
-      ]
-    },
-    "dop-d2-016": {
-      "e": "CloudFormation Guard validates templates against policy-as-code rules before deployment, and a CodeBuild step can fail on violations. This blocks non-compliant configuration early.",
-      "n": [
-        "Correct.",
-        "Display only; it does not enforce.",
-        "Slow and not automatic.",
-        "Unrelated to template validation."
-      ]
-    },
-    "dop-d2-017": {
-      "e": "In UPDATE_ROLLBACK_FAILED you can fix the cause and run ContinueUpdateRollback, skipping failed resources if needed, to return the stack to a healthy state.",
-      "n": [
-        "Correct.",
-        "The stored template file is irrelevant.",
-        "The stack state does not allow a new update.",
-        "It will not fix itself."
-      ]
-    },
-    "dop-d2-018": {
-      "e": "cdk bootstrap creates the CDKToolkit resources (such as the assets bucket and roles) needed to deploy into a new account and Region. The CDK produces CloudFormation templates through cdk synth.",
-      "n": [
-        "Correct.",
-        "Deletes stacks.",
-        "Unrelated to CDK deployment.",
-        "Not required."
-      ]
-    },
-    "dop-d3-013": {
-      "e": "Route 53 health checkers cannot reach private resources. A health check based on a CloudWatch alarm enables failover even when the endpoint is private.",
-      "n": [
-        "Correct.",
-        "Checkers come from the internet and cannot reach a private address.",
-        "Does not fail over based on health.",
-        "Without a check there is no failover."
-      ]
-    },
-    "dop-d3-014": {
-      "e": "Aurora readers have a failover priority (tier 0-15). During failover the reader with the lowest tier number is promoted.",
-      "n": [
-        "Correct.",
-        "Size alone does not set the order; the tier does.",
-        "Reduces resilience.",
-        "Unrelated to cluster failover."
-      ]
-    },
-    "dop-d3-015": {
-      "e": "In pilot light the data is always replicated and core pieces (such as the database) run, while the application tier is started only on disaster. Warm standby keeps a scaled-down copy running at all times.",
-      "n": [
-        "Restore from backup is slower (hours).",
-        "Correct.",
-        "Runs all the time at reduced size, at higher cost.",
-        "Highest cost."
-      ]
-    },
-    "dop-d4-001": {
-      "e": "Metric math lets you compute an expression such as HTTPCode_Target_5XX_Count / RequestCount and alarm on it.",
-      "n": [
-        "Correct.",
-        "Unrelated to application errors.",
-        "API call logging.",
-        "Network traffic, not HTTP errors."
-      ]
-    },
-    "dop-d4-002": {
-      "e": "Subscription filters can send logs to a Kinesis or Firehose destination in a central account. Cross-account observability is another option.",
-      "n": [
-        "Correct.",
-        "Does not scale.",
-        "Not practical.",
-        "Not practical."
-      ]
-    },
-    "dop-d4-003": {
-      "e": "X-Ray shows end-to-end traces and a service map with latency and error rates per component.",
-      "n": [
-        "Correct.",
-        "API auditing.",
-        "Configuration history.",
-        "Costs."
-      ]
-    },
-    "dop-d4-004": {
-      "e": "CloudTrail records API calls. Log file validation proves files were not altered, and Object Lock (WORM) prevents deletion or modification.",
-      "n": [
-        "Correct.",
-        "Metrics, not who did what.",
-        "Network traffic.",
-        "Recommendations."
-      ]
-    },
-    "dop-d4-005": {
-      "e": "EC2 does not publish memory or disk usage by default. The CloudWatch agent collects system metrics and logs. Detailed monitoring only shortens the interval of existing metrics.",
-      "n": [
-        "Correct.",
-        "Increases frequency, does not add memory.",
-        "Traffic, not memory.",
-        "Unrelated."
-      ]
-    },
-    "dop-d4-006": {
-      "e": "Logs Insights runs queries on logs, for example stats count(*) by @message | sort, and gives fast analysis without exporting the logs.",
-      "n": [
-        "Correct.",
-        "Display, not custom queries.",
-        "Configuration only.",
-        "Not for log groups."
-      ]
-    },
-    "dop-d4-007": {
-      "e": "A metric filter matches a pattern in the logs and counts it as a metric. An alarm with a threshold and period is created on that metric.",
-      "n": [
-        "Correct.",
-        "Unrelated to logs.",
-        "Tracing, not string counting.",
-        "Availability checks."
-      ]
-    },
-    "dop-d4-008": {
-      "e": "A composite alarm combines the states of existing alarms with AND, OR and NOT and reduces alert noise.",
-      "n": [
-        "Correct.",
-        "Adds more noise.",
-        "Adds more noise.",
-        "Unrelated."
-      ]
-    },
-    "dop-d4-009": {
-      "e": "Anomaly detection learns the metric's historical pattern, produces an expected band, and the alarm fires when the value leaves the band.",
-      "n": [
-        "Correct.",
-        "A static threshold does not fit a changing pattern.",
-        "Combines alarms; does not learn patterns.",
-        "Counts log patterns."
-      ]
-    },
-    "dop-d4-010": {
-      "e": "Container Insights collects and displays metrics and logs at cluster, service, task and pod level for ECS, EKS and Kubernetes.",
-      "n": [
-        "Correct.",
-        "Network traffic, not container metrics.",
-        "Configuration.",
-        "S3 storage."
-      ]
-    },
-    "dop-d4-011": {
-      "e": "Synthetics canaries are scripts (Node.js or Python) that run on a schedule, test endpoints and APIs, and produce metrics you can alarm on.",
-      "n": [
-        "Correct.",
-        "Traces real requests; not proactive testing.",
-        "Manual.",
-        "Configuration."
-      ]
-    },
-    "dop-d4-012": {
-      "e": "By default a log group never expires. A retention setting automatically deletes older logs.",
-      "n": [
-        "Correct.",
-        "Manual and inefficient.",
-        "Unrelated to log cost.",
-        "Not a solution."
-      ]
-    },
-    "dop-d4-013": {
-      "e": "VPC Flow Logs record IP traffic with an ACCEPT or REJECT action. They can be analyzed with Logs Insights or Athena.",
-      "n": [
-        "Correct.",
-        "API calls, not network traffic.",
-        "Configuration.",
-        "Application tracing."
-      ]
-    },
-    "dop-d4-014": {
-      "e": "An organization trail applies to every account in the organization, including new ones, and member accounts cannot modify or delete it.",
-      "n": [
-        "Correct.",
-        "Can be deleted or disabled and does not cover new accounts automatically.",
-        "Not API logging.",
-        "Traffic only."
-      ]
-    },
-    "dop-d4-015": {
-      "e": "With EMF you write a JSON log object in a defined structure, and CloudWatch extracts metrics from it automatically without synchronous API calls.",
-      "n": [
-        "Correct.",
-        "Works but adds latency and cost.",
-        "Unrelated.",
-        "Configuration."
-      ]
-    },
-    "dop-d5-001": {
-      "e": "CloudTrail API events reach EventBridge, which triggers automated remediation and a notification.",
-      "n": [
-        "Correct.",
-        "Slow and not automatic.",
-        "Unrelated.",
-        "Not real time."
-      ]
-    },
-    "dop-d5-002": {
-      "e": "A Config rule detects a non-compliant resource, and a remediation action through SSM Automation fixes it automatically.",
-      "n": [
-        "Correct.",
-        "Display only.",
-        "Costs.",
-        "Manual."
-      ]
-    },
-    "dop-d5-003": {
-      "e": "A lifecycle hook holds the instance in Terminating:Wait so you can collect logs or investigate before termination.",
-      "n": [
-        "Correct.",
-        "Hides problems.",
-        "Unrelated.",
-        "Destructive."
-      ]
-    },
-    "dop-d5-004": {
-      "e": "Step Functions orchestrates workflows with retry, catch and human approval (callback pattern with a task token).",
-      "n": [
-        "Correct.",
-        "Messaging only.",
-        "Limited to 15 minutes and hard to maintain.",
-        "A queue, not orchestration."
-      ]
-    },
-    "dop-d5-005": {
-      "e": "An EventBridge rule on the GuardDuty finding invokes Lambda to swap the security groups for an isolation group and snapshot the volumes, which blocks traffic and preserves evidence.",
-      "n": [
-        "Correct.",
-        "Destroys evidence.",
-        "Slow.",
-        "Makes the incident worse."
-      ]
-    },
-    "dop-d5-006": {
-      "e": "AWS Health events are delivered to EventBridge, which can start an SSM Automation runbook to stop and start instances in a controlled way.",
-      "n": [
-        "Correct.",
-        "Manual and does not scale.",
-        "Unrelated.",
-        "Unrelated."
-      ]
-    },
-    "dop-d5-007": {
-      "e": "An alarm on StatusCheckFailed_System with the recover action restarts the instance on healthy hardware with the same ID, addresses and EBS volumes.",
-      "n": [
-        "Correct.",
-        "Terminates the instance and does not recover it.",
-        "Unrelated.",
-        "Does not solve hardware failure."
-      ]
-    },
-    "dop-d5-008": {
-      "e": "An on-failure destination keeps the event and error details after failure. A dead-letter queue stores only the event without error details.",
-      "n": [
-        "Correct.",
-        "Unrelated.",
-        "Loses events.",
-        "Blocks invocations."
-      ]
-    },
-    "dop-d5-009": {
-      "e": "Create a snapshot, build a volume from it and attach it to a forensic instance in an isolated environment. This preserves evidence and lets you analyze it without running the suspect machine.",
-      "n": [
-        "Correct.",
-        "Alters evidence and harms the analysis.",
-        "Destroys evidence.",
-        "Increases exposure."
-      ]
-    },
-    "dop-d5-010": {
-      "e": "A Config aggregator collects configuration and compliance data from multiple accounts and Regions into one view. It can be created for the whole organization.",
-      "n": [
-        "Correct.",
-        "No consolidated view.",
-        "API logging.",
-        "Unrelated."
-      ]
-    },
-    "dop-d5-011": {
-      "e": "A central event bus with a resource policy that allows other accounts to send events (PutEvents), with the rules defined there.",
-      "n": [
-        "Correct.",
-        "Not automated.",
-        "An anti-pattern.",
-        "Unrelated to events."
-      ]
-    },
-    "dop-d5-012": {
-      "e": "AWS Chatbot connects SNS topics to Slack and Microsoft Teams and can run limited CLI commands based on an IAM role.",
-      "n": [
-        "Correct.",
-        "Email sending only.",
-        "Unrelated.",
-        "Backup."
-      ]
-    },
-    "dop-d5-013": {
-      "e": "Incident Manager provides response plans, escalation plans, runbooks, timeline tracking and post-incident analysis.",
-      "n": [
-        "Correct.",
-        "Server access.",
-        "Parameter storage.",
-        "Package distribution."
-      ]
-    },
-    "dop-d6-001": {
-      "e": "Secrets Manager rotates secrets automatically using a Lambda function and integrates with RDS. The application reads the current value at runtime.",
-      "n": [
-        "Correct.",
-        "Not rotated or secure.",
-        "Static.",
-        "Not suitable."
-      ]
-    },
-    "dop-d6-002": {
-      "e": "An SCP sets a permission ceiling for accounts in the OU, and even an account admin cannot exceed it. SCPs do not apply to the management account.",
-      "n": [
-        "Correct.",
-        "Can be bypassed by the account admin.",
-        "Unrelated.",
-        "Unrelated."
-      ]
-    },
-    "dop-d6-003": {
-      "e": "Security Hub aggregates findings from many services and accounts, with a delegated administrator in Organizations and built-in security standards.",
-      "n": [
-        "Correct.",
-        "Manual.",
-        "Does not aggregate security findings.",
-        "Costs."
-      ]
-    },
-    "dop-d6-004": {
-      "e": "SSE-KMS with a customer managed key gives control over the key policy, rotation and a CloudTrail record of each use.",
-      "n": [
-        "Correct.",
-        "S3-managed key; no per-use audit.",
-        "No encryption.",
-        "No control."
-      ]
-    },
-    "dop-d6-005": {
-      "e": "Access Analyzer can generate a policy from real CloudTrail activity so broad permissions can be replaced with a minimal policy.",
-      "n": [
-        "Correct.",
-        "Increases risk.",
-        "Removes visibility.",
-        "Does not solve it."
-      ]
-    },
-    "dop-d6-006": {
-      "e": "A permissions boundary sets the maximum permissions a role can get. It can be required through a condition in the developers' policy.",
-      "n": [
-        "Correct.",
-        "Blocks creating roles at all.",
-        "Far too broad.",
-        "Unrelated."
-      ]
-    },
-    "dop-d6-007": {
-      "e": "A role with a trust policy in Account B and AssumeRole through STS gives temporary credentials. Long-term keys or root credentials are anti-patterns.",
-      "n": [
-        "Correct.",
-        "Long-term keys.",
-        "Extremely dangerous.",
-        "Exposes the resources."
-      ]
-    },
-    "dop-d6-008": {
-      "e": "With automatic rotation KMS adds new key material and keeps the old for decryption. The key ID and ARN stay the same and no re-encryption is needed.",
-      "n": [
-        "Correct.",
-        "No manual re-encryption is needed.",
-        "Incorrect.",
-        "The ID stays the same."
-      ]
-    },
-    "dop-d6-009": {
-      "e": "Multi-Region keys share the same key ID and key material across Regions, so replicated data can be decrypted without re-encryption.",
-      "n": [
-        "Correct.",
-        "Different material cannot decrypt replicated data.",
-        "Cannot be replicated across Regions.",
-        "Lowers security."
-      ]
-    },
-    "dop-d6-010": {
-      "e": "A bucket policy with a Deny when aws:SecureTransport is false blocks non-HTTPS requests.",
-      "n": [
-        "Correct.",
-        "Unrelated to transport encryption.",
-        "Accelerates uploads.",
-        "Storage tiering."
-      ]
-    },
-    "dop-d6-011": {
-      "e": "A conformance pack is a collection of Config rules and remediation actions that can be deployed to an account or a whole organization as one unit, including sample templates.",
-      "n": [
-        "Correct.",
-        "Manual and isolated.",
-        "Unrelated.",
-        "Not managed."
-      ]
-    },
-    "dop-d6-012": {
-      "e": "Inspector continuously scans EC2 (through the SSM Agent), ECR images and Lambda functions and produces findings by severity.",
-      "n": [
-        "Correct.",
-        "Finds sensitive data in S3.",
-        "DDoS protection.",
-        "Compliance reports."
-      ]
-    },
-    "dop-d6-013": {
-      "e": "Macie uses machine learning and pattern matching to discover and classify sensitive data in S3.",
-      "n": [
-        "Correct.",
-        "Scans for vulnerabilities, not PII.",
-        "An application firewall.",
-        "Incident investigation."
-      ]
-    },
-    "dop-d6-014": {
-      "e": "A WAF rate-based rule blocks IP addresses that exceed a request count in a time window. The web ACL can be associated with an ALB, CloudFront or API Gateway.",
-      "n": [
-        "Correct.",
-        "Does not address floods from specific sources.",
-        "Unrelated.",
-        "NACLs do not support rate limiting."
-      ]
-    },
-    "dop-d6-015": {
-      "e": "In Control Tower, preventive guardrails are implemented with SCPs, while detective guardrails are implemented with Config rules.",
-      "n": [
-        "Correct.",
-        "Implement detective guardrails.",
-        "Alerts.",
-        "Traffic."
-      ]
-    },
-    "dop-d6-016": {
-      "e": "Access Analyzer identifies resources shared with principals outside the zone of trust (account or organization) and produces findings.",
-      "n": [
-        "Correct.",
-        "Costs.",
-        "Log analysis.",
-        "Backup."
-      ]
-    },
-    "dop-d6-017": {
-      "e": "Object-level actions (GetObject, PutObject, DeleteObject) are recorded only as data events, and they are not enabled by default.",
-      "n": [
-        "Correct.",
-        "Detects unusual activity; does not log objects.",
-        "Accelerates uploads.",
-        "Network traffic."
-      ]
-    },
-    "dop-d5-014": {
-      "e": "A managed Config rule for public S3 buckets together with automatic remediation (SSM Automation) detects and fixes the problem without manual work.",
-      "n": [
-        "Correct.",
-        "Slow and manual.",
-        "Display only.",
-        "Accelerates uploads."
-      ]
-    }
+  {
+   "title": "Resilience",
+   "focus": "Multi-AZ, multi-Region, Auto Scaling and DR",
+   "tasks": [
+    "Route 53 routing and health checks",
+    "Instance refresh and lifecycle hooks",
+    "Aurora Global and DynamoDB Global Tables",
+    "DR strategies and RPO/RTO"
+   ]
+  },
+  {
+   "title": "Monitoring and logging",
+   "focus": "CloudWatch, X-Ray, CloudTrail",
+   "tasks": [
+    "Metric math and composite alarms",
+    "Logs Insights and subscription filters",
+    "X-Ray service map",
+    "CloudTrail Lake and validation"
+   ]
+  },
+  {
+   "title": "Incident response",
+   "focus": "EventBridge, Config, Step Functions, SSM Automation",
+   "tasks": [
+    "EventBridge patterns",
+    "Config rules and remediation",
+    "Lifecycle hooks",
+    "Response orchestration with Step Functions"
+   ]
+  },
+  {
+   "title": "Security and compliance",
+   "focus": "SCPs, KMS, Secrets Manager, Security Hub, Control Tower",
+   "tasks": [
+    "SCPs and permission boundaries",
+    "KMS key policies",
+    "Secrets rotation",
+    "Security Hub aggregation"
+   ]
+  },
+  {
+   "title": "Review and exams",
+   "focus": "Full exams and fixing weak areas",
+   "tasks": [
+    "A full exam every other day",
+    "Review every mistake",
+    "Official practice exam in Skill Builder",
+    "Sit the exam when readiness is stable above 80%"
+   ]
   }
+ ],
+ "flash": {
+  "0": "Canary10Percent5Minutes, Linear10PercentEvery1Minute",
+  "1": "SCPs do not affect the management account.",
+  "2": "Snapshot is available for RDS, EBS and more.",
+  "3": "Automatic deployment covers new accounts.",
+  "8": "ValidateService runs last, for health checks."
+ },
+ "compare": {
+  "Deployment strategies": "Blue/green swaps the whole environment; canary exposes a small percentage first.",
+  "Detection and remediation services": "EventBridge routes, Config detects, SSM Automation remediates."
+ },
+ "questions": {
+  "dop-d1-001": {
+   "e": "CodeDeploy shifts traffic between Lambda versions through an alias. The Canary10Percent10Minutes configuration sends 10% first and the rest after 10 minutes, and an alarm attached to the deployment group rolls the alias back automatically.",
+   "n": [
+    "Correct: built-in canary with automatic rollback on alarm.",
+    "Manual, slow and not automatic.",
+    "A manual approval neither shifts traffic gradually nor reacts to an alarm.",
+    "UpdatePolicy is not a traffic-shifting mechanism for Lambda versions."
+   ]
+  },
+  "dop-d1-002": {
+   "e": "CodeBuild supports caching: Amazon S3 cache (shared across builds) and local cache (source, Docker layer, custom). Caching the dependency directory avoids re-downloading on every build.",
+   "n": [
+    "A bigger compute type may help slightly but does not fix repeated downloads.",
+    "Correct.",
+    "Adds operational work and does not solve the problem.",
+    "Without install the build fails because dependencies are missing."
+   ]
+  },
+  "dop-d1-003": {
+   "e": "Cross-account deployment needs a role in the target account that CodePipeline assumes, plus access to the artifact bucket and the KMS key. An AWS managed key cannot be shared across accounts, so a customer managed key is required.",
+   "n": [
+    "Long-term keys are a security anti-pattern.",
+    "Correct.",
+    "Does not remove the need to share artifacts and adds manual work.",
+    "Exposes artifacts to everyone."
+   ]
+  },
+  "dop-d1-004": {
+   "e": "ECR image scanning (enhanced scanning through Amazon Inspector) produces findings. An EventBridge rule on a critical finding can stop the pipeline or block promoting the image.",
+   "n": [
+    "Does not scale and is error-prone.",
+    "Correct: an automated quality gate.",
+    "Compression is unrelated to vulnerabilities.",
+    "latest is not a security control and makes version tracking harder."
+   ]
+  },
+  "dop-d1-005": {
+   "e": "With blue/green on an Auto Scaling group, CodeDeploy provisions a replacement group, installs the new revision, reroutes ALB traffic, and terminates the original instances after a wait time. Until then the old version is available for fast rollback.",
+   "n": [
+    "AllAtOnce replaces everything at once with no old version kept.",
+    "OneAtATime is in-place: existing instances are updated and no old environment remains.",
+    "Correct.",
+    "Works but is manual and is not done through CodeDeploy as required."
+   ]
+  },
+  "dop-d1-006": {
+   "e": "For in-place EC2 deployments the hook order is ApplicationStop, DownloadBundle, BeforeInstall, Install, AfterInstall, ApplicationStart and ValidateService. ValidateService runs last and is meant to verify the application works after it starts.",
+   "n": [
+    "Runs before files are copied; the app is not running yet.",
+    "Runs after files are copied but before start; intended for configuration.",
+    "Correct.",
+    "Stops the previous version."
+   ]
+  },
+  "dop-d1-007": {
+   "e": "The Lambda appspec only has BeforeAllowTraffic and AfterAllowTraffic hooks. BeforeAllowTraffic runs before traffic is shifted to the new version, so it fits pre-traffic tests.",
+   "n": [
+    "Runs after traffic has already been shifted.",
+    "Correct.",
+    "An EC2/on-premises hook; it does not exist for Lambda.",
+    "An EC2/on-premises hook; it does not exist for Lambda."
+   ]
+  },
+  "dop-d1-008": {
+   "e": "ECS blue/green with CodeDeploy needs an ALB or NLB with two target groups and a production listener (optionally a test listener). CodeDeploy shifts the listener between the target groups.",
+   "n": [
+    "Two target groups are required.",
+    "Correct.",
+    "A Classic Load Balancer is not supported for this scenario.",
+    "DNS is not the CodeDeploy mechanism for ECS."
+   ]
+  },
+  "dop-d1-009": {
+   "e": "In the buildspec env section you can map a variable to secrets-manager (or parameter-store) so the value is fetched at build time. The CodeBuild service role needs permission to read the secret. A plaintext variable is visible in the console and logs.",
+   "n": [
+    "Visible in the console, an anti-pattern.",
+    "The password ends up in the repository.",
+    "Correct.",
+    "Key and file in the same place give no real protection."
+   ]
+  },
+  "dop-d1-010": {
+   "e": "A manual approval action pauses the pipeline until someone approves or rejects. The SNS topic notifies approvers, and the codepipeline:PutApprovalResult permission controls who can approve. It also leaves an audit trail.",
+   "n": [
+    "A blind wait with no real approval or audit trail.",
+    "Correct.",
+    "Burns build time and is not an approval mechanism.",
+    "Technically works but has no automatic notification or approval record."
+   ]
+  },
+  "dop-d1-011": {
+   "e": "A pipeline with actions in several Regions needs an artifact bucket in each Region that has an action. CodePipeline copies the artifacts there itself.",
+   "n": [
+    "Not enough for actions in another Region.",
+    "Correct.",
+    "You do not need to configure replication yourself.",
+    "Replacing the action is not required."
+   ]
+  },
+  "dop-d1-012": {
+   "e": "CodeArtifact is a managed package repository (npm, Maven, PyPI and more). An upstream connection to the public registry caches packages and lets you control what teams can use.",
+   "n": [
+    "Does not manage versions or permissions.",
+    "Correct.",
+    "Bloats the repository and makes security updates harder.",
+    "ECR is for container images."
+   ]
+  },
+  "dop-d1-013": {
+   "e": "Immutable launches a temporary Auto Scaling group with new instances. If health checks fail, the new instances are simply terminated and the old version is untouched. Rolling with additional batch also keeps capacity, but after a failure the previous version must be redeployed.",
+   "n": [
+    "Updates everything at once, causing possible downtime.",
+    "Reduces capacity during the deployment.",
+    "Keeps capacity, but rollback requires a redeploy.",
+    "Correct."
+   ]
+  },
+  "dop-d1-014": {
+   "e": "A CodeBuild project can be configured to run inside a VPC (subnets and security groups) so builds can reach private resources. If it also needs the internet, use a NAT gateway or VPC endpoints.",
+   "n": [
+    "Exposes the database, weakening security.",
+    "Correct.",
+    "Complicated and unnecessary.",
+    "Does not solve access to the private network."
+   ]
+  },
+  "dop-d1-015": {
+   "e": "The CHANGE_SET_REPLACE action, a manual approval, then CHANGE_SET_EXECUTE let reviewers inspect the change set before it is applied. Approving after CREATE_UPDATE is too late.",
+   "n": [
+    "The changes have already been applied at that point.",
+    "Correct.",
+    "Destructive and without review.",
+    "Does not show changes beforehand."
+   ]
+  },
+  "dop-d1-016": {
+   "e": "An ECR lifecycle policy automatically expires images by rule, for example untagged images after N days or keeping only the last N images.",
+   "n": [
+    "Correct.",
+    "Manual and inconsistent.",
+    "Scanning does not reduce storage.",
+    "Replication increases cost."
+   ]
+  },
+  "dop-d1-017": {
+   "e": "With minimumHealthyPercent=100 and maximumPercent=200, ECS starts new tasks before stopping old ones so capacity does not drop. With maximumPercent=100 there is no room for extra tasks and the deployment stalls.",
+   "n": [
+    "Allows capacity to drop to 50%.",
+    "Correct.",
+    "Allows capacity to drop to zero.",
+    "No room to start a new task, so the deployment cannot progress."
+   ]
+  },
+  "dop-d1-018": {
+   "e": "EC2 Image Builder defines a pipeline with build and test components, triggers on a schedule or base-image update, and distributes to Regions and accounts.",
+   "n": [
+    "Correct.",
+    "Application deployment, not AMI building.",
+    "Patches running instances, does not produce new AMIs.",
+    "Manual and not reproducible."
+   ]
+  },
+  "dop-d1-019": {
+   "e": "CodePipeline emits events to EventBridge. A rule on 'CodePipeline Pipeline Execution State Change' with FAILED that targets SNS is the simple managed solution. Notification rules are also possible.",
+   "n": [
+    "Correct.",
+    "Unrelated to pipeline failures.",
+    "Config tracks configuration, not executions.",
+    "Works but needs code and operations."
+   ]
+  },
+  "dop-d1-020": {
+   "e": "CodeDeploy automatic rollback starts a new deployment of the last successfully deployed revision. It does not restore snapshots, terminate instances or change launch templates.",
+   "n": [
+    "CodeDeploy does not work with snapshots.",
+    "Correct.",
+    "Destructive and not what happens.",
+    "Not part of the mechanism."
+   ]
+  },
+  "dop-d1-021": {
+   "e": "A connection source (CodeConnections) links to GitHub through a GitHub App and triggers the pipeline automatically, without storing personal tokens.",
+   "n": [
+    "Storing a personal token is an anti-pattern.",
+    "Correct.",
+    "Manual, with no automatic trigger.",
+    "Exposes the code."
+   ]
+  },
+  "dop-d2-001": {
+   "e": "A change set previews which resources will be replaced (Replacement: True) without making changes. UpdateReplacePolicy: Snapshot (or Retain) makes CloudFormation take a snapshot of the old database (or keep it) before it is deleted during a replacement in a stack update. DeletionPolicy only applies when the stack is deleted or the resource is removed from the template, so it does not cover replacement.",
+   "n": [
+    "Risky and irreversible: the database may be deleted before you understand what happened.",
+    "Correct. The change set reveals replacement in advance, and UpdateReplacePolicy: Snapshot keeps a backup of the old database when it is replaced.",
+    "Disabling rollback does not protect data; it only leaves the stack in a failed state.",
+    "Deleting and recreating destroys all data, which defeats the goal."
+   ]
+  },
+  "dop-d2-002": {
+   "e": "StackSets with service-managed permissions integrate with AWS Organizations, and with automatic deployment they deploy to new accounts that join the target OU.",
+   "n": [
+    "Correct.",
+    "Does not handle new accounts and is unmanaged.",
+    "Nested stacks organize templates within one account.",
+    "A change set is an update preview."
+   ]
+  },
+  "dop-d2-003": {
+   "e": "Systems Manager with the SSM Agent provides Run Command, Patch Manager and Session Manager without SSH, including on-premises servers through hybrid activations.",
+   "n": [
+    "Correct.",
+    "A deployment platform, not fleet management.",
+    "Application deployment, not OS patching.",
+    "Backup."
+   ]
+  },
+  "dop-d2-004": {
+   "e": "AppConfig is built for dynamic configuration and feature flags, with validators, gradual deployment strategies and automatic rollback when an alarm fires.",
+   "n": [
+    "Correct.",
+    "A change requires updating and deploying the function.",
+    "No gradual rollout or rollback.",
+    "Meant for secrets, not feature flags."
+   ]
+  },
+  "dop-d2-005": {
+   "e": "A Lambda-backed custom resource runs code on create, update and delete. The function must send a response to the ResponseURL (a pre-signed S3 URL), otherwise the stack hangs until timeout.",
+   "n": [
+    "Correct.",
+    "Breaks the IaC approach.",
+    "A stack policy protects from updates; it does not create resources.",
+    "Only affects deletion."
+   ]
+  },
+  "dop-d2-006": {
+   "e": "Drift detection compares actual resource configuration with the template and reports drift. It only detects; it does not fix.",
+   "n": [
+    "Correct.",
+    "Costs.",
+    "Network traffic.",
+    "Shows template changes, not manual changes already made."
+   ]
+  },
+  "dop-d2-007": {
+   "e": "A CreationPolicy (or WaitCondition) makes CloudFormation wait for signals from cfn-signal. If they do not arrive in time, creation fails and rolls back.",
+   "n": [
+    "Correct.",
+    "Unrelated to waiting.",
+    "Only displays values.",
+    "Protects from updates, does not wait for installation."
+   ]
+  },
+  "dop-d2-008": {
+   "e": "You cannot delete or modify an export while another stack imports it. The dependency must be removed first.",
+   "n": [
+    "Correct.",
+    "Other stacks are not deleted automatically.",
+    "Does not happen.",
+    "Does not happen."
+   ]
+  },
+  "dop-d2-009": {
+   "e": "A stack policy defines which update actions are allowed on specific resources in a stack and blocks unintended updates to critical resources.",
+   "n": [
+    "Correct.",
+    "Does not protect resources.",
+    "Unrelated.",
+    "Deletes the database."
+   ]
+  },
+  "dop-d2-010": {
+   "e": "Splitting the template into nested stacks (or CloudFormation modules) lets you put shared patterns such as the load balancer in a dedicated, reusable template and reduces the resource count per stack, avoiding the per-stack resource limit.",
+   "n": [
+    "Correct. A dedicated template referenced through AWS::CloudFormation::Stack is shared across applications, and each stack holds fewer resources.",
+    "Wrong. Outputs are not resources, so deleting them does not reduce the resource count or remove the duplication.",
+    "Wrong. One larger template makes the problem worse: the per-stack limit stays and maintenance gets harder.",
+    "Wrong. A stack policy protects resources from unintended updates; it does not organize or split templates."
+   ]
+  },
+  "dop-d2-011": {
+   "e": "A Secrets Manager dynamic reference is resolved when the resource is created or updated, so the password is not stored in the template or stack parameters. RDS can also manage the master password in Secrets Manager itself.",
+   "n": [
+    "Correct. The password lives in Secrets Manager and the template contains only a reference to it.",
+    "Wrong. A parameter without NoEcho exposes the password in plain text in the console and API, and it appears in the stack parameters.",
+    "Wrong. A password in the template is exposed to anyone who reads the template or the source repository.",
+    "Wrong. Tags are readable by anyone who can describe the resource and are not a secret store."
+   ]
+  },
+  "dop-d2-012": {
+   "e": "State Manager applies a document to instances on a schedule or event and re-applies it to bring them back to the desired state when they drift, and it reports compliance.",
+   "n": [
+    "Correct. An association binds a document to targets and a schedule and re-applies the configuration, including to newly launched instances.",
+    "Wrong. Session Manager provides interactive shell access and does not maintain configuration.",
+    "Wrong. Parameter Store holds configuration values and secrets but does not apply configuration to instances.",
+    "Wrong. Inventory only collects metadata about instances and does not remediate drift."
+   ]
+  },
+  "dop-d2-013": {
+   "e": "Service Catalog lets you define approved products and portfolios. A launch constraint names an IAM role that Service Catalog assumes at launch, so developers need only minimal permissions rather than permissions to create the underlying resources.",
+   "n": [
+    "Correct. Developers launch approved products and Service Catalog creates the resources using the launch role.",
+    "Wrong. Administrator access is very broad, contrary to the requirement.",
+    "Wrong. Emailed templates give no control over what is launched and require IAM permissions for whoever deploys them.",
+    "Wrong. AWS Budgets tracks costs and provides no governed provisioning."
+   ]
+  },
+  "dop-d2-014": {
+   "e": "A maintenance window defines the time window, and Patch Manager uses a patch baseline that defines which patches are approved. Patching runs only in the defined window and is managed centrally.",
+   "n": [
+    "Correct. The window sets when, the baseline sets which patches, and Patch Manager performs the work.",
+    "Wrong. Per-instance cron is not centrally managed, does not use patch baselines and gives no compliance reporting.",
+    "Wrong. An Auto Scaling scheduled action changes group capacity and does not patch.",
+    "Wrong. A CloudFormation update changes resource configuration and does not apply OS patches per baseline."
+   ]
+  },
+  "dop-d2-015": {
+   "e": "Control Tower Account Factory creates accounts with a consistent baseline and guardrails. It can be extended with Account Factory for Terraform (AFT) or account customizations for networking and other resources.",
+   "n": [
+    "Correct. Automated account provisioning inside the landing zone with consistent logging and guardrails.",
+    "Wrong. Manual creation is inconsistent, causes drift between accounts and is not automated.",
+    "Wrong. A shared IAM user is a security anti-pattern and neither creates accounts nor applies a baseline.",
+    "Wrong. Elastic Beanstalk runs applications and has nothing to do with account creation."
+   ]
+  },
+  "dop-d3-001": {
+   "e": "For active-passive, use the Route 53 failover routing policy with a health check (or Evaluate Target Health) on the primary record. When the check fails, Route 53 automatically answers with the secondary record.",
+   "n": [
+    "Correct: failover routing with a health check on the primary automatically switches to the secondary when the primary is unhealthy.",
+    "Wrong: without health checks Route 53 cannot tell the endpoint is down and keeps returning it according to the weights.",
+    "Wrong: latency routing picks the lowest-latency Region and is not a dedicated active-passive mechanism; without health checks it does not detect failure.",
+    "Wrong: a manual change is not automatic, is slow and error-prone, and the requirement is automatic switching."
+   ]
+  },
+  "dop-d3-002": {
+   "e": "The default is EC2 status checks, which only verify that the instance is running and healthy at the infrastructure level, and Auto Scaling ignores ELB health check results by default. When ELB health checks are turned on for the group, an instance that the load balancer reports as Unhealthy is marked Unhealthy and replaced.",
+   "n": [
+    "Correct: turning on the ELB health check type makes Auto Scaling replace instances that fail the target group health check even when EC2 status checks pass.",
+    "Wrong: the grace period only delays when checks start on a new instance; a one-day value slows failure detection and does not detect application failure.",
+    "Wrong: disabling health checks removes replacement of unhealthy instances altogether.",
+    "Wrong: an alarm on network in does not mark an instance Unhealthy or replace it, and it does not detect an application failure."
+   ]
+  },
+  "dop-d3-003": {
+   "e": "Instance refresh replaces instances in batches using a new launch template that contains the new AMI. The minimum healthy percentage defines what share of desired capacity must stay healthy and in service during the replacement.",
+   "n": [
+    "Correct: instance refresh with MinHealthyPercentage performs a rolling replacement and keeps a healthy capacity floor.",
+    "Wrong: manually terminating everything at once creates an availability gap with no control over the healthy percentage.",
+    "Wrong: desired capacity 0 removes all instances and causes a full outage.",
+    "Wrong: deleting the group destroys the environment and is not a gradual update."
+   ]
+  },
+  "dop-d3-004": {
+   "e": "Multi-AZ provisions a synchronous standby in another AZ. On failure RDS fails over automatically and the DB endpoint (DNS name) points to the new primary, so no application change is needed. The standby does not serve reads.",
+   "n": [
+    "Correct: Multi-AZ provides a synchronous standby and automatic failover behind the same endpoint.",
+    "Wrong: a read replica is asynchronous, meant for read scaling, is not automatic failover, and in the same AZ it would not protect against an AZ failure anyway.",
+    "Wrong: an hourly manual snapshot gives up to an hour of RPO, needs a manual restore to a new instance with a new endpoint, and has no failover.",
+    "Wrong: storage autoscaling only grows storage and has nothing to do with availability or failover."
+   ]
+  },
+  "dop-d3-005": {
+   "e": "Aurora Global Database replicates to secondary Regions over dedicated infrastructure with latency typically under a second, and RPO is typically measured in seconds. RTO after a Regional failure is on the order of minutes (promoting a secondary cluster), with no restore from backup.",
+   "n": [
+    "Correct: Aurora Global Database gives an RPO of seconds and an RTO of minutes across Regions.",
+    "Wrong: daily backups copied to S3 give up to a day of RPO and hours of RTO because of the restore.",
+    "Wrong: RDS Single-AZ has no AZ resilience, let alone Region resilience, and no cross-Region replication.",
+    "Wrong: a manual cron copy is unreliable, not transactionally consistent and cannot guarantee an RPO of seconds or an RTO of minutes."
+   ]
+  },
+  "dop-d3-006": {
+   "e": "Global tables are a managed multi-Region, multi-active feature: every replica accepts reads and writes and data is replicated automatically across Regions (last-writer-wins conflict resolution in the default MREC mode).",
+   "n": [
+    "Correct: global tables provide managed multi-Region replication with writes in every Region.",
+    "Wrong: an on-demand backup is a restore point into a new table, not live active-active replication.",
+    "Wrong: DAX is an in-memory cache within one Region and does not replicate across Regions.",
+    "Wrong: Streams only produces a change feed; cross-Region replication would require building and operating your own solution, so it is not managed replication."
+   ]
+  },
+  "dop-d3-007": {
+   "e": "PITR provides managed continuous backups with recovery points up to 35 days back at per-second granularity (default 35, configurable from 1 to 35). A restore creates a new, independent table, and PITR must be enabled before the incident.",
+   "n": [
+    "Correct: PITR allows restoring to any second within up to 35 days into a new table.",
+    "Wrong: DAX is a read cache and provides no backup or restore.",
+    "Wrong: a GSI is an alternate-key query index and does not protect against deletion.",
+    "Wrong: TTL deletes expired items, so it is the opposite of recovery."
+   ]
+  },
+  "dop-d3-008": {
+   "e": "Replication requires versioning on both buckets and permissions (an IAM role that S3 assumes) to copy objects. Live replication (CRR) replicates new objects after configuration; existing objects require S3 Batch Replication.",
+   "n": [
+    "Correct: CRR with versioning on both buckets and an IAM role is the mechanism for automatic cross-Region replication.",
+    "Wrong: server access logs only record requests and do not copy objects.",
+    "Wrong: lifecycle rules transition or expire objects within a bucket by age and do not copy to a bucket in another Region.",
+    "Wrong: Transfer Acceleration speeds client uploads through edge locations and does not create a copy in another Region."
+   ]
+  },
+  "dop-d3-009": {
+   "e": "The ECS deployment circuit breaker counts failed tasks (tasks that never reach RUNNING or that fail health checks). At the failure threshold the deployment is marked FAILED, and with the rollback option ECS automatically rolls back to the most recent COMPLETED deployment. It is supported with the ECS rolling-update deployment controller.",
+   "n": [
+    "Correct: the circuit breaker with rollback detects the failed deployment and automatically returns to the previous stable version.",
+    "Wrong: a larger task size does not detect deployment failure or roll back; it only changes resources.",
+    "Wrong: service auto scaling adjusts capacity to load; it does not revert a failed deployment.",
+    "Wrong: a new cluster does not address a failing deployment and has no rollback behavior; it is unnecessary and costly."
+   ]
+  },
+  "dop-d3-010": {
+   "e": "AWS Backup centralizes backups of EC2, EBS and RDS and can copy recovery points across accounts and Regions. A Vault Lock in compliance mode (after a grace time of at least 3 days) makes the vault immutable: no user, including root, and not even AWS, can change or delete it while retention applies.",
+   "n": [
+    "Correct: AWS Backup covers EC2, EBS and RDS, copies across accounts and Regions, and a compliance-mode Vault Lock blocks deletion even by account administrators.",
+    "Wrong: manual snapshots in the same account give no account/Region separation and an administrator can delete them.",
+    "Wrong: S3 versioning only protects S3 objects and does not back up EC2, EBS or RDS.",
+    "Wrong: a scheduled Lambda is a custom solution with no WORM protection; anyone with permissions can delete the copies."
+   ]
+  },
+  "dop-d3-011": {
+   "e": "Global Accelerator provides two static anycast IPs and routes by endpoint health (one endpoint group per Region), reacting instantly to changes without depending on DNS or resolver TTL caching, so failover is fast.",
+   "n": [
+    "Correct: fixed anycast IPs plus health-checked endpoint groups give cross-Region failover in seconds with no DNS caching dependency.",
+    "Wrong: a 24-hour TTL makes clients keep using the old endpoint for a long time, the opposite of the requirement.",
+    "Wrong: CloudFront alone is a CDN; its origin failover is per request and does not steer an application between Regions by health the way Global Accelerator does.",
+    "Wrong: an S3 static website is Regional and gives no failover between endpoints."
+   ]
+  },
+  "dop-d3-012": {
+   "e": "With the deregistration delay (connection draining) the ALB stops sending new requests to a deregistering target and waits (300 seconds by default) so in-flight requests can complete before deregistration finishes. If the target closes the connection early, the client gets a 5xx error.",
+   "n": [
+    "Correct: setting an appropriate deregistration delay gives in-flight requests time to finish before the target is removed.",
+    "Wrong: disabling cross-zone changes traffic distribution across AZs and has nothing to do with requests cut off during removal.",
+    "Wrong: a smaller instance type does not affect how requests are handled during deregistration.",
+    "Wrong: removing health checks disables detection of unhealthy targets and does not fix interrupted requests."
+   ]
+  },
+  "dop-d2-016": {
+   "e": "CloudFormation Guard validates templates against policy-as-code rules before deployment. cfn-guard validate returns a non-zero exit status on violations, so a CodeBuild step can fail and block non-compliant configuration early.",
+   "n": [
+    "Correct. Guard rules can check EBS Encrypted and S3 public access settings, and the CI step fails on violations.",
+    "Wrong. A dashboard only displays data and neither checks nor blocks templates before deployment.",
+    "Wrong. A quarterly manual review is slow, not automated and does not block before deployment.",
+    "Wrong. A lifecycle rule manages object lifecycle and does not inspect templates."
+   ]
+  },
+  "dop-d2-017": {
+   "e": "A stack in UPDATE_ROLLBACK_FAILED cannot be updated, but you can fix the cause and run ContinueUpdateRollback, skipping failed resources if needed (ResourcesToSkip or force rollback), to return it to UPDATE_ROLLBACK_COMPLETE. Skipped resources may be inconsistent with the template and must be reconciled before the next update.",
+   "n": [
+    "Correct. ContinueUpdateRollback resumes the rollback and returns the stack to a working state.",
+    "Wrong. The local template file is unrelated to the stack state, which CloudFormation stores itself.",
+    "Wrong. A stack in UPDATE_ROLLBACK_FAILED does not accept a new update.",
+    "Wrong. The stack stays stuck in the failed state until someone intervenes."
+   ]
+  },
+  "dop-d2-018": {
+   "e": "cdk bootstrap creates the CDKToolkit stack (an assets bucket, an ECR repository and IAM roles) needed to deploy into an environment, meaning an account and Region. Every environment must be bootstrapped separately.",
+   "n": [
+    "Correct. Each new account and Region needs cdk bootstrap run once before the first deployment.",
+    "Wrong. cdk destroy deletes stacks and does not prepare the environment.",
+    "Wrong. CloudTrail is an auditing service and is not a prerequisite for CDK deployment.",
+    "Wrong. Deploying with the CDK does not require an IAM user per developer, and that does not create the bootstrap resources."
+   ]
+  },
+  "dop-d3-013": {
+   "e": "Standard Route 53 health checkers run over the internet and cannot reach a private endpoint. The classic solution is a health check that monitors a CloudWatch alarm for the application (for example the load balancer's healthy-host metric), which enables failover even when the endpoint is private. (Route 53 now also offers private endpoint health checks from a source inside your VPC, but that is not what the option describes.)",
+   "n": [
+    "Correct: a CloudWatch-alarm health check does not depend on reaching the endpoint, so DNS failover works even behind a private load balancer.",
+    "Wrong: a standard internet-based health check against a private IP fails because Route 53 checkers cannot reach it.",
+    "Wrong: latency-based routing chooses by latency, not health; without a health check there is no failover.",
+    "Wrong: without a health check Route 53 cannot know the endpoint failed, so it will not fail over."
+   ]
+  },
+  "dop-d3-014": {
+   "e": "Each Aurora Replica is assigned a failover priority (tier) from 0 (highest) to 15. When the writer fails, the replica with the lowest tier number is promoted; within a tier the largest replica wins. You can change a tier at any time without triggering a failover.",
+   "n": [
+    "Correct: setting failover priority (tier 0 on the preferred reader) controls which reader is promoted first.",
+    "Wrong: instance size is only a tie-breaker among replicas in the same tier; it does not set order across tiers.",
+    "Wrong: disabling Multi-AZ reduces resilience and does not pick a specific reader.",
+    "Wrong: a Route 53 weight affects DNS distribution, not which replica is promoted on cluster failover."
+   ]
+  },
+  "dop-d3-015": {
+   "e": "In pilot light data is continuously replicated and the core infrastructure (such as the database) is always on, while application servers are switched off and started only at failover, giving low cost and an RTO of tens of minutes. Warm standby keeps a scaled-down but fully functional copy always running that can already serve traffic.",
+   "n": [
+    "Wrong: backup and restore does not replicate continuously and requires restore and redeployment, giving an RTO of hours.",
+    "Correct: pilot light: continuously replicated data, always-on core, compute started only at disaster, at low cost.",
+    "Wrong: warm standby runs a scaled-down copy of the application all the time, so it costs more and recovers faster.",
+    "Wrong: multi-site active-active runs full capacity in several Regions; highest cost and near-zero RTO."
+   ]
+  },
+  "dop-d4-001": {
+   "e": "Metric math lets you compute an expression such as HTTPCode_Target_5XX_Count / RequestCount * 100 and create an alarm on the result (an error percentage) instead of an absolute count.",
+   "n": [
+    "Correct: a metric math expression computes the 5xx percentage of total requests, and an alarm can be based on that expression.",
+    "CPU utilization says nothing about application-level HTTP errors and gives no percentage.",
+    "CloudTrail records API calls, not ALB performance metrics.",
+    "VPC Flow Logs record network traffic (IPs/ports), not HTTP status codes."
+   ]
+  },
+  "dop-d4-002": {
+   "e": "Subscription filters can send logs to a Kinesis Data Streams or Firehose destination in a central account (including account-level subscriptions). CloudWatch cross-account observability / log centralization is another option.",
+   "n": [
+    "Correct: subscription filters with a cross-account destination, or cross-account observability, centralize logs from hundreds of accounts automatically.",
+    "Manual copying does not scale and is not near real time.",
+    "Email is not a log analysis mechanism and does not scale.",
+    "Screenshots cannot be analyzed automatically and are not an engineering solution."
+   ]
+  },
+  "dop-d4-003": {
+   "e": "X-Ray shows end-to-end traces and a service map (now the trace map) with latency and error rates per component, so you can see which service causes the slowness.",
+   "n": [
+    "Correct: X-Ray traces and the service map show latency and errors per service and per connection.",
+    "CloudTrail audits API calls; it is not an application latency tool.",
+    "AWS Config records resource configuration history, not performance.",
+    "Cost Explorer shows spend, not latency."
+   ]
+  },
+  "dop-d4-004": {
+   "e": "CloudTrail records API calls (who deleted the security group and when). Log file integrity validation proves the files were not modified or deleted, and S3 Object Lock (WORM) prevents deletion or modification.",
+   "n": [
+    "Correct: CloudTrail answers who and when, validation proves integrity, and Object Lock prevents alteration and deletion.",
+    "CloudWatch metrics do not record who made an API call.",
+    "VPC Flow Logs capture network traffic, not management actions on security groups.",
+    "Trusted Advisor gives recommendations; it does not record actions or provide evidence."
+   ]
+  },
+  "dop-d4-005": {
+   "e": "EC2 does not publish OS-level memory or disk usage by default. The CloudWatch agent collects metrics such as mem_used_percent and disk_used_percent (namespace CWAgent) plus logs. Detailed monitoring only shortens the interval of existing metrics.",
+   "n": [
+    "Correct: the agent collects memory and disk metrics from inside the OS and publishes them to CloudWatch.",
+    "Detailed monitoring raises frequency to 1 minute but adds no memory or disk metrics.",
+    "VPC Flow Logs capture network traffic, not memory or disk.",
+    "CloudTrail data events record access to data resources (S3/Lambda), not system metrics."
+   ]
+  },
+  "dop-d4-006": {
+   "e": "Logs Insights runs interactive queries on logs, for example stats count(*) by @message | sort count(*) desc | limit 10, giving fast analysis of the most frequent errors without exporting the logs.",
+   "n": [
+    "Correct: Logs Insights runs aggregation queries over a large log group for a chosen time range.",
+    "Dashboards display metrics and widgets; on their own they do not find the most frequent error messages.",
+    "AWS Config records resource configuration, not log content.",
+    "S3 Select queries objects in S3, not CloudWatch Logs log groups."
+   ]
+  },
+  "dop-d4-007": {
+   "e": "A metric filter matches a pattern (such as OutOfMemoryError) in the logs and counts it as a CloudWatch metric. You then create an alarm on that metric using Sum, a threshold of 5 and a 5-minute period.",
+   "n": [
+    "Correct: a metric filter turns occurrences of the string into a metric, and an alarm on it fires when the sum exceeds 5 within 5 minutes.",
+    "A Config rule evaluates resource configuration compliance, not log content.",
+    "X-Ray traces requests; it does not count strings in logs.",
+    "A Route 53 health check tests endpoint availability, not log content."
+   ]
+  },
+  "dop-d4-008": {
+   "e": "A composite alarm combines the states of existing alarms with AND, OR and NOT (for example ALARM(cpu) AND ALARM(latency) AND ALARM(5xx)) and sends a single notification, reducing alert noise.",
+   "n": [
+    "Correct: a composite alarm notifies once, only when several conditions occur together.",
+    "Adding more alarms on each metric creates more separate alerts and more noise.",
+    "Lower thresholds make alarms fire more often, not less.",
+    "An S3 event notification reacts to S3 object events and is unrelated to application metrics."
+   ]
+  },
+  "dop-d4-009": {
+   "e": "Anomaly detection trains an ML model on the metric's history (hourly, daily and weekly seasonality), produces a band of expected values, and the alarm fires when the metric leaves the band. This removes the false alarms of a fixed threshold.",
+   "n": [
+    "Correct: anomaly detection alarms compare the metric to a learned expected band that reflects daily and weekly seasonality.",
+    "A single static threshold at the maximum would miss problems during low-traffic periods and cannot follow a changing pattern.",
+    "A composite alarm only combines the states of other alarms with AND/OR logic; it does not learn expected behavior.",
+    "A metric filter extracts metrics from log patterns; it does not model expected metric behavior."
+   ]
+  },
+  "dop-d4-010": {
+   "e": "Container Insights collects, aggregates and summarizes metrics (CPU, memory, network) and diagnostic information such as container restart failures at cluster, service, task and pod level for ECS, EKS and Kubernetes, without a custom collector.",
+   "n": [
+    "Correct: Container Insights provides per-cluster/service/task/pod CPU, memory, network and diagnostic metrics for ECS and EKS.",
+    "VPC Flow Logs record IP traffic metadata per network interface; they give no CPU, memory or per-task container metrics.",
+    "AWS Config records resource configuration and compliance, not runtime performance metrics.",
+    "S3 Storage Lens gives S3 storage usage and activity analytics; unrelated to containers."
+   ]
+  },
+  "dop-d4-011": {
+   "e": "Synthetics canaries are scripts (Node.js, Python or Java) that run on a schedule (as often as every minute), test endpoints and APIs the way a customer would, and publish CloudWatchSynthetics metrics you can alarm on.",
+   "n": [
+    "Correct: canaries run scripted checks on a schedule (rate or cron, down to 1 minute) and emit success/failure metrics for alarms.",
+    "X-Ray sampling rules control which real requests get traced; they do not generate proactive scripted tests.",
+    "A manual check is not continuous or automated and cannot alarm every five minutes.",
+    "AWS Config rules evaluate resource configuration compliance, not website or API availability."
+   ]
+  },
+  "dop-d4-012": {
+   "e": "By default a log group never expires, so storage keeps growing. Setting retention to 30 days makes CloudWatch Logs delete older events automatically (typically within about 72 hours of expiry).",
+   "n": [
+    "Correct: a 30-day retention setting is one configuration change per log group and old events are deleted automatically.",
+    "Manual yearly deletion is operational overhead and keeps up to a year of unneeded logs, so costs stay high.",
+    "Detailed monitoring affects EC2 metric granularity, not log storage cost.",
+    "CloudWatch Logs cannot be moved to an EBS volume; this does not address retention and is not a feature."
+   ]
+  },
+  "dop-d4-013": {
+   "e": "VPC Flow Logs record IP traffic per network interface with an ACCEPT or REJECT action (REJECT includes traffic denied by security groups or network ACLs). Delivered to CloudWatch Logs or S3, they can be queried with Logs Insights or Athena to find rejected source IPs.",
+   "n": [
+    "Correct: flow logs include srcaddr and action=REJECT, queryable with Logs Insights or Athena.",
+    "CloudTrail management events record AWS API calls, not network packets or rejected source IPs.",
+    "AWS Config tracks resource configuration changes, not traffic.",
+    "X-Ray traces application requests and does not record network-level rejections."
+   ]
+  },
+  "dop-d4-014": {
+   "e": "An organization trail, created from the management account or a delegated administrator, logs all accounts in the organization to a central S3 bucket. New accounts are added automatically and member accounts cannot modify, disable or delete it.",
+   "n": [
+    "Correct: one organization trail covers current and future accounts and is protected from member-account changes.",
+    "Per-account trails need manual setup for each new account and a member account admin can stop or delete them.",
+    "CloudWatch dashboards visualize metrics; they do not record API activity.",
+    "VPC Flow Logs capture network traffic, not API calls."
+   ]
+  },
+  "dop-d4-015": {
+   "e": "With EMF the function writes a structured JSON log line to stdout, and CloudWatch Logs extracts custom metrics asynchronously, so no synchronous PutMetricData call is needed and only logs:PutLogEvents is required.",
+   "n": [
+    "Correct: EMF publishes metrics asynchronously by writing structured logs; no synchronous API call in the request path.",
+    "PutMetricData per request is a synchronous API call that adds latency, API cost and throttling risk, which the question rules out.",
+    "A metric filter on S3 is not a thing: metric filters apply to CloudWatch Logs log groups, not S3 buckets.",
+    "AWS Config records resource configuration and does not create application business metrics."
+   ]
+  },
+  "dop-d5-001": {
+   "e": "API calls such as CreateAccessKey are recorded by CloudTrail and delivered to EventBridge as 'AWS API Call via CloudTrail' events (an enabled trail is required). An EventBridge rule matching userIdentity type Root and eventName CreateAccessKey invokes Lambda or SSM Automation to set the key Inactive (UpdateAccessKey), and SNS notifies the security team.",
+   "n": [
+    "Correct: near-real-time event-driven detection, automatic remediation through Lambda/SSM Automation, and notification through SNS.",
+    "Wrong: a weekly manual check leaves the root key active for up to a week and is not automated.",
+    "Wrong: Cost Explorer shows cost and usage and neither detects nor reacts to IAM events.",
+    "Wrong: Trusted Advisor checks for root access keys only periodically; it does not remediate automatically and is not a real-time event trigger."
+   ]
+  },
+  "dop-d5-002": {
+   "e": "A Config rule (for example restricted-ssh) detects the non-compliant security group, and an automatic remediation action runs a Systems Manager Automation document that fixes it (for example by removing the open rule), with no manual step.",
+   "n": [
+    "Correct: Config evaluates compliance continuously, and automatic remediation runs an SSM Automation document to fix the non-compliant resource.",
+    "Wrong: a CloudWatch dashboard is display only; it neither detects configuration drift nor fixes it.",
+    "Wrong: AWS Budgets tracks cost and usage, not security configuration.",
+    "Wrong: a calendar reminder is a manual, slow process and does not remediate automatically."
+   ]
+  },
+  "dop-d5-003": {
+   "e": "A termination lifecycle hook (EC2_INSTANCE_TERMINATING) holds the instance in Terminating:Wait, during which you can invoke Lambda or connect to the instance to collect logs or investigate. The default wait is one hour (heartbeat timeout); after that, or after complete-lifecycle-action, the instance terminates.",
+   "n": [
+    "Correct: the hook pauses removal in Terminating:Wait so logs can be collected before termination.",
+    "Wrong: disabling health checks gives no access to the logs and hides unhealthy instances instead of handling them.",
+    "Wrong: a cooldown affects the pace of scaling actions; it does not hold an instance before termination.",
+    "Wrong: deleting the group destroys the instances and their logs, the opposite of the goal."
+   ]
+  },
+  "dop-d5-004": {
+   "e": "Step Functions orchestrates a workflow with built-in Retry and Catch, and supports human approval through the callback pattern (.waitForTaskToken): the task pauses until something calls SendTaskSuccess or SendTaskFailure with the task token, up to the one-year execution quota.",
+   "n": [
+    "Correct: a state machine with retry, catch and waiting for human approval via a task token.",
+    "Wrong: SNS is pub/sub messaging with no workflow logic, orchestrated retry or approval wait.",
+    "Wrong: Lambda is limited to 15 minutes per run, so it cannot wait for human approval, and a hand-built state machine is hard to maintain.",
+    "Wrong: SQS is a message queue, not an orchestrator; it has no states, per-step retry or step chaining."
+   ]
+  },
+  "dop-d5-005": {
+   "e": "GuardDuty publishes findings to EventBridge in near real time. A rule on the finding triggers Lambda to swap the instance's security groups for an isolation group (no traffic) and snapshot its volumes, which blocks the malicious communication and preserves evidence for investigation.",
+   "n": [
+    "Correct: immediate automatic isolation with a blocking security group, plus a snapshot to preserve evidence.",
+    "Wrong: terminating loses memory and evidence and contradicts the requirement to keep the instance for investigation.",
+    "Wrong: waiting until the next business day leaves the instance talking to a malicious address for a long time and is not automatic.",
+    "Wrong: opening the security group to all traffic increases exposure and worsens the incident."
+   ]
+  },
+  "dop-d5-006": {
+   "e": "AWS Health events (for example AWS_EC2_PERSISTENT_INSTANCE_RETIREMENT_SCHEDULED) are sent to EventBridge, and a rule can run an SSM Automation document (such as AWS-RestartEC2Instance) to stop and start the instance, which moves it to new hardware. The instances must be managed by Systems Manager.",
+   "n": [
+    "Correct: Health emits the event, EventBridge routes it to SSM Automation, which performs the stop/start automatically.",
+    "Wrong: handling each instance manually does not scale and risks missing retirement deadlines.",
+    "Wrong: a Config rule evaluates resource configuration and does not react to AWS scheduled-maintenance events.",
+    "Wrong: Cost Explorer is a cost tool and unrelated to retirement events."
+   ]
+  },
+  "dop-d5-007": {
+   "e": "An alarm on the StatusCheckFailed_System metric with the EC2 recover action tries to move the instance to healthy hardware. The recovered instance keeps its instance ID, IP addresses (public, private and Elastic), metadata and EBS volumes; RAM contents are lost, and instance store data is lost with CloudWatch action based recovery. (Simplified automatic recovery is now also enabled by default on supported instances.)",
+   "n": [
+    "Correct: the alarm detects the system status check failure and triggers recover, preserving the ID and IP addresses.",
+    "Wrong: high CPU is not a hardware-failure signal, and terminate deletes the instance rather than recovering it.",
+    "Wrong: an hourly AMI is only a backup; a new instance has a new ID and does not automatically recover from a hardware failure.",
+    "Wrong: an Elastic IP keeps a stable address but neither detects hardware failure nor moves the instance to healthy hardware."
+   ]
+  },
+  "dop-d5-008": {
+   "e": "An on-failure destination keeps the event together with the request and response details (including the function error) after all attempts fail. A dead-letter queue stores only the event content (with basic error attributes) and not the function's response details.",
+   "n": [
+    "Correct. An invocation record with the event and error details is sent to the destination (SQS, SNS, S3, Lambda or EventBridge).",
+    "Unrelated. More memory does not preserve failed events.",
+    "With no retries and no destination, the failed event is simply discarded.",
+    "Throttles all invocations: new events go straight to the destination/DLQ with no retries. It is not a way to capture events after retries are exhausted."
+   ]
+  },
+  "dop-d5-009": {
+   "e": "Create a snapshot, build a volume from it and attach it to a forensic instance in an isolated environment. This preserves evidence and lets you analyze it without running the suspect machine.",
+   "n": [
+    "Correct.",
+    "Alters evidence and harms the analysis.",
+    "Destroys evidence.",
+    "Increases exposure."
+   ]
+  },
+  "dop-d5-010": {
+   "e": "A Config aggregator collects configuration and compliance data from multiple accounts and Regions into one view. It can be created for the whole organization.",
+   "n": [
+    "Correct.",
+    "No consolidated view.",
+    "API logging.",
+    "Unrelated."
+   ]
+  },
+  "dop-d5-011": {
+   "e": "A central event bus with a resource policy that allows other accounts to send events (PutEvents), with the rules defined there.",
+   "n": [
+    "Correct.",
+    "Not automated.",
+    "An anti-pattern.",
+    "Unrelated to events."
+   ]
+  },
+  "dop-d5-012": {
+   "e": "AWS Chatbot connects SNS topics to Slack and Microsoft Teams and can run limited CLI commands based on an IAM role.",
+   "n": [
+    "Correct.",
+    "Email sending only.",
+    "Unrelated.",
+    "Backup."
+   ]
+  },
+  "dop-d5-013": {
+   "e": "Incident Manager provides response plans, engagement and escalation plans, on-call schedules, Automation runbooks, an incident timeline and post-incident analysis. Note: per the docs the service is no longer open to new customers (existing customers can keep using it).",
+   "n": [
+    "Correct. This is the Systems Manager capability for end-to-end incident management.",
+    "Provides shell/RDP access to instances without open ports; it does not manage an incident response process.",
+    "Stores configuration parameters and secrets; no response plans or escalation.",
+    "Distributes software packages to managed nodes; unrelated to incident management."
+   ]
+  },
+  "dop-d6-001": {
+   "e": "Secrets Manager supports automatic rotation of secrets on a schedule (for example every 30 days) using a Lambda function that updates both the secret and the database (including RDS). The application reads the current value at runtime through the API, so no code change is needed.",
+   "n": [
+    "Correct: automatic scheduled rotation via Lambda, and the application fetches the current value at runtime without code changes.",
+    "Wrong: a password in a config file is static; rotating it means editing the file and redeploying, and it is not secure.",
+    "Wrong: a fixed environment variable is never updated automatically and needs an application restart to change.",
+    "Wrong: S3 is object storage, not a secret management or rotation mechanism."
+   ]
+  },
+  "dop-d6-002": {
+   "e": "An SCP sets a permission ceiling for all users and roles in member accounts in the OU, including the account root user. An explicit Deny on cloudtrail:StopLogging and cloudtrail:DeleteTrail blocks the actions even if the account admin has AdministratorAccess. SCPs do not apply to the management account.",
+   "n": [
+    "Correct: an SCP Deny overrides any permission in the account, even an admin's, and is enforced centrally for every account in the OU.",
+    "Wrong: an IAM policy inside the account can be changed or removed by the account admin, so it cannot guarantee enforcement.",
+    "Wrong: a security group controls network traffic to resources, not CloudTrail API permissions.",
+    "Wrong: a network ACL filters subnet traffic and has nothing to do with IAM/CloudTrail permissions."
+   ]
+  },
+  "dop-d6-003": {
+   "e": "Security Hub collects findings from GuardDuty, Inspector, Macie and other services in a single format (ASFF). With an Organizations delegated administrator you can see findings from all accounts in one place. Note: current documentation calls the classic service Security Hub CSPM.",
+   "n": [
+    "Correct: the dedicated service for aggregating security findings from several services and accounts, managed centrally through a delegated administrator.",
+    "Wrong: manual email does not scale, has no common format and offers no finding management.",
+    "Wrong: a CloudWatch dashboard displays metrics and logs; it does not collect GuardDuty/Inspector/Macie findings.",
+    "Wrong: Cost Explorer analyzes cost and usage, not security findings."
+   ]
+  },
+  "dop-d6-004": {
+   "e": "SSE-KMS with a customer managed key gives control over the key policy, rotation and disabling of the key, and every use of the key (GenerateDataKey, Decrypt) is logged in CloudTrail.",
+   "n": [
+    "Correct: the organization controls the key (policy, rotation, disable) and every use is logged in CloudTrail.",
+    "Wrong: SSE-S3 uses keys that S3 manages, with no organizational control and no per-use key audit record.",
+    "Wrong: with no encryption there is no key at all, so no control or audit.",
+    "Wrong: client-side encryption with no key management gives no structured control and no central record of key use."
+   ]
+  },
+  "dop-d6-005": {
+   "e": "IAM Access Analyzer scans the role's CloudTrail events (up to 90 days back) and generates a policy template with the permissions that were actually used. You can refine it and replace AdministratorAccess with it. A CloudTrail trail must be enabled.",
+   "n": [
+    "Correct: generates a minimal policy from actual CloudTrail activity, exactly for reducing excess permissions.",
+    "Wrong: more administrators increase risk and do not narrow permissions.",
+    "Wrong: removing CloudTrail destroys the data the analysis relies on and hurts auditing.",
+    "Wrong: handing the roles to developers widens administrative access and gives no least privilege."
+   ]
+  },
+  "dop-d6-006": {
+   "e": "A permissions boundary sets the maximum permissions a role can have. Developers are allowed iam:CreateRole (and related actions) only when the iam:PermissionsBoundary condition matches the approved boundary, so every new role is capped up front.",
+   "n": [
+    "Correct: the boundary is enforced through a condition in the developers' policy, so every role they create is capped at the approved maximum.",
+    "Wrong: denying iam:CreateRole blocks role creation entirely, contradicting the requirement that developers can create roles.",
+    "Wrong: AdministratorAccess lets developers grant any permission, violating the ceiling requirement.",
+    "Wrong: a security group controls network traffic and has nothing to do with IAM permissions."
+   ]
+  },
+  "dop-d6-007": {
+   "e": "Create a role in Account B with a trust policy that trusts Account A and the needed permissions. The application in Account A calls sts:AssumeRole (it needs AssumeRole permission in A) and receives temporary credentials. No long-term keys are needed.",
+   "n": [
+    "Correct: a cross-account role with a trust policy and AssumeRole gives temporary credentials and precise permission control.",
+    "Wrong: an IAM user with embedded keys creates long-term credentials that must be managed and rotated and can leak.",
+    "Wrong: sharing root credentials is extremely dangerous and against best practice.",
+    "Wrong: making resources public exposes them to the whole internet, not just the application."
+   ]
+  },
+  "dop-d6-008": {
+   "e": "With automatic rotation KMS generates new key material (default every 365 days, configurable 90 to 2560 days) and keeps the old material for decryption. The key ID and ARN stay the same, so no application changes or re-encryption are needed.",
+   "n": [
+    "Correct: old data stays decryptable because the old key material is retained, and the key ID/ARN do not change.",
+    "Wrong: no manual re-encryption is needed; KMS automatically picks the right key material for decryption.",
+    "Wrong: the key keeps working normally throughout rotation, with no downtime.",
+    "Wrong: the key ID and ARN stay the same; no new key is created and the old one is not deleted."
+   ]
+  },
+  "dop-d6-009": {
+   "e": "Multi-Region keys are a set of related keys in different Regions with the same key ID and key material, so you can encrypt in one Region and decrypt in another without re-encrypting or a cross-Region KMS call. Note that many AWS services (such as S3 CRR) treat them as single-Region keys and re-encrypt the data keys.",
+   "n": [
+    "Correct: the same key ID and key material in different Regions allow direct decryption of data encrypted in another Region.",
+    "Wrong: separate single-Region keys with different material cannot decrypt ciphertext produced by another key.",
+    "Wrong: AWS managed keys are always single-Region and cannot be replicated across Regions.",
+    "Wrong: dropping encryption weakens security and violates the encryption requirement."
+   ]
+  },
+  "dop-d6-010": {
+   "e": "A bucket policy statement that denies requests when aws:SecureTransport is false blocks all non-HTTPS (TLS) requests. This is the AWS-recommended way to enforce encryption in transit.",
+   "n": [
+    "Correct: a Deny on aws:SecureTransport=false rejects HTTP requests so only HTTPS works.",
+    "Versioning keeps object versions and has nothing to do with encryption in transit.",
+    "Transfer Acceleration speeds up transfers but still permits HTTP, so it does not enforce HTTPS.",
+    "Intelligent-Tiering is storage cost optimization and does not affect the access protocol."
+   ]
+  },
+  "dop-d6-011": {
+   "e": "A conformance pack is a collection of AWS Config rules and remediation actions deployed as one unit to an account or to a whole organization in AWS Organizations. Managed packs (for example CIS) and sample templates exist.",
+   "n": [
+    "Correct: one package of rules and remediation deployable to all accounts in the organization.",
+    "A single manually created rule is not a package and must be recreated in each account and Region.",
+    "CloudTrail Insights detects unusual API activity and does not evaluate compliance rules.",
+    "A Lambda function per account is a self-maintained manual solution with no central management."
+   ]
+  },
+  "dop-d6-012": {
+   "e": "Amazon Inspector continuously and automatically scans EC2 instances, ECR container images and Lambda functions and produces findings by severity. EC2 scanning works through the SSM Agent or agentless scanning.",
+   "n": [
+    "Correct: Inspector is the continuous vulnerability management service for EC2, ECR and Lambda.",
+    "Macie discovers sensitive data (PII) in S3, not software vulnerabilities.",
+    "Shield protects against DDoS and does not scan for vulnerabilities.",
+    "Artifact is a portal for downloading AWS compliance reports and agreements."
+   ]
+  },
+  "dop-d6-013": {
+   "e": "Amazon Macie uses machine learning and pattern matching to discover and classify sensitive data (including PII) in S3 buckets and produces findings that can be routed to EventBridge and Security Hub for alerting.",
+   "n": [
+    "Correct: Macie finds PII in S3 and alerts through findings.",
+    "Inspector scans for software vulnerabilities in EC2/ECR/Lambda, not data content.",
+    "WAF is a web application firewall and does not scan stored data.",
+    "Detective helps investigate security events but does not identify PII."
+   ]
+  },
+  "dop-d6-014": {
+   "e": "A WAF rate-based rule counts requests by an aggregation key (such as source IP) in a time window and blocks or limits sources that exceed the threshold. The web ACL can be associated with an ALB, CloudFront, API Gateway and others.",
+   "n": [
+    "Correct: a rate-based rule on the web ACL associated with the ALB automatically throttles high-rate IPs.",
+    "A larger instance only adds capacity, does not limit the offending sources, and costs more.",
+    "A weighted Route 53 record splits traffic across targets and does not filter by request rate.",
+    "A NACL is stateless IP/port filtering and has no rate limiting."
+   ]
+  },
+  "dop-d6-015": {
+   "e": "In Control Tower, preventive controls (formerly guardrails) are implemented with AWS Organizations policies: SCPs (and now also RCPs and declarative policies). Detective controls use AWS Config rules and proactive controls use CloudFormation hooks.",
+   "n": [
+    "Correct: SCPs are the core mechanism for preventive controls.",
+    "Config rules implement detective controls and do not block the action.",
+    "CloudWatch alarms report but cannot block actions.",
+    "VPC Flow Logs record network traffic and enforce no policy."
+   ]
+  },
+  "dop-d6-016": {
+   "e": "IAM Access Analyzer (external access analyzer) examines resource policies: S3 bucket policies/ACLs, IAM role trust policies and KMS key policies and grants, and produces a finding for any access by an entity outside the zone of trust (the account or organization).",
+   "n": [
+    "Correct: Access Analyzer identifies S3 buckets, IAM roles and KMS keys shared outside the organization.",
+    "Trusted Advisor cost checks are about savings, not resource sharing.",
+    "CloudWatch Logs Insights queries logs and does not analyze policies.",
+    "AWS Backup manages backups and does not assess permissions."
+   ]
+  },
+  "dop-d6-017": {
+   "e": "Object-level actions (GetObject, PutObject, DeleteObject) are recorded only as data events, which are off by default and billed separately. Enabling them for the bucket gives an audit record of who read or deleted objects.",
+   "n": [
+    "Correct: data events on the bucket record who read or deleted objects.",
+    "Insights only detects unusual API activity and does not record individual objects.",
+    "Transfer Acceleration speeds up uploads and has nothing to do with auditing.",
+    "VPC Flow Logs record network-level traffic, not S3 object API calls."
+   ]
+  },
+  "dop-d5-014": {
+   "e": "A managed Config rule for public S3 buckets together with automatic remediation (SSM Automation) detects and fixes the problem without manual work.",
+   "n": [
+    "Correct.",
+    "Slow and manual.",
+    "Display only.",
+    "Accelerates uploads."
+   ]
+  }
+ }
 }

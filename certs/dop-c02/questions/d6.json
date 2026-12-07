@@ -1,19 +1,440 @@
 [
-{"id": "dop-d6-001", "d": "d6", "s": ["Secrets Manager", "RDS"], "q": "An application needs a database password that rotates every 30 days without changing the application code.\nWhat is the best solution?", "o": ["Secrets Manager with automatic rotation", "A password in a configuration file", "A fixed environment variable", "An S3 bucket"], "a": [0], "e": "Secrets Manager מחליף סודות אוטומטית באמצעות Lambda ומשתלב עם RDS. האפליקציה שולפת את הערך העדכני בזמן ריצה.", "n": ["נכון.", "לא מתחלף ולא מאובטח.", "קבוע.", "לא מתאים."]},
-{"id": "dop-d6-002", "d": "d6", "s": ["Organizations", "IAM"], "q": "A company must prevent every account in an OU from disabling CloudTrail, even account administrators.\nWhat should they use?", "o": ["A service control policy (SCP) that denies cloudtrail:StopLogging and cloudtrail:DeleteTrail", "An IAM policy on each user", "A security group", "A network ACL"], "a": [0], "e": "SCP קובע תקרת הרשאות לחשבונות ב-OU, ואפילו admin בחשבון לא יוכל לחרוג ממנה. SCP לא חל על ה-management account.", "n": ["נכון.", "אפשר לעקוף ע״י מנהל החשבון.", "לא קשור.", "לא קשור."]},
-{"id": "dop-d6-003", "d": "d6", "s": ["GuardDuty", "Security Hub", "Inspector"], "q": "How can a company aggregate security findings from GuardDuty, Inspector and Macie across all accounts in one place?", "o": ["AWS Security Hub with a delegated administrator", "Manual email", "A CloudWatch dashboard", "Cost Explorer"], "a": [0], "e": "Security Hub מרכז ממצאים משירותים וחשבונות רבים, עם delegated administrator ב-Organizations ותקני אבטחה מובנים.", "n": ["נכון.", "ידני.", "אינו אוסף ממצאי אבטחה.", "עלויות."]},
-{"id": "dop-d6-004", "d": "d6", "s": ["KMS", "S3"], "q": "S3 encryption must use a key the organization controls, with an audit record of every use.\nWhat should they choose?", "o": ["SSE-KMS with a customer managed key", "SSE-S3", "No encryption", "Client-side encryption without any key management"], "a": [0], "e": "SSE-KMS עם customer managed key נותן שליטה ב-key policy, rotation ורישום כל שימוש ב-CloudTrail.", "n": ["נכון.", "מפתח מנוהל ע״י S3, אין audit לכל שימוש.", "אין הצפנה.", "אין שליטה."]},
-{"id": "dop-d6-005", "d": "d6", "s": ["IAM", "CloudTrail"], "q": "CI/CD service roles were created with AdministratorAccess. The security team wants least-privilege policies based on what the roles actually do.\nWhat should the engineer use?", "o": ["IAM Access Analyzer policy generation from CloudTrail activity", "Add more administrators", "Remove CloudTrail", "Give the roles to developers"], "a": [0], "e": "Access Analyzer יכול ליצור policy לפי פעילות אמיתית ב-CloudTrail, כך שאפשר להחליף הרשאות רחבות ב-policy מינימלית.", "n": ["נכון.", "מגדיל סיכון.", "מסיר נראות.", "לא פותר."]},
-{"id": "dop-d6-006", "d": "d6", "s": ["IAM"], "q": "Developers must be able to create IAM roles for their Lambda functions, but they must not be able to grant permissions beyond an approved maximum.\nWhat should the administrator use?", "o": ["A permissions boundary required on every role the developers create", "An SCP that denies iam:CreateRole", "Give them AdministratorAccess", "A security group"], "a": [0], "e": "Permissions boundary קובע את ההרשאות המקסימליות שה-role יכול לקבל. אפשר לדרוש אותו בתנאי ב-policy של המפתחים.", "n": ["נכון.", "חוסם את היכולת ליצור roles בכלל.", "רחב מדי.", "לא קשור."]},
-{"id": "dop-d6-007", "d": "d6", "s": ["IAM", "S3"], "q": "An application in Account A needs access to resources in Account B. What is the recommended approach?", "o": ["Create an IAM role in Account B that trusts Account A, and have the application assume it through STS", "Create an IAM user in Account B and embed its access keys", "Share the root credentials", "Make the resources public"], "a": [0], "e": "role עם trust policy בחשבון B ו-AssumeRole דרך STS נותן הרשאות זמניות. מפתחות ארוכי טווח או root הם אנטי-פטרן.", "n": ["נכון.", "מפתחות ארוכי טווח.", "מסוכן מאוד.", "חושף את המשאבים."]},
-{"id": "dop-d6-008", "d": "d6", "s": ["KMS"], "q": "A team enables automatic annual rotation on a symmetric customer managed KMS key. What is the effect on data already encrypted with the key?", "o": ["Existing ciphertext can still be decrypted because KMS keeps the older key material, and the key ID does not change", "All data must be re-encrypted manually", "The key becomes unusable", "A new key ID is created and the old one is deleted"], "a": [0], "e": "ב-rotation אוטומטי KMS מוסיף חומר מפתח חדש ושומר את הישן לפענוח. ה-key ID וה-ARN לא משתנים ואין צורך להצפין מחדש.", "n": ["נכון.", "אין צורך בהצפנה מחדש.", "לא נכון.", "ה-ID נשאר."]},
-{"id": "dop-d6-009", "d": "d6", "s": ["KMS", "S3"], "q": "A disaster recovery design replicates encrypted S3 and DynamoDB data to another Region. The team wants to decrypt the replicated data in the DR Region without re-encrypting it.\nWhat should they use?", "o": ["KMS multi-Region keys", "Separate single-Region keys with different material", "AWS managed keys only", "No encryption in the DR Region"], "a": [0], "e": "Multi-Region keys הם מפתחות עם אותו key ID וחומר מפתח בכמה Regions, ולכן אפשר לפענח נתונים משוכפלים בלי הצפנה מחדש.", "n": ["נכון.", "חומר שונה לא מפענח נתונים משוכפלים.", "לא ניתנים לשכפול בין Regions.", "מוריד אבטחה."]},
-{"id": "dop-d6-010", "d": "d6", "s": ["S3"], "q": "A security policy requires that all requests to an S3 bucket use HTTPS.\nWhat should the engineer do?", "o": ["Add a bucket policy statement that denies requests when aws:SecureTransport is false", "Enable versioning", "Enable Transfer Acceleration", "Enable S3 Intelligent-Tiering"], "a": [0], "e": "bucket policy עם Deny בתנאי aws:SecureTransport=false חוסם בקשות שאינן HTTPS.", "n": ["נכון.", "לא קשור להצפנת תעבורה.", "מאיץ העלאות.", "אחסון."]},
-{"id": "dop-d6-011", "d": "d6", "s": ["Config", "Organizations"], "q": "A company wants to deploy a standard set of Config rules and remediation actions (for example CIS best practices) to all accounts in the organization as one package.\nWhat should they use?", "o": ["AWS Config conformance packs", "A single Config rule created manually", "CloudTrail Insights", "A Lambda function per account"], "a": [0], "e": "Conformance pack הוא אוסף של Config rules ו-remediation שאפשר לפרוס לחשבון או לארגון כולו כיחידה אחת, כולל תבניות מוכנות.", "n": ["נכון.", "ידני ובודד.", "לא קשור.", "לא מנוהל."]},
-{"id": "dop-d6-012", "d": "d6", "s": ["Inspector"], "q": "A company wants continuous, automated vulnerability scanning of EC2 instances, ECR container images and Lambda functions.\nWhich service should they enable?", "o": ["Amazon Inspector", "Amazon Macie", "AWS Shield", "AWS Artifact"], "a": [0], "e": "Inspector סורק באופן רציף EC2 (דרך SSM Agent), תמונות ECR ופונקציות Lambda ומפיק ממצאים לפי חומרה.", "n": ["נכון.", "מזהה נתונים רגישים ב-S3.", "הגנה מ-DDoS.", "דוחות תאימות."]},
-{"id": "dop-d6-013", "d": "d6", "s": ["S3"], "q": "The company wants to discover personally identifiable information (PII) stored across hundreds of S3 buckets and be alerted to it.\nWhich service should they use?", "o": ["Amazon Macie", "Amazon Inspector", "AWS WAF", "Amazon Detective"], "a": [0], "e": "Macie משתמש ב-machine learning וב-pattern matching כדי לגלות ולסווג נתונים רגישים ב-S3.", "n": ["נכון.", "סורק פגיעויות, לא PII.", "חומת אש לאפליקציות.", "חקירת אירועים."]},
-{"id": "dop-d6-014", "d": "d6", "s": ["ELB"], "q": "A public Application Load Balancer is being flooded by a few IP addresses sending very high request rates. The team wants to throttle these sources automatically.\nWhat should they configure?", "o": ["An AWS WAF rate-based rule on the web ACL associated with the ALB", "A larger instance type", "A Route 53 weighted record", "A network ACL with a rate limit"], "a": [0], "e": "Rate-based rule ב-WAF חוסם כתובות IP שעוברות מספר בקשות מוגדר בחלון זמן. אפשר לשייך את ה-web ACL ל-ALB, CloudFront או API Gateway.", "n": ["נכון.", "לא מטפל בהצפה ממקורות בודדים.", "לא קשור.", "NACL אינו תומך בהגבלת קצב."]},
-{"id": "dop-d6-015", "d": "d6", "s": ["Control Tower", "Organizations"], "q": "In AWS Control Tower, which mechanism implements PREVENTIVE guardrails?", "o": ["Service control policies (SCPs)", "AWS Config rules", "CloudWatch alarms", "VPC Flow Logs"], "a": [0], "e": "ב-Control Tower, guardrails מניעתיים ממומשים עם SCPs, ואילו guardrails גילויים ממומשים עם Config rules.", "n": ["נכון.", "מממשים guardrails גילויים.", "התראות.", "תעבורה."]},
-{"id": "dop-d6-016", "d": "d6", "s": ["IAM", "S3", "KMS"], "q": "The security team wants to find S3 buckets, IAM roles and KMS keys that are shared with principals outside the organization.\nWhich feature should they use?", "o": ["IAM Access Analyzer external access findings", "AWS Trusted Advisor cost checks", "CloudWatch Logs Insights", "AWS Backup"], "a": [0], "e": "Access Analyzer מזהה משאבים שמשותפים עם ישויות מחוץ לאזור ה-zone of trust (חשבון או ארגון) ומפיק ממצאים.", "n": ["נכון.", "עלויות.", "ניתוח לוגים.", "גיבוי."]},
-{"id": "dop-d6-017", "d": "d6", "s": ["CloudTrail", "S3"], "q": "The company needs an audit record of who read or deleted objects in a sensitive S3 bucket. Currently only management events are recorded.\nWhat should they enable?", "o": ["CloudTrail data events for the S3 bucket", "CloudTrail Insights only", "S3 Transfer Acceleration", "VPC Flow Logs"], "a": [0], "e": "פעולות ברמת אובייקט (GetObject, PutObject, DeleteObject) נרשמות רק כ-data events, והן אינן מופעלות כברירת מחדל.", "n": ["נכון.", "מזהה פעילות חריגה, לא רישום אובייקטים.", "מאיץ העלאות.", "תעבורת רשת."]}
+ {
+  "id": "dop-d6-001",
+  "d": "d6",
+  "s": [
+   "Secrets Manager",
+   "RDS"
+  ],
+  "q": "An application needs a database password that rotates every 30 days without changing the application code.\nWhat is the best solution?",
+  "o": [
+   "Secrets Manager with automatic rotation",
+   "A password in a configuration file",
+   "A fixed environment variable",
+   "An S3 bucket"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Secrets Manager תומך בסיבוב אוטומטי של סודות לפי לוח זמנים (למשל כל 30 יום) באמצעות פונקציית Lambda שמעדכנת גם את הסוד וגם את מסד הנתונים (כולל RDS). האפליקציה קוראת את הערך העדכני בזמן ריצה דרך ה-API, ולכן אין צורך בשינוי קוד.",
+  "n": [
+   "נכון: סיבוב אוטומטי לפי לוח זמנים דרך Lambda, והאפליקציה שולפת את הערך הנוכחי בזמן ריצה בלי שינוי קוד.",
+   "שגוי: סיסמה בקובץ קונפיגורציה היא סטטית; סיבובה דורש שינוי קובץ ופריסה מחדש, ואינה מאובטחת.",
+   "שגוי: משתנה סביבה קבוע לא מתעדכן אוטומטית ודורש הפעלה מחדש של האפליקציה כדי להחליף ערך.",
+   "שגוי: S3 הוא שירות אחסון אובייקטים ואינו מנגנון ניהול ורוטציה של סודות."
+  ],
+  "src": "https://docs.aws.amazon.com/secretsmanager/latest/userguide/rotating-secrets.html"
+ },
+ {
+  "id": "dop-d6-002",
+  "d": "d6",
+  "s": [
+   "Organizations",
+   "IAM"
+  ],
+  "q": "A company must prevent every account in an OU from disabling CloudTrail, even account administrators.\nWhat should they use?",
+  "o": [
+   "A service control policy (SCP) that denies cloudtrail:StopLogging and cloudtrail:DeleteTrail",
+   "An IAM policy on each user",
+   "A security group",
+   "A network ACL"
+  ],
+  "a": [
+   0
+  ],
+  "e": "SCP קובע תקרת הרשאות לכל המשתמשים והתפקידים בחשבונות החברים ב-OU, כולל משתמש ה-root של החשבון. Deny מפורש על cloudtrail:StopLogging ו-cloudtrail:DeleteTrail חוסם את הפעולות גם אם למנהל החשבון יש AdministratorAccess. SCP אינו חל על ה-management account.",
+  "n": [
+   "נכון: Deny ב-SCP גובר על כל הרשאה בחשבון, גם של מנהל, ונאכף מרכזית על כל החשבונות ב-OU.",
+   "שגוי: מדיניות IAM בחשבון ניתנת לעקיפה או למחיקה על ידי מנהל החשבון, ולכן אינה מבטיחה אכיפה.",
+   "שגוי: Security group שולט בתעבורת רשת של משאבים ולא בהרשאות API של CloudTrail.",
+   "שגוי: Network ACL שולט בתעבורה ברמת subnet ואינו קשור להרשאות IAM/CloudTrail."
+  ],
+  "src": "https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html"
+ },
+ {
+  "id": "dop-d6-003",
+  "d": "d6",
+  "s": [
+   "GuardDuty",
+   "Security Hub",
+   "Inspector"
+  ],
+  "q": "How can a company aggregate security findings from GuardDuty, Inspector and Macie across all accounts in one place?",
+  "o": [
+   "AWS Security Hub with a delegated administrator",
+   "Manual email",
+   "A CloudWatch dashboard",
+   "Cost Explorer"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Security Hub אוסף ממצאים מ-GuardDuty, Inspector, Macie ושירותים נוספים בפורמט אחיד (ASFF). בעזרת delegated administrator ב-Organizations אפשר לראות ממצאים מכל החשבונות במקום אחד. שימו לב: בתיעוד העדכני השירות הקלאסי נקרא Security Hub CSPM.",
+  "n": [
+   "נכון: שירות הצבירה הייעודי לממצאי אבטחה מכמה שירותים וחשבונות, עם ניהול מרכזי דרך delegated administrator.",
+   "שגוי: שליחת מייל ידנית אינה ניתנת להרחבה, אינה אחידה ואינה מאפשרת ניהול ממצאים.",
+   "שגוי: דשבורד CloudWatch מציג מטריקות ולוגים ואינו אוסף ממצאי אבטחה מ-GuardDuty/Inspector/Macie.",
+   "שגוי: Cost Explorer מנתח עלויות ושימוש ולא ממצאי אבטחה."
+  ],
+  "src": "https://docs.aws.amazon.com/securityhub/latest/userguide/securityhub-internal-providers.html"
+ },
+ {
+  "id": "dop-d6-004",
+  "d": "d6",
+  "s": [
+   "KMS",
+   "S3"
+  ],
+  "q": "S3 encryption must use a key the organization controls, with an audit record of every use.\nWhat should they choose?",
+  "o": [
+   "SSE-KMS with a customer managed key",
+   "SSE-S3",
+   "No encryption",
+   "Client-side encryption without any key management"
+  ],
+  "a": [
+   0
+  ],
+  "e": "SSE-KMS עם customer managed key נותן שליטה ב-key policy, ברוטציה ובהשבתה של המפתח, וכל שימוש במפתח (GenerateDataKey, Decrypt) נרשם ב-CloudTrail.",
+  "n": [
+   "נכון: הארגון שולט במפתח (policy, rotation, disable) וכל שימוש נרשם ב-CloudTrail.",
+   "שגוי: SSE-S3 משתמש במפתחים ש-S3 מנהל, ללא שליטה של הארגון וללא רישום ביקורת לכל שימוש במפתח.",
+   "שגוי: בלי הצפנה אין מפתח כלל ולכן גם לא שליטה או audit.",
+   "שגוי: הצפנה בצד לקוח ללא ניהול מפתחות לא מספקת שליטה מסודרת ולא רישום שימוש מרכזי."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/UsingKMSEncryption.html"
+ },
+ {
+  "id": "dop-d6-005",
+  "d": "d6",
+  "s": [
+   "IAM",
+   "CloudTrail"
+  ],
+  "q": "CI/CD service roles were created with AdministratorAccess. The security team wants least-privilege policies based on what the roles actually do.\nWhat should the engineer use?",
+  "o": [
+   "IAM Access Analyzer policy generation from CloudTrail activity",
+   "Add more administrators",
+   "Remove CloudTrail",
+   "Give the roles to developers"
+  ],
+  "a": [
+   0
+  ],
+  "e": "IAM Access Analyzer סורק אירועי CloudTrail של ה-role (עד 90 יום אחורה) ומייצר תבנית policy עם ההרשאות שבאמת נעשה בהן שימוש. אפשר לחדד אותה ולהחליף בה את AdministratorAccess. נדרש trail פעיל ב-CloudTrail.",
+  "n": [
+   "נכון: מייצר policy מינימלי מהפעילות בפועל ב-CloudTrail, בדיוק לצורך הפחתת הרשאות יתר.",
+   "שגוי: עוד מנהלים מגדילים את הסיכון ואינם מצמצמים הרשאות.",
+   "שגוי: הסרת CloudTrail מבטלת את הנתונים שעליהם מבוסס ניתוח ההרשאות ופוגעת ב-audit.",
+   "שגוי: מתן ה-roles למפתחים מרחיב גישה מנהלית ואינו מייצר least privilege."
+  ],
+  "src": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-policy-generation.html"
+ },
+ {
+  "id": "dop-d6-006",
+  "d": "d6",
+  "s": [
+   "IAM"
+  ],
+  "q": "Developers must be able to create IAM roles for their Lambda functions, but they must not be able to grant permissions beyond an approved maximum.\nWhat should the administrator use?",
+  "o": [
+   "A permissions boundary required on every role the developers create",
+   "An SCP that denies iam:CreateRole",
+   "Give them AdministratorAccess",
+   "A security group"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Permissions boundary קובע את ההרשאות המקסימליות ש-role יכול לקבל. מאפשרים למפתחים iam:CreateRole (ופעולות מצורפות) רק בתנאי iam:PermissionsBoundary שמצביע על ה-boundary המאושר, כך שכל role חדש מוגבל מראש.",
+  "n": [
+   "נכון: boundary נאכף דרך תנאי ב-policy של המפתחים, ולכן כל role שהם יוצרים מוגבל לתקרה המאושרת.",
+   "שגוי: Deny על iam:CreateRole חוסם יצירת roles לגמרי, בניגוד לדרישה שהמפתחים יוכלו ליצור אותם.",
+   "שגוי: AdministratorAccess מאפשר למפתחים להעניק כל הרשאה, בניגוד לדרישת התקרה.",
+   "שגוי: Security group שולט בתעבורת רשת ואינו קשור להרשאות IAM."
+  ],
+  "src": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+ },
+ {
+  "id": "dop-d6-007",
+  "d": "d6",
+  "s": [
+   "IAM",
+   "S3"
+  ],
+  "q": "An application in Account A needs access to resources in Account B. What is the recommended approach?",
+  "o": [
+   "Create an IAM role in Account B that trusts Account A, and have the application assume it through STS",
+   "Create an IAM user in Account B and embed its access keys",
+   "Share the root credentials",
+   "Make the resources public"
+  ],
+  "a": [
+   0
+  ],
+  "e": "יוצרים role בחשבון B עם trust policy שסומך על חשבון A והרשאות מתאימות. האפליקציה בחשבון A קוראת ל-sts:AssumeRole (נדרשת לה הרשאת AssumeRole ב-A) וזוכה ב-credentials זמניים. אין צורך במפתחות ארוכי טווח.",
+  "n": [
+   "נכון: role חוצה חשבונות עם trust policy ו-AssumeRole מספק credentials זמניים ושליטה מדויקת בהרשאות.",
+   "שגוי: משתמש IAM עם מפתחות מוטמעים יוצר credentials ארוכי טווח שיש לנהל ולסובב ועלולים לדלוף.",
+   "שגוי: שיתוף credentials של root מסוכן ביותר ומנוגד לשיטות העבודה המומלצות.",
+   "שגוי: הפיכת משאבים לציבוריים חושפת אותם לכל האינטרנט ולא רק לאפליקציה."
+  ],
+  "src": "https://docs.aws.amazon.com/IAM/latest/UserGuide/tutorial_cross-account-with-roles.html"
+ },
+ {
+  "id": "dop-d6-008",
+  "d": "d6",
+  "s": [
+   "KMS"
+  ],
+  "q": "A team enables automatic annual rotation on a symmetric customer managed KMS key. What is the effect on data already encrypted with the key?",
+  "o": [
+   "Existing ciphertext can still be decrypted because KMS keeps the older key material, and the key ID does not change",
+   "All data must be re-encrypted manually",
+   "The key becomes unusable",
+   "A new key ID is created and the old one is deleted"
+  ],
+  "a": [
+   0
+  ],
+  "e": "בסיבוב אוטומטי KMS יוצר חומר מפתח חדש (ברירת מחדל כל 365 יום, ניתן להגדיר 90 עד 2560 יום) ושומר את החומר הישן לפענוח. ה-key ID וה-ARN נשארים זהים, ולכן אין צורך לשנות אפליקציות או להצפין מחדש נתונים.",
+  "n": [
+   "נכון: הנתונים הישנים ניתנים לפענוח כי חומר המפתח הישן נשמר, וה-key ID/ARN אינם משתנים.",
+   "שגוי: אין צורך בהצפנה מחדש ידנית; KMS בוחר אוטומטית את חומר המפתח הנכון לפענוח.",
+   "שגוי: המפתח ממשיך לפעול כרגיל לאורך הסיבוב, ללא השבתה.",
+   "שגוי: ה-key ID וה-ARN נשארים זהים, ולא נוצר מפתח חדש ולא נמחק הישן."
+  ],
+  "src": "https://docs.aws.amazon.com/kms/latest/developerguide/rotate-keys-enable.html"
+ },
+ {
+  "id": "dop-d6-009",
+  "d": "d6",
+  "s": [
+   "KMS",
+   "S3"
+  ],
+  "q": "A disaster recovery design replicates data that the application encrypted client-side (for example with the AWS Encryption SDK) to another Region. The team wants to decrypt the replicated ciphertext in the DR Region without re-encrypting it and without a cross-Region call to AWS KMS.\nWhat should they use?",
+  "o": [
+   "KMS multi-Region keys",
+   "Separate single-Region keys with different material",
+   "AWS managed keys only",
+   "No encryption in the DR Region"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מפתחות Multi-Region הם סט מפתחות קשורים באזורים שונים עם אותו key ID ואותו חומר מפתח, ולכן אפשר להצפין באזור אחד ולפענח באזור אחר בלי הצפנה מחדש ובלי קריאה בין-אזורית ל-KMS. שימו לב: שירותי AWS רבים (כמו S3 CRR) מתייחסים אליהם כמפתחות חד-אזוריים ומצפינים מחדש את מפתחות הנתונים.",
+  "n": [
+   "נכון: אותו key ID וחומר מפתח באזורים שונים מאפשרים פענוח ישיר של הצפנה שנעשתה באזור אחר.",
+   "שגוי: מפתחות חד-אזוריים נפרדים עם חומר שונה אינם יכולים לפענח ciphertext של מפתח אחר.",
+   "שגוי: מפתחות AWS managed הם תמיד חד-אזוריים ולא ניתן לשכפל אותם בין אזורים.",
+   "שגוי: ביטול ההצפנה פוגע באבטחה ומפר את דרישת ההצפנה."
+  ],
+  "src": "https://docs.aws.amazon.com/kms/latest/developerguide/multi-region-keys-overview.html"
+ },
+ {
+  "id": "dop-d6-010",
+  "d": "d6",
+  "s": [
+   "S3"
+  ],
+  "q": "A security policy requires that all requests to an S3 bucket use HTTPS.\nWhat should the engineer do?",
+  "o": [
+   "Add a bucket policy statement that denies requests when aws:SecureTransport is false",
+   "Enable versioning",
+   "Enable Transfer Acceleration",
+   "Enable S3 Intelligent-Tiering"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מדיניות bucket עם הצהרת Deny כאשר התנאי aws:SecureTransport הוא false חוסמת כל בקשה שאינה HTTPS (TLS). זו הדרך המומלצת ב-AWS לאכוף הצפנה במעבר.",
+  "n": [
+   "נכון: Deny על aws:SecureTransport=false דוחה בקשות HTTP ומאפשר רק HTTPS.",
+   "Versioning שומר גרסאות של אובייקטים ואינו קשור להצפנה במעבר.",
+   "Transfer Acceleration מאיץ העברות לאורך הרשת של AWS, אך עדיין מאפשר HTTP ולכן אינו אוכף HTTPS.",
+   "Intelligent-Tiering הוא ניהול עלויות אחסון ואינו משפיע על פרוטוקול הגישה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/security-best-practices.html"
+ },
+ {
+  "id": "dop-d6-011",
+  "d": "d6",
+  "s": [
+   "Config",
+   "Organizations"
+  ],
+  "q": "A company wants to deploy a standard set of Config rules and remediation actions (for example CIS best practices) to all accounts in the organization as one package.\nWhat should they use?",
+  "o": [
+   "AWS Config conformance packs",
+   "A single Config rule created manually",
+   "CloudTrail Insights",
+   "A Lambda function per account"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Conformance pack הוא אוסף של כללי AWS Config ופעולות תיקון (remediation) שנפרס כיחידה אחת לחשבון או לכל הארגון ב-AWS Organizations. יש חבילות מנוהלות מוכנות (למשל CIS) ותבניות לדוגמה.",
+  "n": [
+   "נכון: חבילה אחת של כללים ו-remediation הנפרסת לכל החשבונות בארגון.",
+   "כלל בודד שנוצר ידנית אינו חבילה, ודורש יצירה חוזרת בכל חשבון ו-Region.",
+   "CloudTrail Insights מזהה פעילות API חריגה ואינו מפעיל כללי תאימות.",
+   "פונקציית Lambda לכל חשבון היא פתרון ידני שיש לתחזק בעצמך, ללא ניהול מרכזי."
+  ],
+  "src": "https://docs.aws.amazon.com/config/latest/developerguide/conformance-packs.html"
+ },
+ {
+  "id": "dop-d6-012",
+  "d": "d6",
+  "s": [
+   "Inspector"
+  ],
+  "q": "A company wants continuous, automated vulnerability scanning of EC2 instances, ECR container images and Lambda functions.\nWhich service should they enable?",
+  "o": [
+   "Amazon Inspector",
+   "Amazon Macie",
+   "AWS Shield",
+   "AWS Artifact"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Amazon Inspector סורק באופן רציף ואוטומטי מופעי EC2, תמונות קונטיינר ב-ECR ופונקציות Lambda ומפיק ממצאים לפי חומרה. סריקת EC2 מתבצעת באמצעות SSM Agent או בסריקה ללא סוכן (agentless).",
+  "n": [
+   "נכון: Inspector הוא שירות ניהול פגיעויות רציף עבור EC2, ECR ו-Lambda.",
+   "Macie מגלה נתונים רגישים (PII) ב-S3, לא פגיעויות תוכנה.",
+   "Shield מגן מפני DDoS ואינו סורק פגיעויות.",
+   "Artifact הוא פורטל להורדת דוחות תאימות ואישורי AWS."
+  ],
+  "src": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+ },
+ {
+  "id": "dop-d6-013",
+  "d": "d6",
+  "s": [
+   "S3"
+  ],
+  "q": "The company wants to discover personally identifiable information (PII) stored across hundreds of S3 buckets and be alerted to it.\nWhich service should they use?",
+  "o": [
+   "Amazon Macie",
+   "Amazon Inspector",
+   "AWS WAF",
+   "Amazon Detective"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Amazon Macie משתמש ב-machine learning ובהתאמת תבניות כדי לגלות ולסווג נתונים רגישים (כולל PII) בדליי S3, ומפיק ממצאים שניתן לנתב ל-EventBridge ו-Security Hub להתראות.",
+  "n": [
+   "נכון: Macie מגלה PII ב-S3 ומתריע באמצעות findings.",
+   "Inspector סורק פגיעויות תוכנה ב-EC2/ECR/Lambda, לא תוכן נתונים.",
+   "WAF הוא חומת אש ליישומי רשת ואינו סורק נתונים מאוחסנים.",
+   "Detective מסייע בחקירת אירועי אבטחה אך אינו מזהה PII."
+  ],
+  "src": "https://docs.aws.amazon.com/macie/latest/user/what-is-macie.html"
+ },
+ {
+  "id": "dop-d6-014",
+  "d": "d6",
+  "s": [
+   "ELB"
+  ],
+  "q": "A public Application Load Balancer is being flooded by a few IP addresses sending very high request rates. The team wants to throttle these sources automatically.\nWhat should they configure?",
+  "o": [
+   "An AWS WAF rate-based rule on the web ACL associated with the ALB",
+   "A larger instance type",
+   "A Route 53 weighted record",
+   "A network ACL with a rate limit"
+  ],
+  "a": [
+   0
+  ],
+  "e": "כלל rate-based ב-WAF סופר בקשות לפי קריטריון (למשל כתובת IP) בחלון זמן וחוסם או מגביל מקורות שחוצים את הסף. את ה-web ACL ניתן לשייך ל-ALB, CloudFront, API Gateway ועוד.",
+  "n": [
+   "נכון: rate-based rule על web ACL המשויך ל-ALB מגביל אוטומטית IP בעלי קצב גבוה.",
+   "instance גדול יותר רק מגדיל קיבולת ואינו מגביל את המקורות התוקפים (ויקר).",
+   "רשומת Route 53 משוקללת מחלקת תעבורה בין יעדים ואינה מסננת לפי קצב בקשות.",
+   "NACL הוא סינון חסר מצב לפי IP/פורט ואינו תומך בהגבלת קצב."
+  ],
+  "src": "https://docs.aws.amazon.com/waf/latest/developerguide/waf-rule-statement-type-rate-based.html"
+ },
+ {
+  "id": "dop-d6-015",
+  "d": "d6",
+  "s": [
+   "Control Tower",
+   "Organizations"
+  ],
+  "q": "In AWS Control Tower, which mechanism implements PREVENTIVE guardrails?",
+  "o": [
+   "Service control policies (SCPs)",
+   "AWS Config rules",
+   "CloudWatch alarms",
+   "VPC Flow Logs"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ב-Control Tower, בקרות מונעות (preventive; בעבר guardrails) ממומשות באמצעות מדיניות של AWS Organizations: SCPs (וכיום גם RCPs ו-declarative policies). בקרות גילוי (detective) ממומשות עם Config rules, ובקרות proactive עם CloudFormation hooks.",
+  "n": [
+   "נכון: SCPs הן המנגנון המרכזי לבקרות מונעות.",
+   "Config rules מממשים בקרות גילוי (detective) ולא מונעים את הפעולה.",
+   "התראות CloudWatch מדווחות ואינן חוסמות פעולות.",
+   "VPC Flow Logs רושמים תעבורת רשת ואינם אוכפים מדיניות."
+  ],
+  "src": "https://docs.aws.amazon.com/controltower/latest/controlreference/control-behavior.html"
+ },
+ {
+  "id": "dop-d6-016",
+  "d": "d6",
+  "s": [
+   "IAM",
+   "S3",
+   "KMS"
+  ],
+  "q": "The security team wants to find S3 buckets, IAM roles and KMS keys that are shared with principals outside the organization.\nWhich feature should they use?",
+  "o": [
+   "IAM Access Analyzer external access findings",
+   "AWS Trusted Advisor cost checks",
+   "CloudWatch Logs Insights",
+   "AWS Backup"
+  ],
+  "a": [
+   0
+  ],
+  "e": "IAM Access Analyzer (מנתח גישה חיצונית) בוחן מדיניות משאבים: bucket policies/ACLs של S3, trust policies של תפקידי IAM, ומדיניות ו-grants של מפתחות KMS, ומפיק ממצא לכל גישה של ישות מחוץ ל-zone of trust (החשבון או הארגון).",
+  "n": [
+   "נכון: Access Analyzer מזהה S3, תפקידי IAM ומפתחות KMS המשותפים מחוץ לארגון.",
+   "בדיקות העלות של Trusted Advisor עוסקות בחיסכון, לא בשיתוף משאבים.",
+   "CloudWatch Logs Insights מריץ שאילתות על לוגים ואינו מנתח מדיניות.",
+   "AWS Backup מנהל גיבויים ואינו בודק הרשאות."
+  ],
+  "src": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-resources.html"
+ },
+ {
+  "id": "dop-d6-017",
+  "d": "d6",
+  "s": [
+   "CloudTrail",
+   "S3"
+  ],
+  "q": "The company needs an audit record of who read or deleted objects in a sensitive S3 bucket. Currently only management events are recorded.\nWhat should they enable?",
+  "o": [
+   "CloudTrail data events for the S3 bucket",
+   "CloudTrail Insights only",
+   "S3 Transfer Acceleration",
+   "VPC Flow Logs"
+  ],
+  "a": [
+   0
+  ],
+  "e": "פעולות ברמת אובייקט (GetObject, PutObject, DeleteObject) נרשמות רק כ-data events, שאינם מופעלים כברירת מחדל ומחויבים בנפרד. הפעלתם על ה-bucket מספקת רשומת ביקורת של מי קרא או מחק אובייקטים.",
+  "n": [
+   "נכון: data events ל-bucket רושמים מי קרא/מחק אובייקטים.",
+   "Insights מזהה פעילות API חריגה בלבד ואינו רושם אובייקטים בודדים (וגם הוא מבוסס על אירועי ניהול כברירת מחדל).",
+   "Transfer Acceleration מאיץ העלאות ואינו קשור לביקורת.",
+   "VPC Flow Logs רושמים תעבורת רשת ברמת ממשק, לא פעולות API על אובייקטים."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/cloudtrail-logging-s3-info.html"
+ }
 ]

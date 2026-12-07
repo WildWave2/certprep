@@ -25,6 +25,7 @@ for c in certs:
             if len(a) > 1 and f"Choose {len(a)}" not in q["q"] and "(Choose" not in q["q"]:
                 errors.append(f"{qid}: multi-answer question should say (Choose N.)")
             if "n" in q and len(q["n"]) != len(o): errors.append(f"{qid}: notes count != options count")
+            if not str(q.get("src", "")).startswith("https://"): errors.append(f"{qid}: missing verified source link (src)")
             for s in q.get("s", []):
                 if s not in meta.get("docs", {}): errors.append(f"{qid}: no docs link for service '{s}'")
     for lang, fname in meta.get("i18n", {}).items():

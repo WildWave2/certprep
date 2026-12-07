@@ -1,994 +1,994 @@
 {
-  "plan": [
-    {
-      "title": "Identity and permissions",
-      "focus": "IAM, Organizations, KMS: the foundation of the heaviest domain on the exam (30%)",
-      "tasks": [
-        "Read the official Exam Guide from start to finish",
-        "IAM policies: identity vs resource, SCPs, permission boundaries",
-        "KMS: AWS managed vs customer managed keys, envelope encryption",
-        "Take the 20 official questions in Skill Builder as a starting point"
-      ]
-    },
-    {
-      "title": "Networking",
-      "focus": "VPC in depth: subnets, routing, NAT, endpoints, hybrid connectivity",
-      "tasks": [
-        "Security Groups vs NACLs",
-        "Gateway endpoint vs Interface endpoint",
-        "VPC peering vs Transit Gateway",
-        "Route 53 routing policies"
-      ]
-    },
-    {
-      "title": "Compute and scaling",
-      "focus": "EC2, Auto Scaling, Load Balancers, Lambda and containers",
-      "tasks": [
-        "ALB vs NLB vs GWLB",
-        "Scaling policies: target tracking, step, scheduled, predictive",
-        "When to use Lambda and when Fargate",
-        "Placement groups"
-      ]
-    },
-    {
-      "title": "Storage",
-      "focus": "S3 in depth, EBS, EFS, FSx, data transfer",
-      "tasks": [
-        "S3 storage classes and lifecycle",
-        "S3 security: bucket policy, Block Public Access, Object Lock, encryption",
-        "EBS gp3/io2/st1/sc1",
-        "EFS vs FSx (Windows, Lustre, ONTAP)"
-      ]
-    },
-    {
-      "title": "Databases and caching",
-      "focus": "RDS, Aurora, DynamoDB, ElastiCache",
-      "tasks": [
-        "Multi-AZ vs Read Replicas",
-        "Aurora Global Database and Aurora Serverless",
-        "DynamoDB: on-demand vs provisioned, GSI, Streams, Global Tables",
-        "When to use DAX and when ElastiCache"
-      ]
-    },
-    {
-      "title": "Integration, analytics and DR",
-      "focus": "Decoupling, streaming, data analysis and recovery strategies",
-      "tasks": [
-        "SQS standard vs FIFO, DLQ, visibility timeout",
-        "SNS fan-out",
-        "Kinesis Data Streams vs Firehose",
-        "DR: Backup & Restore, Pilot Light, Warm Standby, Multi-site, plus RPO/RTO"
-      ]
-    },
-    {
-      "title": "Cost and first full exam",
-      "focus": "Cost optimization, and a first full exam to measure where you stand",
-      "tasks": [
-        "Reserved Instances vs Savings Plans vs Spot",
-        "Data transfer and NAT Gateway costs",
-        "2 full exams in the app",
-        "Review all mistakes"
-      ]
-    },
-    {
-      "title": "Review and exams",
-      "focus": "Full exams, strengthening weak areas, an official practice exam",
-      "tasks": [
-        "A full exam every two days",
-        "Official Practice Exam in Skill Builder, and log the score in the app",
-        "Sit the real exam only when the readiness score is stable above 80%"
-      ]
-    }
-  ],
-  "flash": {
-    "0": "A queue that holds messages until they are processed. Scale the workers by queue depth.",
-    "2": "Almost never self-managed EC2."
+ "plan": [
+  {
+   "title": "Identity and permissions",
+   "focus": "IAM, Organizations, KMS: the foundation of the heaviest domain on the exam (30%)",
+   "tasks": [
+    "Read the official Exam Guide from start to finish",
+    "IAM policies: identity vs resource, SCPs, permission boundaries",
+    "KMS: AWS managed vs customer managed keys, envelope encryption",
+    "Take the 20 official questions in Skill Builder as a starting point"
+   ]
   },
-  "compare": {
-    "Load Balancers": "ALB = smart HTTP. NLB = speed and static IP. GWLB = appliances.",
-    "Disaster recovery strategies": "From the cheapest and slowest to the most expensive and fastest."
+  {
+   "title": "Networking",
+   "focus": "VPC in depth: subnets, routing, NAT, endpoints, hybrid connectivity",
+   "tasks": [
+    "Security Groups vs NACLs",
+    "Gateway endpoint vs Interface endpoint",
+    "VPC peering vs Transit Gateway",
+    "Route 53 routing policies"
+   ]
   },
-  "questions": {
-    "saa-d1-001": {
-      "e": "A gateway endpoint for S3 (and DynamoDB) keeps traffic on the AWS network and is free. That makes it the classic answer to \"no internet\" plus \"cheap\".",
-      "n": [
-        "A NAT gateway sends traffic out through the internet and charges for every GB that passes through it.",
-        "Correct: it is free and set up as a route in the route table.",
-        "An interface endpoint also keeps traffic private, but you pay per hour and per GB. It is mainly needed for access from on-prem.",
-        "Transfer Acceleration goes through public edge locations and is meant for access from far away geographically."
-      ]
-    },
-    "saa-d1-002": {
-      "e": "An SCP sets the upper limit of permissions in every member account of the organization, and it applies to the root user of those accounts too. Attach it once to the root OU and it applies to all accounts.",
-      "n": [
-        "You would have to manage this on every user and role, and it does not block the root user.",
-        "Correct: enforced at the organization level and applies to the root user of member accounts too.",
-        "This detects and fixes after the fact; it does not prevent. And it has many parts to maintain.",
-        "MFA delete protects deletion of objects in a bucket, not turning off the trail."
-      ]
-    },
-    "saa-d1-003": {
-      "e": "Secrets Manager has built-in automatic rotation for RDS, with ready-made Lambda functions. When the question mentions \"automatic rotation\" with a database, the answer is almost always Secrets Manager.",
-      "n": [
-        "Parameter Store encrypts, but has no built-in automatic rotation.",
-        "Correct.",
-        "A manual, fragile solution.",
-        "The password still stays inside the image, and there is no rotation."
-      ]
-    },
-    "saa-d1-004": {
-      "e": "Only with a customer managed key do you control the key policy and can disable the key or schedule its deletion. Every use of the key is logged in CloudTrail.",
-      "n": [
-        "With SSE-S3 the keys are managed entirely by AWS, and you have no control or per-use audit.",
-        "With an AWS managed key you cannot edit the key policy or disable it.",
-        "Correct.",
-        "Creates operational overhead, and there is no audit through CloudTrail."
-      ]
-    },
-    "saa-d1-005": {
-      "e": "A security group can reference another security group. That way only resources in the ALB's SG can connect, even when its IP addresses change.",
-      "n": [
-        "Open to the whole world.",
-        "It would work, but it is less precise: any resource in the public subnet could get access.",
-        "Correct: referencing the SG is the recommended way.",
-        "ALB IP addresses are not stable, and the instances should not be public."
-      ]
-    },
-    "saa-d1-006": {
-      "e": "OAC (the replacement for the old OAI) lets CloudFront access a private bucket. The bucket policy allows access only to the specific distribution, so direct access to S3 is blocked.",
-      "n": [
-        "The opposite of what is needed: this exposes the content.",
-        "Correct.",
-        "Signed URLs limit access to certain users, but do not prevent bypassing CloudFront this way.",
-        "Unrelated to access control."
-      ]
-    },
-    "saa-d1-007": {
-      "e": "WAF works at layer 7: managed rules handle SQLi and XSS, and a rate-based rule blocks an IP that sends too many requests. You can attach it to CloudFront, ALB, API Gateway and AppSync.",
-      "n": [
-        "Correct.",
-        "A NACL cannot see HTTP content, and it cannot be attached to CloudFront.",
-        "GuardDuty detects threats, but does not block requests.",
-        "Increases operational work."
-      ]
-    },
-    "saa-d1-008": {
-      "e": "A cross-account role with a trust policy: developers get temporary credentials through STS AssumeRole, with no long-lived keys.",
-      "n": [
-        "Long-lived keys shared between people are an anti-pattern.",
-        "Correct.",
-        "Exposes the data to the whole world.",
-        "Adds cost and work, and creates an extra copy of the data."
-      ]
-    },
-    "saa-d1-009": {
-      "e": "A Cognito user pool manages sign-up, sign-in and federation with Google/Facebook/Apple. API Gateway validates the JWT directly through a Cognito authorizer.",
-      "n": [
-        "Building authentication yourself: risky and needs maintenance.",
-        "Correct.",
-        "IAM users are not meant for end users and do not fit this scale.",
-        "Identity Center is meant for employees, not for an app's customers."
-      ]
-    },
-    "saa-d1-010": {
-      "e": "GuardDuty analyzes CloudTrail, VPC Flow Logs and DNS logs and detects threats using threat intel and ML, with no agents to install.",
-      "n": [
-        "Inspector scans for vulnerabilities (CVEs) in EC2, ECR and Lambda.",
-        "Correct.",
-        "Macie looks for sensitive data (PII) in S3.",
-        "Config checks configuration compliance; it does not detect threats."
-      ]
-    },
-    "saa-d1-011": {
-      "e": "Macie finds sensitive data in S3 using ML and pattern matching. When the question mentions PII in S3, the answer is Macie.",
-      "n": [
-        "Threat detection, not content classification.",
-        "Correct.",
-        "Security Hub aggregates findings from other services, but does not scan content itself.",
-        "Detective helps investigate security events."
-      ]
-    },
-    "saa-d1-012": {
-      "e": "Object Lock in compliance mode is true WORM: no one, not even root, can delete or shorten the retention period. In governance mode, users with a special permission can bypass it.",
-      "n": [
-        "MFA delete makes deletion harder but does not prevent it.",
-        "Correct.",
-        "In governance mode there is a bypass with the s3:BypassGovernanceRetention permission.",
-        "The policy can be changed."
-      ]
-    },
-    "saa-d1-013": {
-      "e": "Public certificates in ACM are free and renew automatically when used with integrated services such as ELB, CloudFront and API Gateway. The ALB performs TLS termination.",
-      "n": [
-        "Costs money and needs manual renewal.",
-        "Correct.",
-        "Browsers do not trust a self-signed certificate.",
-        "Needlessly complicated."
-      ]
-    },
-    "saa-d1-014": {
-      "e": "\"EBS encryption by default\" is an account- and Region-level setting. Once enabled, every new volume is encrypted automatically.",
-      "n": [
-        "Correct.",
-        "This fixes after the fact, and it also destroys data.",
-        "You cannot encrypt an existing volume in place. You need a snapshot and a copy.",
-        "Instance store is temporary and does not meet the requirement."
-      ]
-    },
-    "saa-d1-015": {
-      "e": "Session Manager gives a shell through the SSM agent, with no inbound ports, no bastion and no keys, and it logs the sessions. For instances in private subnets without NAT you need VPC endpoints for SSM.",
-      "n": [
-        "A bastion is exactly what they do not want to manage.",
-        "Correct.",
-        "Opens an inbound port.",
-        "Requires a public IP and port 22."
-      ]
-    },
-    "saa-d1-016": {
-      "e": "An execution role with least privilege: only the required actions, and only on the ARN of the specific table. The credentials are temporary and rotate automatically.",
-      "n": [
-        "Long-lived keys in code or env vars are an anti-pattern.",
-        "Correct.",
-        "Violates the least privilege principle.",
-        "These are still long-lived keys. A role is better."
-      ]
-    },
-    "saa-d1-017": {
-      "e": "PrivateLink exposes a single service (not a whole network) through an interface endpoint on the customer side, and it works even with overlapping CIDRs. A SaaS service for a large number of customers is exactly its scenario.",
-      "n": [
-        "Peering does not work with overlapping CIDRs and does not scale to hundreds of customers.",
-        "Connects whole networks, and overlapping CIDRs are a problem.",
-        "Correct.",
-        "Not suitable for VPC-to-VPC connectivity at this scale."
-      ]
-    },
-    "saa-d1-018": {
-      "e": "Config keeps a configuration history for every resource and checks compliance with rules (for example restricted-ssh). You can also add automatic remediation.",
-      "n": [
-        "CloudTrail records who called which API, not the configuration state over time.",
-        "Correct.",
-        "A general logging service.",
-        "Trusted Advisor gives recommendations, but no history and no custom rules."
-      ]
-    },
-    "saa-d2-001": {
-      "e": "Multi-AZ keeps a standby with synchronous replication in another AZ and fails over automatically (with a DNS update). Multi-AZ is for availability. A read replica is for performance.",
-      "n": [
-        "Replication is asynchronous, and promotion is manual: not an automatic failover.",
-        "Correct.",
-        "Restoring from a snapshot is slow, and data is lost.",
-        "A lot of operational work."
-      ]
-    },
-    "saa-d2-002": {
-      "e": "SQS decouples the tiers: orders are stored in the queue until someone processes them. Scale the workers by ApproximateNumberOfMessages. When the question mentions \"lost orders\" and \"spikes\", the answer is SQS.",
-      "n": [
-        "Does not solve an unusual spike, and orders are still lost.",
-        "Correct.",
-        "SNS is push without storage. If the subscriber is down, the message is lost.",
-        "Does not solve the bottleneck."
-      ]
-    },
-    "saa-d2-003": {
-      "e": "The classic combination for high availability: an ASG across several AZs (replaces failed instances and spreads them out) and an ALB that routes only to healthy instances.",
-      "n": [
-        "Correct.",
-        "Correct.",
-        "A large instance is still a single point of failure.",
-        "An EIP does not protect against an AZ failure.",
-        "A backup, not availability."
-      ]
-    },
-    "saa-d2-004": {
-      "e": "Failover routing defines a primary and a secondary with a health check. When the primary is unhealthy, Route 53 returns the secondary. This is active-passive.",
-      "n": [
-        "Splits traffic between both Regions, not primary only.",
-        "Routes by latency, not by primary.",
-        "Correct.",
-        "Routes by the user's location."
-      ]
-    },
-    "saa-d2-005": {
-      "e": "Warm standby: a full copy that runs at reduced size and is scaled up when disaster strikes. RTO of minutes. Pilot light keeps only the core (usually the DB), and the rest is started only during a disaster.",
-      "n": [
-        "RTO of hours.",
-        "Pilot light: only data and core components run. The compute is off.",
-        "Correct: \"scaled-down but fully functional\".",
-        "Active/active: both Regions at full size and handling traffic. This is the most expensive."
-      ]
-    },
-    "saa-d2-006": {
-      "e": "CRR automatically copies new objects to a bucket in another Region. The condition: versioning enabled on both buckets. To also copy objects that already exist, use S3 Batch Replication.",
-      "n": [
-        "Correct.",
-        "Speeds up uploads, does not replicate.",
-        "Possible, but not automatic and continuous like CRR.",
-        "Lifecycle moves between storage classes, not between Regions."
-      ]
-    },
-    "saa-d2-007": {
-      "e": "DLQ: after maxReceiveCount failed attempts, the message moves to a separate queue. You can analyze it there and later return it to the queue (redrive).",
-      "n": [
-        "Only lengthens the time until the next attempt.",
-        "Correct.",
-        "FIFO only makes the blocking worse, because order is preserved.",
-        "Does not fix a malformed message."
-      ]
-    },
-    "saa-d2-008": {
-      "e": "Aurora Global Database replicates at the storage level with a lag of usually under a second, and lets you promote the secondary Region to primary in under a minute. When you see \"Cross-Region\" and \"RPO 1s\" with Aurora, this is the answer.",
-      "n": [
-        "Correct.",
-        "RPO and RTO of hours.",
-        "This is in the same Region, not cross-Region.",
-        "Possible, but more lag and more work."
-      ]
-    },
-    "saa-d2-009": {
-      "e": "EFS is managed NFS for Linux, accessible from several AZs at once and stores the data Regionally. When you see \"shared POSIX across AZs\", the answer is EFS.",
-      "n": [
-        "EBS Multi-Attach works only within one AZ, only with io1/io2, and needs a file system that supports it.",
-        "Correct.",
-        "Temporary and local to each instance.",
-        "S3 is object storage and not full POSIX."
-      ]
-    },
-    "saa-d2-010": {
-      "e": "SNS and SQS fan-out: SNS distributes a copy to each queue, and each queue holds the messages for its service until it processes them.",
-      "n": [
-        "Correct.",
-        "In a single queue, each message is consumed by only one consumer.",
-        "Tight coupling: if one service goes down, the whole process fails.",
-        "Inefficient and clumsy."
-      ]
-    },
-    "saa-d2-011": {
-      "e": "By default an ASG uses EC2 status checks, which only check that the instance itself is alive. With ELB health checks, an instance that the ALB marks as unhealthy will be replaced.",
-      "n": [
-        "Correct.",
-        "Adds instances, but does not replace the faulty ones.",
-        "Adds metrics, does not replace instances.",
-        "Spreads load between AZs, not health."
-      ]
-    },
-    "saa-d2-012": {
-      "e": "DynamoDB global tables are multi-Region and multi-active: you write in any Region, and the data replicates automatically.",
-      "n": [
-        "Correct.",
-        "A backup, not active-active.",
-        "Read replicas are read-only, and RDS is not NoSQL.",
-        "This is a cache, not a primary database."
-      ]
-    },
-    "saa-d2-013": {
-      "e": "Step Functions is a managed state machine: sequence, branching, retry and catch, and wait for callback for human approval (up to a year in a Standard workflow).",
-      "n": [
-        "Correct.",
-        "A queue, not orchestration.",
-        "Schedules invocations, does not manage a workflow.",
-        "Lambda is limited to 15 minutes, and this is also tight coupling."
-      ]
-    },
-    "saa-d2-014": {
-      "e": "AWS Backup centralizes backups of many services: backup plans, retention, copying across Regions and accounts (with Organizations), and Vault Lock for protection against deletion.",
-      "n": [
-        "Correct.",
-        "A lot of work and maintenance.",
-        "DLM handles only EBS snapshots and AMIs.",
-        "Only for S3."
-      ]
-    },
-    "saa-d2-015": {
-      "e": "For the application to be stateless, session state must live outside the instance, in a shared store such as ElastiCache (Redis) or DynamoDB. That way any instance can serve any user.",
-      "n": [
-        "Sticky sessions do not solve the problem when the instance is terminated.",
-        "Correct.",
-        "Cancels the benefit of scaling.",
-        "Deleted along with the instance."
-      ]
-    },
-    "saa-d2-016": {
-      "e": "Weighted routing splits traffic by weights, for example 90/10. Fits canary and blue/green at the DNS level.",
-      "n": [
-        "A single record with no control over percentages.",
-        "Correct.",
-        "Active-passive only.",
-        "Returns several random IPs, with no percentages."
-      ]
-    },
-    "saa-d3-001": {
-      "e": "When the same queries repeat and the data rarely changes, an in-memory cache takes load off the DB and gives sub-millisecond latency.",
-      "n": [
-        "Helps a little, but is expensive and does not solve the repetition.",
-        "Correct.",
-        "Multi-AZ is for availability. The standby does not serve reads.",
-        "Not suitable for relational queries."
-      ]
-    },
-    "saa-d3-002": {
-      "e": "CloudFront keeps content in edge locations close to users. For downloading static content, CloudFront is the answer. Transfer Acceleration mainly suits uploads.",
-      "n": [
-        "Mainly speeds up remote uploads (PUT).",
-        "Correct.",
-        "Expensive and complicated to manage.",
-        "Does not scale, and is expensive."
-      ]
-    },
-    "saa-d3-003": {
-      "e": "DAX is a managed cache for DynamoDB, API-compatible, with microsecond latency. You barely need to change code, only swap the client. When you see DynamoDB and \"microseconds\", the answer is DAX.",
-      "n": [
-        "Correct.",
-        "A GSI enables new query patterns, not microsecond speed.",
-        "Changes the pricing model, not the latency.",
-        "Requires writing caching logic yourself."
-      ]
-    },
-    "saa-d3-004": {
-      "e": "io2 Block Express supports up to 256,000 IOPS with low, consistent latency. gp3 is limited to 16,000 IOPS per volume, and st1/sc1 are HDD suited to sequential throughput.",
-      "n": [
-        "Maximum 16,000 IOPS.",
-        "Correct.",
-        "HDD for sequential throughput (big data, logs).",
-        "Cold, cheap HDD for infrequent access."
-      ]
-    },
-    "saa-d3-005": {
-      "e": "Kinesis Data Streams allows several consumers on the same stream, retention (24 hours by default and up to 365 days) and replay. Firehose is meant to deliver data to a destination with no code.",
-      "n": [
-        "A message is deleted after it is consumed, and there is no replay.",
-        "Correct.",
-        "Firehose delivers data to destinations such as S3 and Redshift, with no replay and no custom multiple consumers.",
-        "No retention."
-      ]
-    },
-    "saa-d3-006": {
-      "e": "Global Accelerator gives 2 static anycast IPs, carries traffic over the AWS network and fails over in seconds. It supports TCP and UDP. When you see UDP and a static IP at global scale, this is the answer.",
-      "n": [
-        "CloudFront is for HTTP(S), not for a game's UDP.",
-        "Correct.",
-        "DNS failover depends on TTL, and there is no static IP.",
-        "An ALB is regional and handles only HTTP."
-      ]
-    },
-    "saa-d3-007": {
-      "e": "Athena runs SQL directly on S3, is serverless, and you pay by the amount of data scanned. Parquet makes queries cheaper. When you see \"ad hoc SQL on S3\", it is Athena.",
-      "n": [
-        "A data warehouse: suited to regular, complex queries, and there is infrastructure to manage.",
-        "Correct.",
-        "There is a cluster to manage.",
-        "Clumsy and not suited to these volumes."
-      ]
-    },
-    "saa-d3-008": {
-      "e": "A cluster placement group places instances physically close together in the same AZ, which gives the lowest latency. Spread separates them to isolate failures, and Partition suits Hadoop and Cassandra.",
-      "n": [
-        "Spreads across different hardware: good for resilience, bad for latency.",
-        "Splits into separate groups. Suited to large distributed systems.",
-        "Correct.",
-        "Increases latency."
-      ]
-    },
-    "saa-d3-009": {
-      "e": "Aurora Replicas share the same storage, and the reader endpoint balances load across the replicas. Move the reports there and writes are not affected.",
-      "n": [
-        "Correct.",
-        "Expensive, and there is still contention on the same instance.",
-        "Adds an ETL process.",
-        "A huge architectural change."
-      ]
-    },
-    "saa-d3-010": {
-      "e": "Multipart upload splits a file into parts that upload in parallel. A failed part is resent on its own, without starting over. Recommended above 100MB and required above 5GB.",
-      "n": [
-        "Correct.",
-        "There is no size limit for a bucket.",
-        "Adds an unnecessary step.",
-        "S3 Select filters data at read time."
-      ]
-    },
-    "saa-d3-011": {
-      "e": "RDS Proxy manages a connection pool and shares it across Lambda invocations. That prevents \"too many connections\". Bonus: faster failover.",
-      "n": [
-        "Unrelated to connections.",
-        "Correct.",
-        "Availability, not number of connections.",
-        "Makes the problem worse."
-      ]
-    },
-    "saa-d3-012": {
-      "e": "FSx for Lustre is built for HPC and ML: extremely fast and integrated with S3 (lazy load and export back). When you see HPC/ML with a file system and S3, the answer is FSx for Lustre.",
-      "n": [
-        "General purpose, and less fast for such workloads.",
-        "Correct.",
-        "SMB for Windows.",
-        "Archive."
-      ]
-    },
-    "saa-d3-013": {
-      "e": "API Gateway caching stores responses by TTL, so identical requests do not invoke Lambda.",
-      "n": [
-        "Correct.",
-        "Speeds up each invocation, but does not save invocations.",
-        "A GET is synchronous. A queue does not fit here.",
-        "Complicated and expensive."
-      ]
-    },
-    "saa-d3-014": {
-      "e": "When the load is predictable, scheduled scaling (or predictive scaling) raises capacity in advance, before the load arrives. Dynamic scaling reacts only after the load has already started.",
-      "n": [
-        "Correct.",
-        "Reacts late, because instances need 10 minutes.",
-        "Does not add capacity.",
-        "Does not solve the startup time."
-      ]
-    },
-    "saa-d4-001": {
-      "e": "When the access pattern is known in advance, a lifecycle with transitions between storage classes is the cheapest. Deep Archive is the cheapest for long retention, with a retrieval time of up to 12 hours.",
-      "n": [
-        "Expensive for long retention.",
-        "Correct.",
-        "Intelligent-Tiering suits an unknown pattern, and has a monitoring fee per object.",
-        "Much more expensive than S3."
-      ]
-    },
-    "saa-d4-002": {
-      "e": "Spot gives up to 90% off On-Demand, in exchange for the possibility that the instance is interrupted with a 2-minute warning. When the job \"can be interrupted\", the answer is Spot.",
-      "n": [
-        "The most expensive of the reasonable options.",
-        "Requires a 1- or 3-year commitment, which is pointless for two hours at night.",
-        "Correct.",
-        "Very expensive. Meant for licensing and compliance."
-      ]
-    },
-    "saa-d4-003": {
-      "e": "Compute Savings Plans apply to EC2 (any family and any Region), Fargate and Lambda. This is the most flexible arrangement among the commitment types.",
-      "n": [
-        "Locked to a family and Region, and does not apply to Fargate or Lambda.",
-        "Flexible within EC2, but does not apply to Fargate or Lambda.",
-        "Correct.",
-        "Locked to an instance family and Region."
-      ]
-    },
-    "saa-d4-004": {
-      "e": "Gateway endpoints for S3 and DynamoDB are free and take this traffic off the NAT gateway, which charges per GB.",
-      "n": [
-        "Saves a little, but requires management and hurts availability.",
-        "Correct.",
-        "Hurts security.",
-        "Adds cost."
-      ]
-    },
-    "saa-d4-005": {
-      "e": "Intelligent-Tiering moves objects between tiers by actual usage, with no retrieval fees (in the automatic tiers). When you see \"unpredictable access\", this is the answer.",
-      "n": [
-        "Has a retrieval fee, and suits only when access is known to be rare.",
-        "One AZ and a retrieval fee.",
-        "Correct.",
-        "Slow, paid retrieval."
-      ]
-    },
-    "saa-d4-006": {
-      "e": "With few, short requests, Lambda charges only for actual run time. A few hundred requests a day will probably fit in the free tier. An instance that runs 24/7 pays for idle time too.",
-      "n": [
-        "Correct.",
-        "You still pay for an instance running all the time.",
-        "More expensive.",
-        "Doubles the cost."
-      ]
-    },
-    "saa-d4-007": {
-      "e": "Compute Optimizer analyzes CloudWatch metrics and recommends the right size for EC2, ASG, EBS, Lambda and ECS on Fargate.",
-      "n": [
-        "Correct.",
-        "Alerts on budget overruns, does not recommend a size.",
-        "An estimate up front, not an analysis of actual usage.",
-        "Security vulnerabilities."
-      ]
-    },
-    "saa-d4-008": {
-      "e": "On-demand suits unpredictable load: you pay per request, with no capacity planning. Provisioned with auto scaling is cheaper when the load is predictable and steady.",
-      "n": [
-        "Reacts slowly to sharp spikes, and you pay for the minimum.",
-        "Correct.",
-        "Requires a commitment, which is bad for unpredictable load.",
-        "Wasteful most of the time."
-      ]
-    },
-    "saa-d4-009": {
-      "e": "Tape Gateway presents a virtual tape library (VTL) to the existing backup software, and moves the tapes to cheap archive in Glacier.",
-      "n": [
-        "Correct.",
-        "EFS is expensive, and the backup software expects tapes.",
-        "SMB, not VTL.",
-        "Manual and slow."
-      ]
-    },
-    "saa-d4-010": {
-      "e": "One Zone-IA is about 20% cheaper than Standard-IA, but keeps the data in one AZ. This suits data that can be recreated and is accessed infrequently.",
-      "n": [
-        "Expensive for infrequent access.",
-        "More expensive for no reason, because the images can be regenerated.",
-        "Correct.",
-        "Retrieval of hours does not suit images shown on a website."
-      ]
-    },
-    "saa-d4-011": {
-      "e": "Data transfer from S3 to CloudFront is free. CloudFront's internet egress rate is usually cheaper, and caching reduces the number of requests to the origin.",
-      "n": [
-        "Correct.",
-        "Shifts the cost to users, and does not suit a public site.",
-        "Expensive and does not scale.",
-        "Adds cost."
-      ]
-    },
-    "saa-d4-012": {
-      "e": "The classic pattern: a commitment (RI or Savings Plan) on the constant baseline, and Spot for peaks using an ASG mixed instances policy. That gives maximum savings with stability.",
-      "n": [
-        "Expensive.",
-        "Correct.",
-        "You pay for 16 instances that are mostly unused.",
-        "Risky for the baseline, because Spot can run out all at once."
-      ]
-    },
-    "saa-d1-019": {
-      "e": "Log file integrity validation creates signed digest files, which let you verify that a log file was not modified or deleted. An organization trail covers every account, and keeping the logs in a separate archive account makes deletion harder.",
-      "n": [
-        "Correct.",
-        "Versioning helps recover from deletion, but does not prove a file was not modified.",
-        "Retention does not prove file integrity.",
-        "Config records configuration, not API activity."
-      ]
-    },
-    "saa-d1-020": {
-      "e": "A network ACL supports explicit deny rules and applies to the whole subnet. A security group only has allow rules.",
-      "n": [
-        "A security group has no deny rules, only allow rules.",
-        "Correct: a NACL supports deny rules.",
-        "Blocks the legitimate traffic as well, not only the malicious traffic.",
-        "IAM controls API calls, not network traffic."
-      ]
-    },
-    "saa-d1-021": {
-      "e": "A snapshot encrypted with an AWS managed key cannot be shared, because you cannot edit that key's policy. Copy it with a customer managed key, grant the other account access to the key, and then share it.",
-      "n": [
-        "Without access to the key the other account cannot decrypt it, and you cannot grant cross-account access to an AWS managed key.",
-        "Correct.",
-        "Exposes the data to everyone, and an encrypted snapshot cannot be made public.",
-        "Removes the encryption and violates the requirement."
-      ]
-    },
-    "saa-d1-022": {
-      "e": "Block Public Access at the account level overrides any policy or ACL that tries to open public access. To make sure nobody turns it off, block that action with an SCP.",
-      "n": [
-        "Correct.",
-        "A manual process, not enforcement.",
-        "Versioning is unrelated to public access.",
-        "Logs detect after the fact and do not prevent."
-      ]
-    },
-    "saa-d1-023": {
-      "e": "A permissions boundary sets a ceiling on what a role can get, even if the attached policy is broader. That lets you delegate role creation without privilege escalation.",
-      "n": [
-        "Full permissions allow escalation, and CloudTrail only records.",
-        "Correct.",
-        "Does not scale and creates a bottleneck.",
-        "A bucket policy does not control role creation."
-      ]
-    },
-    "saa-d1-024": {
-      "e": "Shield Standard is included for free for everyone. Shield Advanced adds extended protection, access to the DRT, and protection against costs caused by an attack.",
-      "n": [
-        "Standard is basic, with no DRT and no cost protection.",
-        "Correct.",
-        "A NACL cannot handle large-scale DDoS.",
-        "GuardDuty detects threats, it does not protect against DDoS."
-      ]
-    },
-    "saa-d1-025": {
-      "e": "Inspector continuously scans EC2 instances, ECR images and Lambda functions for known software vulnerabilities (CVEs).",
-      "n": [
-        "Macie looks for sensitive data in S3.",
-        "Correct.",
-        "GuardDuty detects suspicious activity, it does not scan for software vulnerabilities.",
-        "Detective helps investigate security events."
-      ]
-    },
-    "saa-d1-026": {
-      "e": "A VPC endpoint has its own endpoint policy, which limits which resources can be reached through it. That also blocks buckets in other accounts (preventing data exfiltration).",
-      "n": [
-        "Correct.",
-        "A security group filters by address and port, not by bucket.",
-        "A NAT sends traffic out through the internet and does not restrict it.",
-        "Unrelated."
-      ]
-    },
-    "saa-d1-027": {
-      "e": "A presigned URL gives temporary access to one specific object, for the validity period you set, with the permissions of whoever created it.",
-      "n": [
-        "Exposes the whole bucket to everyone.",
-        "Correct.",
-        "Long-lived keys are an anti-pattern.",
-        "Unrelated to access."
-      ]
-    },
-    "saa-d1-028": {
-      "e": "Encryption at rest (KMS) and TLS in transit are two separate settings. In PostgreSQL you set rds.force_ssl=1 in the parameter group, and a connection without SSL is rejected.",
-      "n": [
-        "Correct.",
-        "Multi-AZ is for availability.",
-        "KMS encrypts data at rest, it does not force TLS in transit.",
-        "A private subnet does not enforce encryption."
-      ]
-    },
-    "saa-d1-029": {
-      "e": "Site-to-Site VPN encrypts (IPsec) over the internet and is set up in minutes to hours. Direct Connect takes weeks to months to set up and is not encrypted by default.",
-      "n": [
-        "Takes a long time to set up, is expensive, and is not encrypted by default.",
-        "Correct.",
-        "A device for moving data, not a network connection.",
-        "Peering connects VPCs, not an on-premises network."
-      ]
-    },
-    "saa-d1-030": {
-      "e": "An IAM role through an instance profile gives temporary credentials that rotate automatically, with no keys to manage.",
-      "n": [
-        "Long-lived keys on disk are a risk.",
-        "Correct.",
-        "Keys in code get exposed in the repository.",
-        "Exposes the data to everyone."
-      ]
-    },
-    "saa-d2-017": {
-      "e": "A cross-Region read replica replicates asynchronously, usually with a lag of seconds to minutes, and can be promoted to a standalone instance during a disaster.",
-      "n": [
-        "Correct.",
-        "Multi-AZ stays in the same Region and does not protect against a Region failure.",
-        "An RPO of days.",
-        "A lot of maintenance, and less reliable."
-      ]
-    },
-    "saa-d2-018": {
-      "e": "A VPN over the internet is a cheap, quick-to-deploy backup for Direct Connect. For maximum resilience you add a second Direct Connect connection at a different location, but that costs more.",
-      "n": [
-        "The same location is still a single point of failure, and costs more.",
-        "Correct.",
-        "Cables and locations do fail.",
-        "Does not connect an on-premises network."
-      ]
-    },
-    "saa-d2-019": {
-      "e": "Latency routing sends the user to the Region with the lowest latency, and a health check removes an unhealthy Region from the answers.",
-      "n": [
-        "Correct.",
-        "Based on the user's location, not actual latency.",
-        "Returns both records with no regard for health or latency.",
-        "Sends all traffic to one side, which is active-passive."
-      ]
-    },
-    "saa-d2-020": {
-      "e": "FIFO preserves order within each message group and prevents duplicates (deduplication). When the group ID is the customer ID, different customers can be processed in parallel.",
-      "n": [
-        "Order is not guaranteed, and duplicates can occur.",
-        "Correct.",
-        "An SNS standard topic does not guarantee order.",
-        "Firehose delivers data to a destination, it does not process messages in order."
-      ]
-    },
-    "saa-d2-021": {
-      "e": "The deregistration delay lets in-flight requests finish before the instance is removed from the target group. The default is 300 seconds.",
-      "n": [
-        "Correct.",
-        "Without health checks traffic will also reach faulty instances.",
-        "Unrelated.",
-        "Spreads load across AZs, and does not fix cut-off requests."
-      ]
-    },
-    "saa-d2-022": {
-      "e": "PITR lets you restore a table to any second in the last 35 days. The restore creates a new table.",
-      "n": [
-        "Correct.",
-        "Streams records changes for 24 hours, but it is not a table restore.",
-        "DAX is a cache.",
-        "Global tables replicates deletions to other Regions too."
-      ]
-    },
-    "saa-d2-023": {
-      "e": "EventBridge receives events from AWS services (such as an EC2 state change) and triggers targets like Lambda, with no server and no polling.",
-      "n": [
-        "Correct.",
-        "Polling is wasteful and needs infrastructure.",
-        "Nothing sends messages to the SQS queue.",
-        "Logs are not state events."
-      ]
-    },
-    "saa-d2-024": {
-      "e": "Versioning keeps earlier versions. A delete creates a delete marker, and overwriting a file creates a new version, so you can restore an earlier one.",
-      "n": [
-        "Correct.",
-        "Speeds up uploads.",
-        "Shifts the data transfer cost to the requester.",
-        "Filters data at read time."
-      ]
-    },
-    "saa-d2-025": {
-      "e": "A lifecycle hook holds the instance in the Terminating:Wait state, so a script can run (through EventBridge and Systems Manager or Lambda) before it shuts down.",
-      "n": [
-        "Correct.",
-        "A cooldown controls the time between scaling actions, it does not delay an instance shutdown.",
-        "Deleted together with the instance.",
-        "Decides when to scale, does not delay shutdown."
-      ]
-    },
-    "saa-d2-026": {
-      "e": "With dynamic port mapping, ECS assigns a random port to each container and registers it in the ALB's target group. You can run several copies of the same service on the same instance.",
-      "n": [
-        "Correct.",
-        "A static IP is not the requirement here.",
-        "Wastes resources.",
-        "DNS does not know about ports."
-      ]
-    },
-    "saa-d3-015": {
-      "e": "An NLB works at layer 4, handles millions of requests per second with low latency, and provides an Elastic IP per AZ.",
-      "n": [
-        "An ALB works at layer 7, with no static IP.",
-        "Correct.",
-        "A GWLB is meant for appliances.",
-        "Classic is an older generation and does not suit this load."
-      ]
-    },
-    "saa-d3-016": {
-      "e": "Instance store is a physical disk attached to the host, with very low latency and high IOPS, and its cost is included in the instance price. The data is erased when the instance stops or is terminated.",
-      "n": [
-        "Correct.",
-        "Costs extra, and has higher latency.",
-        "Network storage, and more expensive.",
-        "Object storage, not suited to a local cache."
-      ]
-    },
-    "saa-d3-017": {
-      "e": "Transfer Acceleration routes the upload to the nearest edge location, and from there over the AWS network to the bucket. You enable it as a setting and use the accelerated endpoint.",
-      "n": [
-        "Correct.",
-        "Complicated, and requires merging the data.",
-        "CloudFront is mainly for downloads.",
-        "There is no size limit."
-      ]
-    },
-    "saa-d3-018": {
-      "e": "Redshift is a columnar data warehouse with parallel processing, suited to analytical queries over large volumes.",
-      "n": [
-        "An OLTP database, not suited to petabytes of analytics.",
-        "Correct.",
-        "NoSQL for key-based access, not analytical SQL.",
-        "A cache, not a data warehouse."
-      ]
-    },
-    "saa-d3-019": {
-      "e": "Glue is a serverless ETL service. The crawler discovers the schema and stores it in the Data Catalog, which Athena uses.",
-      "n": [
-        "Correct.",
-        "There is a cluster to manage and pay for all the time.",
-        "A lot of work with no advantage.",
-        "A data warehouse, not an ETL tool for raw files."
-      ]
-    },
-    "saa-d3-020": {
-      "e": "A cold start happens when a new execution environment is created. Provisioned concurrency keeps environments ready in advance.",
-      "n": [
-        "Correct.",
-        "The timeout does not affect start-up time.",
-        "There is no such thing that affects cold starts.",
-        "Does not fix it, and may add delay."
-      ]
-    },
-    "saa-d3-021": {
-      "e": "Redis supports data structures such as sorted sets, replication, and Multi-AZ with failover. Memcached is simpler, with no replication.",
-      "n": [
-        "No sorted sets and no replication.",
-        "Correct.",
-        "DAX is a cache only for DynamoDB.",
-        "A CDN is for content, not an application cache."
-      ]
-    },
-    "saa-d3-022": {
-      "e": "FSx for Windows is a managed file server with SMB, Active Directory integration and NTFS.",
-      "n": [
-        "NFS for Linux, not SMB.",
-        "Correct.",
-        "Object storage, not SMB.",
-        "For HPC and Linux."
-      ]
-    },
-    "saa-d3-023": {
-      "e": "Firehose delivers a data stream to a destination (S3, Redshift, OpenSearch) with batching, compression and transformation, with nothing to manage.",
-      "n": [
-        "Correct.",
-        "Requires writing and running consumers.",
-        "A lot of code and operations.",
-        "Physical transfer, not streaming."
-      ]
-    },
-    "saa-d3-024": {
-      "e": "An edge-optimized endpoint routes requests through CloudFront edge locations, so the TLS connection terminates close to the customer.",
-      "n": [
-        "Correct.",
-        "A private API is reachable only from inside a VPC.",
-        "Does not affect network latency.",
-        "Complicated and expensive."
-      ]
-    },
-    "saa-d4-013": {
-      "e": "Glacier Instant Retrieval is cheap for data that is rarely accessed (once a quarter), with millisecond retrieval. Flexible and Deep Archive need minutes to hours.",
-      "n": [
-        "More expensive to store, and meant for frequent access.",
-        "Correct.",
-        "Retrieval takes hours.",
-        "Retrieval takes minutes to hours, not milliseconds."
-      ]
-    },
-    "saa-d4-014": {
-      "e": "80 TB over a shared 1 Gbps link takes weeks and hurts production traffic. Snowball Edge moves the data physically, usually within days, without using bandwidth.",
-      "n": [
-        "Takes weeks and hurts the production network.",
-        "Correct.",
-        "Setup takes weeks to months, and it is expensive for a one-time transfer.",
-        "Still goes over the internet, and adds no bandwidth."
-      ]
-    },
-    "saa-d4-015": {
-      "e": "Cost Explorer shows historical costs by service, account and tag, and gives a forecast.",
-      "n": [
-        "Correct.",
-        "Recommends resource sizes, does not analyze bills.",
-        "Monitors metrics, not costs.",
-        "Tracks configuration."
-      ]
-    },
-    "saa-d4-016": {
-      "e": "The Standard-IA table class lowers storage cost (by up to about 60%) and makes reads and writes slightly more expensive. It suits tables where storage is most of the cost.",
-      "n": [
-        "Correct.",
-        "A big architectural change, and not necessarily cheaper.",
-        "Adds cost.",
-        "Does not lower storage cost."
-      ]
-    },
-    "saa-d4-017": {
-      "e": "Lambda on arm64 (Graviton2) costs less per millisecond, and usually gives better price-performance. Changing the architecture setting is usually enough.",
-      "n": [
-        "Correct.",
-        "Raises the cost, because billing grows with memory.",
-        "Usually more expensive for intermittent workloads.",
-        "Stops the application."
-      ]
-    },
-    "saa-d4-018": {
-      "e": "gp3 is about 20% cheaper per GB than gp2 and provides a 3,000 IOPS baseline, with the option to raise IOPS and throughput independently of size. You can migrate without downtime (Elastic Volumes).",
-      "n": [
-        "Correct.",
-        "Much more expensive, meant for extremely high IOPS.",
-        "Cold, slow HDD.",
-        "Temporary, and requires an architecture change."
-      ]
-    },
-    "saa-d4-019": {
-      "e": "Parts of an incomplete multipart upload stay in the bucket and are billed. A lifecycle rule can delete them automatically after a number of days.",
-      "n": [
-        "Correct.",
-        "Versioning adds cost.",
-        "Does not delete the parts.",
-        "Unrelated to the cost of the parts."
-      ]
-    },
-    "saa-d4-020": {
-      "e": "When an RDS instance is stopped you do not pay for compute hours, only for storage. It can be stopped for up to 7 consecutive days, after which it restarts automatically. You can schedule the stop and start with Lambda or Systems Manager.",
-      "n": [
-        "Correct.",
-        "Doubles the cost.",
-        "Increases the cost.",
-        "Increases the cost, and does not reduce usage."
-      ]
-    }
+  {
+   "title": "Compute and scaling",
+   "focus": "EC2, Auto Scaling, Load Balancers, Lambda and containers",
+   "tasks": [
+    "ALB vs NLB vs GWLB",
+    "Scaling policies: target tracking, step, scheduled, predictive",
+    "When to use Lambda and when Fargate",
+    "Placement groups"
+   ]
+  },
+  {
+   "title": "Storage",
+   "focus": "S3 in depth, EBS, EFS, FSx, data transfer",
+   "tasks": [
+    "S3 storage classes and lifecycle",
+    "S3 security: bucket policy, Block Public Access, Object Lock, encryption",
+    "EBS gp3/io2/st1/sc1",
+    "EFS vs FSx (Windows, Lustre, ONTAP)"
+   ]
+  },
+  {
+   "title": "Databases and caching",
+   "focus": "RDS, Aurora, DynamoDB, ElastiCache",
+   "tasks": [
+    "Multi-AZ vs Read Replicas",
+    "Aurora Global Database and Aurora Serverless",
+    "DynamoDB: on-demand vs provisioned, GSI, Streams, Global Tables",
+    "When to use DAX and when ElastiCache"
+   ]
+  },
+  {
+   "title": "Integration, analytics and DR",
+   "focus": "Decoupling, streaming, data analysis and recovery strategies",
+   "tasks": [
+    "SQS standard vs FIFO, DLQ, visibility timeout",
+    "SNS fan-out",
+    "Kinesis Data Streams vs Firehose",
+    "DR: Backup & Restore, Pilot Light, Warm Standby, Multi-site, plus RPO/RTO"
+   ]
+  },
+  {
+   "title": "Cost and first full exam",
+   "focus": "Cost optimization, and a first full exam to measure where you stand",
+   "tasks": [
+    "Reserved Instances vs Savings Plans vs Spot",
+    "Data transfer and NAT Gateway costs",
+    "2 full exams in the app",
+    "Review all mistakes"
+   ]
+  },
+  {
+   "title": "Review and exams",
+   "focus": "Full exams, strengthening weak areas, an official practice exam",
+   "tasks": [
+    "A full exam every two days",
+    "Official Practice Exam in Skill Builder, and log the score in the app",
+    "Sit the real exam only when the readiness score is stable above 80%"
+   ]
   }
+ ],
+ "flash": {
+  "0": "A queue that holds messages until they are processed. Scale the workers by queue depth.",
+  "2": "Almost never self-managed EC2."
+ },
+ "compare": {
+  "Load Balancers": "ALB = smart HTTP. NLB = speed and static IP. GWLB = appliances.",
+  "Disaster recovery strategies": "From the cheapest and slowest to the most expensive and fastest."
+ },
+ "questions": {
+  "saa-d1-001": {
+   "e": "A gateway endpoint for S3 (and DynamoDB) keeps traffic on the AWS network and is free. That makes it the classic answer to \"no internet\" plus \"cheap\".",
+   "n": [
+    "A NAT gateway sends traffic out through the internet and charges for every GB that passes through it.",
+    "Correct: it is free and set up as a route in the route table.",
+    "An interface endpoint also keeps traffic private, but you pay per hour and per GB. It is mainly needed for access from on-prem.",
+    "Transfer Acceleration goes through public edge locations and is meant for access from far away geographically."
+   ]
+  },
+  "saa-d1-002": {
+   "e": "An SCP sets the upper limit of permissions in every member account of the organization, and it applies to the root user of those accounts too. Attach it once to the root OU and it applies to all accounts.",
+   "n": [
+    "You would have to manage this on every user and role, and it does not block the root user.",
+    "Correct: enforced at the organization level and applies to the root user of member accounts too.",
+    "This detects and fixes after the fact; it does not prevent. And it has many parts to maintain.",
+    "MFA delete protects deletion of objects in a bucket, not turning off the trail."
+   ]
+  },
+  "saa-d1-003": {
+   "e": "Secrets Manager has built-in automatic rotation for RDS, with ready-made Lambda functions. When the question mentions \"automatic rotation\" with a database, the answer is almost always Secrets Manager.",
+   "n": [
+    "Parameter Store SecureString encrypts values, but has no built-in automatic rotation for RDS credentials; you would have to build it yourself.",
+    "Correct: Secrets Manager turns on automatic rotation on a schedule (for example every 30 days) using a Lambda function created from a ready-made RDS MySQL template, and the app retrieves the secret at runtime.",
+    "A manual, fragile approach: S3 plus cron is not a managed secrets service and you must write and maintain the logic that changes the DB password and updates the secret.",
+    "KMS encrypts, but the password stays static inside the image and is never rotated."
+   ]
+  },
+  "saa-d1-004": {
+   "e": "Only with a customer managed key do you control the key policy and can disable the key or schedule its deletion. Every use of the key is logged in CloudTrail.",
+   "n": [
+    "With SSE-S3 the keys are managed entirely by AWS, and you have no control or per-use audit.",
+    "With an AWS managed key you cannot edit the key policy or disable it.",
+    "Correct.",
+    "Creates operational overhead, and there is no audit through CloudTrail."
+   ]
+  },
+  "saa-d1-005": {
+   "e": "A security group can reference another security group. That way only resources in the ALB's SG can connect, even when its IP addresses change.",
+   "n": [
+    "Open to the whole world.",
+    "It would work, but it is less precise: any resource in the public subnet could get access.",
+    "Correct: referencing the SG is the recommended way.",
+    "ALB IP addresses are not stable, and the instances should not be public."
+   ]
+  },
+  "saa-d1-006": {
+   "e": "OAC (the replacement for the old OAI) lets CloudFront access a private bucket. The bucket policy allows access only to the specific distribution, so direct access to S3 is blocked.",
+   "n": [
+    "The opposite of what is needed: a public static website exposes the content to everyone, and a website endpoint also cannot use OAC (it must be a custom origin).",
+    "Correct: the bucket stays private, CloudFront signs requests with OAC, and the bucket policy allows the CloudFront service principal only with an AWS:SourceArn condition for that specific distribution.",
+    "Signed/presigned URLs limit access to a specific object with an expiry, but do not block direct access to S3 for all content and do not force traffic through CloudFront.",
+    "Transfer Acceleration speeds up transfers to/from S3 and has nothing to do with access control or blocking CloudFront bypass."
+   ]
+  },
+  "saa-d1-007": {
+   "e": "WAF works at layer 7: managed rules handle SQLi and XSS, and a rate-based rule blocks an IP that sends too many requests. You can attach it to CloudFront, ALB, API Gateway and AppSync.",
+   "n": [
+    "Correct: WAF on CloudFront with a managed SQLi rule group (AWSManagedRulesSQLiRuleSet) blocks SQL injection, and a rate-based rule limits an IP that sends too many requests, with no infrastructure to manage.",
+    "A NACL works at layers 3/4 and cannot see HTTP content (SQLi), it cannot be associated with CloudFront, and manually blocking IPs requires constant upkeep.",
+    "GuardDuty detects threats and creates findings but does not block HTTP requests or stop SQL injection.",
+    "Moving to EC2 with host-based firewalls adds operational burden, does not protect against application-level SQLi, and gives up the CDN."
+   ]
+  },
+  "saa-d1-008": {
+   "e": "A cross-account role with a trust policy: developers get temporary credentials through STS AssumeRole, with no long-lived keys.",
+   "n": [
+    "Long-lived keys shared between people are an anti-pattern: hard to revoke, not attributable per person, and they create unnecessary IAM users.",
+    "Correct: a role in prod with read-only S3 permissions and a trust policy for the dev account; developers call sts:AssumeRole and get temporary credentials, with no permanent keys and with least privilege.",
+    "A public bucket exposes the data to the whole internet, not only the developers.",
+    "A nightly copy creates an extra copy of the data (cost and effort), stale data, and still requires managing the copy job and access."
+   ]
+  },
+  "saa-d1-009": {
+   "e": "A Cognito user pool manages sign-up, sign-in and federation with Google/Facebook/Apple. API Gateway validates the JWT directly through a Cognito authorizer.",
+   "n": [
+    "Building your own authentication with DynamoDB and a Lambda authorizer means handling password hashing, password recovery, MFA and social login yourself: risky and not 'fully managed'.",
+    "Correct: a Cognito user pool manages sign-up, sign-in and federation with social providers, and API Gateway validates the token (JWT) directly through a Cognito authorizer, with no custom code.",
+    "IAM users are not meant for an app's end users: quotas, key management, and no self sign-up or social login.",
+    "IAM Identity Center is for workforce (employee) access to AWS and business applications, not for the customers of a mobile app."
+   ]
+  },
+  "saa-d1-010": {
+   "e": "GuardDuty analyzes CloudTrail, VPC Flow Logs and DNS logs and detects threats using threat intel and ML, with no agents to install.",
+   "n": [
+    "Inspector scans for vulnerabilities (CVEs) in EC2, ECR and Lambda.",
+    "Correct.",
+    "Macie looks for sensitive data (PII) in S3.",
+    "Config checks configuration compliance; it does not detect threats."
+   ]
+  },
+  "saa-d1-011": {
+   "e": "Macie finds sensitive data in S3 using ML and pattern matching. When the question mentions PII in S3, the answer is Macie.",
+   "n": [
+    "Threat detection, not content classification.",
+    "Correct.",
+    "Security Hub aggregates findings from other services, but does not scan content itself.",
+    "Detective helps investigate security events."
+   ]
+  },
+  "saa-d1-012": {
+   "e": "Object Lock in compliance mode is true WORM: no one, not even root, can delete or shorten the retention period. In governance mode, users with a special permission can bypass it.",
+   "n": [
+    "MFA delete makes deletion harder but does not prevent it.",
+    "Correct.",
+    "In governance mode there is a bypass with the s3:BypassGovernanceRetention permission.",
+    "The policy can be changed."
+   ]
+  },
+  "saa-d1-013": {
+   "e": "Public certificates in ACM are free and renew automatically when used with integrated services such as ELB, CloudFront and API Gateway. The ALB performs TLS termination.",
+   "n": [
+    "Costs money and needs manual renewal.",
+    "Correct.",
+    "Browsers do not trust a self-signed certificate.",
+    "Needlessly complicated."
+   ]
+  },
+  "saa-d1-014": {
+   "e": "\"EBS encryption by default\" is an account- and Region-level setting. Once enabled, every new volume is encrypted automatically.",
+   "n": [
+    "Correct.",
+    "This fixes after the fact, and it also destroys data.",
+    "You cannot encrypt an existing volume in place. You need a snapshot and a copy.",
+    "Instance store is temporary and does not meet the requirement."
+   ]
+  },
+  "saa-d1-015": {
+   "e": "Session Manager gives a shell through the SSM agent, with no inbound ports, no bastion and no keys, and it logs the sessions. For instances in private subnets without NAT you need VPC endpoints for SSM.",
+   "n": [
+    "A bastion is exactly what they do not want to manage.",
+    "Correct.",
+    "Opens an inbound port.",
+    "Requires a public IP and port 22."
+   ]
+  },
+  "saa-d1-016": {
+   "e": "An execution role with least privilege: only the required actions, and only on the ARN of the specific table. The credentials are temporary and rotate automatically.",
+   "n": [
+    "Long-lived keys in code or env vars are an anti-pattern.",
+    "Correct.",
+    "Violates the least privilege principle.",
+    "These are still long-lived keys. A role is better."
+   ]
+  },
+  "saa-d1-017": {
+   "e": "PrivateLink exposes a single service (not a whole network) through an interface endpoint on the customer side, and it works even with overlapping CIDRs. A SaaS service for a large number of customers is exactly its scenario.",
+   "n": [
+    "Peering does not work with overlapping CIDRs and does not scale to hundreds of customers.",
+    "Connects whole networks, and overlapping CIDRs are a problem.",
+    "Correct.",
+    "Not suitable for VPC-to-VPC connectivity at this scale."
+   ]
+  },
+  "saa-d1-018": {
+   "e": "Config keeps a configuration history for every resource and checks compliance with rules (for example restricted-ssh). You can also add automatic remediation.",
+   "n": [
+    "CloudTrail records who called which API, not the configuration state over time.",
+    "Correct.",
+    "A general logging service.",
+    "Trusted Advisor gives recommendations, but no history and no custom rules."
+   ]
+  },
+  "saa-d2-001": {
+   "e": "Multi-AZ keeps a standby with synchronous replication in another AZ and fails over automatically (with a DNS update). Multi-AZ is for availability. A read replica is for performance.",
+   "n": [
+    "Replication is asynchronous, and promotion is manual: not an automatic failover.",
+    "Correct.",
+    "Restoring from a snapshot is slow, and data is lost.",
+    "A lot of operational work."
+   ]
+  },
+  "saa-d2-002": {
+   "e": "SQS decouples the tiers: orders are stored in the queue until someone processes them. Scale the workers by ApproximateNumberOfMessages. When the question mentions \"lost orders\" and \"spikes\", the answer is SQS.",
+   "n": [
+    "Does not solve an unusual spike, and orders are still lost.",
+    "Correct.",
+    "SNS is push, not a queue: it retries only for a limited time (up to about an hour for HTTP/S) and then discards the message unless a DLQ is configured. It does not buffer a spike.",
+    "Does not solve the bottleneck."
+   ]
+  },
+  "saa-d2-003": {
+   "e": "The classic combination for high availability: an ASG across several AZs (replaces failed instances and spreads them out) and an ALB that routes only to healthy instances.",
+   "n": [
+    "Correct.",
+    "Correct.",
+    "A large instance is still a single point of failure.",
+    "An EIP does not protect against an AZ failure.",
+    "A backup, not availability."
+   ]
+  },
+  "saa-d2-004": {
+   "e": "Failover routing defines a primary and a secondary with a health check. When the primary is unhealthy, Route 53 returns the secondary. This is active-passive.",
+   "n": [
+    "Splits traffic between both Regions, not primary only.",
+    "Routes by latency, not by primary.",
+    "Correct.",
+    "Routes by the user's location."
+   ]
+  },
+  "saa-d2-005": {
+   "e": "Warm standby: a full copy that runs at reduced size and is scaled up when disaster strikes. RTO of minutes. Pilot light keeps only the core (usually the DB), and the rest is started only during a disaster.",
+   "n": [
+    "RTO of hours.",
+    "Pilot light: only data and core components run. The compute is off.",
+    "Correct: \"scaled-down but fully functional\".",
+    "Active/active: both Regions at full size and handling traffic. This is the most expensive."
+   ]
+  },
+  "saa-d2-006": {
+   "e": "CRR automatically copies new objects to a bucket in another Region. The condition: versioning enabled on both buckets. To also copy objects that already exist, use S3 Batch Replication.",
+   "n": [
+    "Correct.",
+    "Speeds up uploads, does not replicate.",
+    "Possible, but not automatic and continuous like CRR.",
+    "Lifecycle moves between storage classes, not between Regions."
+   ]
+  },
+  "saa-d2-007": {
+   "e": "DLQ: after maxReceiveCount failed attempts, the message moves to a separate queue. You can analyze it there and later return it to the queue (redrive).",
+   "n": [
+    "Only lengthens the time until the next attempt.",
+    "Correct.",
+    "FIFO only makes the blocking worse, because order is preserved.",
+    "Does not fix a malformed message."
+   ]
+  },
+  "saa-d2-008": {
+   "e": "Aurora Global Database replicates at the storage level with a lag of usually under a second, and lets you promote the secondary Region to primary in under a minute. When you see \"Cross-Region\" and \"RPO 1s\" with Aurora, this is the answer.",
+   "n": [
+    "Correct.",
+    "RPO and RTO of hours.",
+    "This is in the same Region, not cross-Region.",
+    "Possible, but more lag and more work."
+   ]
+  },
+  "saa-d2-009": {
+   "e": "EFS is managed NFS for Linux, accessible from several AZs at once and stores the data Regionally. When you see \"shared POSIX across AZs\", the answer is EFS.",
+   "n": [
+    "EBS Multi-Attach works only within one AZ, only with io1/io2, and needs a file system that supports it.",
+    "Correct.",
+    "Temporary and local to each instance.",
+    "S3 is object storage and not full POSIX."
+   ]
+  },
+  "saa-d2-010": {
+   "e": "SNS and SQS fan-out: SNS delivers a copy of each message to every subscribed queue, and each queue holds its service's messages until the service processes them, at its own pace and even after downtime.",
+   "n": [
+    "Correct. Each service gets its own copy in its own queue; the queue retains messages while the service is down and allows independent processing speed.",
+    "Wrong. In a single queue each message is consumed by only one consumer, so the three services would not all receive the same event.",
+    "Wrong. Synchronous calls are tightly coupled: if one service is down the call fails, with no buffer and no independent pace.",
+    "Wrong. S3 is not a messaging system: no delivery tracking, no visibility timeout or retries, and polling requires custom logic."
+   ]
+  },
+  "saa-d2-011": {
+   "e": "By default an ASG uses EC2 status checks, which only check that the instance itself is alive. With ELB health checks, an instance that the ALB marks as unhealthy will be replaced.",
+   "n": [
+    "Correct.",
+    "Adds instances, but does not replace the faulty ones.",
+    "Adds metrics, does not replace instances.",
+    "Spreads load between AZs, not health."
+   ]
+  },
+  "saa-d2-012": {
+   "e": "DynamoDB global tables are multi-Region and multi-active: you write in any Region, and the data replicates automatically.",
+   "n": [
+    "Correct.",
+    "A backup, not active-active.",
+    "Read replicas are read-only, and RDS is not NoSQL.",
+    "This is a cache, not a primary database."
+   ]
+  },
+  "saa-d2-013": {
+   "e": "Step Functions is a managed state machine: sequence, branching, retry and catch, and wait for callback for human approval (up to a year in a Standard workflow).",
+   "n": [
+    "Correct.",
+    "A queue, not orchestration.",
+    "Schedules invocations, does not manage a workflow.",
+    "Lambda is limited to 15 minutes, and this is also tight coupling."
+   ]
+  },
+  "saa-d2-014": {
+   "e": "AWS Backup centralizes backups of many services: backup plans, retention, copying across Regions and accounts (with Organizations), and Vault Lock for protection against deletion.",
+   "n": [
+    "Correct.",
+    "A lot of work and maintenance.",
+    "DLM handles only EBS snapshots and AMIs.",
+    "Only for S3."
+   ]
+  },
+  "saa-d2-015": {
+   "e": "For the application to be stateless, session state must live outside the instance, in a shared store such as ElastiCache (Redis) or DynamoDB. That way any instance can serve any user.",
+   "n": [
+    "Sticky sessions do not solve the problem when the instance is terminated.",
+    "Correct.",
+    "Cancels the benefit of scaling.",
+    "Deleted along with the instance."
+   ]
+  },
+  "saa-d2-016": {
+   "e": "Weighted routing splits traffic by weights, for example 90/10. Fits canary and blue/green at the DNS level.",
+   "n": [
+    "A single record with no control over percentages.",
+    "Correct.",
+    "Active-passive only.",
+    "Returns several random IPs, with no percentages."
+   ]
+  },
+  "saa-d3-001": {
+   "e": "When the same queries repeat and the data rarely changes, an in-memory cache takes load off the DB and gives sub-millisecond latency.",
+   "n": [
+    "Helps a little, but is expensive and does not solve the repetition.",
+    "Correct.",
+    "Multi-AZ is for availability. The standby does not serve reads.",
+    "Not suitable for relational queries."
+   ]
+  },
+  "saa-d3-002": {
+   "e": "CloudFront keeps content in edge locations close to users. For downloading static content, CloudFront is the answer. Transfer Acceleration mainly suits uploads.",
+   "n": [
+    "Mainly speeds up remote uploads (PUT).",
+    "Correct.",
+    "Expensive and complicated to manage.",
+    "Does not scale, and is expensive."
+   ]
+  },
+  "saa-d3-003": {
+   "e": "DAX is a managed cache for DynamoDB, API-compatible, with microsecond latency. You barely need to change code, only swap the client. When you see DynamoDB and \"microseconds\", the answer is DAX.",
+   "n": [
+    "Correct.",
+    "A GSI enables new query patterns, not microsecond speed.",
+    "Changes the pricing model, not the latency.",
+    "Requires writing caching logic yourself."
+   ]
+  },
+  "saa-d3-004": {
+   "e": "io2 (built on Block Express) delivers consistent average latency under 500 microseconds and up to 256,000 IOPS on a single volume. gp3 now supports up to 80,000 IOPS but only single-digit-millisecond latency, not consistent sub-millisecond. st1/sc1 are HDD volumes meant for sequential throughput, not IOPS.",
+   "n": [
+    "gp3 can reach the IOPS figure, but its latency is single-digit milliseconds, not consistent sub-millisecond.",
+    "Correct. io2 gives consistent sub-millisecond latency and very high IOPS on a single volume.",
+    "HDD for sequential throughput (big data, logs); it has low IOPS and higher latency and cannot be a boot volume.",
+    "Cold, cheap HDD for infrequent access, with very low IOPS."
+   ]
+  },
+  "saa-d3-005": {
+   "e": "Kinesis Data Streams allows several consumers on the same stream, retention (24 hours by default and up to 365 days) and replay. Firehose is meant to deliver data to a destination with no code.",
+   "n": [
+    "A message is deleted after it is consumed, and there is no replay.",
+    "Correct.",
+    "Firehose delivers data to destinations such as S3 and Redshift, with no replay and no custom multiple consumers.",
+    "No retention."
+   ]
+  },
+  "saa-d3-006": {
+   "e": "Global Accelerator gives 2 static anycast IPs, carries traffic over the AWS network and fails over in seconds. It supports TCP and UDP. When you see UDP and a static IP at global scale, this is the answer.",
+   "n": [
+    "CloudFront is for HTTP(S), not for a game's UDP.",
+    "Correct.",
+    "DNS failover depends on TTL, and there is no static IP.",
+    "An ALB is regional and handles only HTTP."
+   ]
+  },
+  "saa-d3-007": {
+   "e": "Athena runs SQL directly on S3, is serverless, and you pay by the amount of data scanned. Parquet makes queries cheaper. When you see \"ad hoc SQL on S3\", it is Athena.",
+   "n": [
+    "A data warehouse: suited to regular, complex queries, and there is infrastructure to manage.",
+    "Correct.",
+    "There is a cluster to manage.",
+    "Clumsy and not suited to these volumes."
+   ]
+  },
+  "saa-d3-008": {
+   "e": "A cluster placement group places instances physically close together in the same AZ, which gives the lowest latency. Spread separates them to isolate failures, and Partition suits Hadoop and Cassandra.",
+   "n": [
+    "Spreads across different hardware: good for resilience, bad for latency.",
+    "Splits into separate groups. Suited to large distributed systems.",
+    "Correct.",
+    "Increases latency."
+   ]
+  },
+  "saa-d3-009": {
+   "e": "Aurora Replicas share the same storage, and the reader endpoint balances load across the replicas. Move the reports there and writes are not affected.",
+   "n": [
+    "Correct.",
+    "Expensive, and there is still contention on the same instance.",
+    "Adds an ETL process.",
+    "A huge architectural change."
+   ]
+  },
+  "saa-d3-010": {
+   "e": "Multipart upload splits a file into parts that upload in parallel. A failed part is resent on its own, without starting over. Recommended above 100MB and required above 5GB.",
+   "n": [
+    "Correct.",
+    "There is no size limit for a bucket.",
+    "Adds an unnecessary step.",
+    "S3 Select filters data at read time."
+   ]
+  },
+  "saa-d3-011": {
+   "e": "RDS Proxy manages a connection pool and shares it across Lambda invocations. That prevents \"too many connections\". Bonus: faster failover.",
+   "n": [
+    "Unrelated to connections.",
+    "Correct.",
+    "Availability, not number of connections.",
+    "Makes the problem worse."
+   ]
+  },
+  "saa-d3-012": {
+   "e": "FSx for Lustre is built for HPC and ML: extremely fast and integrated with S3 (lazy load and export back). When you see HPC/ML with a file system and S3, the answer is FSx for Lustre.",
+   "n": [
+    "General purpose, and less fast for such workloads.",
+    "Correct.",
+    "SMB for Windows.",
+    "Archive."
+   ]
+  },
+  "saa-d3-013": {
+   "e": "API Gateway caching stores responses by TTL, so identical requests do not invoke Lambda.",
+   "n": [
+    "Correct.",
+    "Speeds up each invocation, but does not save invocations.",
+    "A GET is synchronous. A queue does not fit here.",
+    "Complicated and expensive."
+   ]
+  },
+  "saa-d3-014": {
+   "e": "When the load is predictable, scheduled scaling (or predictive scaling) raises capacity in advance, before the load arrives. Dynamic scaling reacts only after the load has already started.",
+   "n": [
+    "Correct.",
+    "Reacts late, because instances need 10 minutes.",
+    "Does not add capacity.",
+    "Does not solve the startup time."
+   ]
+  },
+  "saa-d4-001": {
+   "e": "When the access pattern is known in advance, a lifecycle with transitions between storage classes is the cheapest. Deep Archive is the cheapest for long retention, with a retrieval time of up to 12 hours.",
+   "n": [
+    "Expensive for long retention.",
+    "Correct.",
+    "Intelligent-Tiering suits an unknown pattern, and has a monitoring fee per object.",
+    "Much more expensive than S3."
+   ]
+  },
+  "saa-d4-002": {
+   "e": "Spot gives up to 90% off On-Demand, in exchange for the possibility that the instance is interrupted with a 2-minute warning. When the job \"can be interrupted\", the answer is Spot.",
+   "n": [
+    "The most expensive of the reasonable options.",
+    "Requires a 1- or 3-year commitment, which is pointless for two hours at night.",
+    "Correct.",
+    "Very expensive. Meant for licensing and compliance."
+   ]
+  },
+  "saa-d4-003": {
+   "e": "Compute Savings Plans apply to EC2 (any family and any Region), Fargate and Lambda. This is the most flexible arrangement among the commitment types.",
+   "n": [
+    "Locked to a family and Region, and does not apply to Fargate or Lambda.",
+    "Flexible within EC2, but does not apply to Fargate or Lambda.",
+    "Correct.",
+    "Locked to an instance family and Region."
+   ]
+  },
+  "saa-d4-004": {
+   "e": "Gateway endpoints for S3 and DynamoDB are free and take this traffic off the NAT gateway, which charges per GB.",
+   "n": [
+    "Saves a little, but requires management and hurts availability.",
+    "Correct.",
+    "Hurts security.",
+    "Adds cost."
+   ]
+  },
+  "saa-d4-005": {
+   "e": "Intelligent-Tiering automatically moves objects between access tiers based on actual usage, with no performance impact and no retrieval fees (only a small per-object monitoring and automation fee). When you see \"unpredictable access\", this is the answer.",
+   "n": [
+    "Has a per-GB retrieval fee and a 30-day minimum duration, and does not move objects back automatically; suits data known to be rarely accessed.",
+    "Stored in a single AZ (less resilient), has a retrieval fee and a 30-day minimum, and does no automatic optimization.",
+    "Correct: automatically monitors access patterns and moves objects between tiers with no retrieval fees and no performance impact.",
+    "Slow (minutes to hours) and paid retrieval that requires a restore; violates the 'no performance impact' requirement."
+   ]
+  },
+  "saa-d4-006": {
+   "e": "With few, short requests, Lambda charges only for the number of requests and actual run time. A few hundred requests a day will probably fit in the Lambda free tier. An instance that runs 24/7 pays for idle time too.",
+   "n": [
+    "Correct: pay only for usage, nothing for idle time, and no servers to manage.",
+    "A Reserved Instance lowers the hourly rate, but you still pay for an instance running all day with almost no load.",
+    "A larger instance costs more, and burstable credits do not fix paying for idle time.",
+    "A minimum of 2 instances doubles the fixed cost with no benefit for such a tiny load."
+   ]
+  },
+  "saa-d4-007": {
+   "e": "Compute Optimizer analyzes CloudWatch metrics and recommends the right size for EC2, ASG, EBS, Lambda and ECS on Fargate.",
+   "n": [
+    "Correct.",
+    "Alerts on budget overruns, does not recommend a size.",
+    "An estimate up front, not an analysis of actual usage.",
+    "Security vulnerabilities."
+   ]
+  },
+  "saa-d4-008": {
+   "e": "On-demand suits unpredictable load: you pay per request, with no capacity planning. Provisioned with auto scaling is cheaper when the load is predictable and steady.",
+   "n": [
+    "Reacts slowly to sharp spikes, and you pay for the minimum.",
+    "Correct.",
+    "Requires a commitment, which is bad for unpredictable load.",
+    "Wasteful most of the time."
+   ]
+  },
+  "saa-d4-009": {
+   "e": "Tape Gateway presents a virtual tape library (VTL) to the existing backup software, and moves the tapes to cheap archive in Glacier.",
+   "n": [
+    "Correct.",
+    "EFS is expensive, and the backup software expects tapes.",
+    "SMB, not VTL.",
+    "Manual and slow."
+   ]
+  },
+  "saa-d4-010": {
+   "e": "One Zone-IA is about 20% cheaper than Standard-IA, but keeps the data in one AZ. This suits data that can be recreated and is accessed infrequently.",
+   "n": [
+    "Expensive for infrequent access.",
+    "More expensive for no reason, because the images can be regenerated.",
+    "Correct.",
+    "Retrieval of hours does not suit images shown on a website."
+   ]
+  },
+  "saa-d4-011": {
+   "e": "Data transfer from S3 to CloudFront is free. CloudFront's internet egress rate is usually cheaper, and caching reduces the number of requests to the origin.",
+   "n": [
+    "Correct.",
+    "Shifts the cost to users, and does not suit a public site.",
+    "Expensive and does not scale.",
+    "Adds cost."
+   ]
+  },
+  "saa-d4-012": {
+   "e": "The classic pattern: a commitment (RI or Savings Plan) on the constant baseline, and Spot for peaks using an ASG mixed instances policy. That gives maximum savings with stability.",
+   "n": [
+    "Expensive.",
+    "Correct.",
+    "You pay for 16 instances that are mostly unused.",
+    "Risky for the baseline, because Spot can run out all at once."
+   ]
+  },
+  "saa-d1-019": {
+   "e": "Log file integrity validation creates signed digest files, which let you verify that a log file was not modified or deleted. An organization trail covers every account, and keeping the logs in a separate archive account makes deletion harder.",
+   "n": [
+    "Correct.",
+    "Versioning helps recover from deletion, but does not prove a file was not modified.",
+    "Retention does not prove file integrity.",
+    "Config records configuration, not API activity."
+   ]
+  },
+  "saa-d1-020": {
+   "e": "A network ACL supports explicit deny rules and applies to the whole subnet. A security group only has allow rules.",
+   "n": [
+    "A security group has no deny rules, only allow rules.",
+    "Correct: a NACL supports deny rules.",
+    "Blocks the legitimate traffic as well, not only the malicious traffic.",
+    "IAM controls API calls, not network traffic."
+   ]
+  },
+  "saa-d1-021": {
+   "e": "A snapshot encrypted with an AWS managed key cannot be shared, because you cannot edit that key's policy. Copy it with a customer managed key, grant the other account access to the key, and then share it.",
+   "n": [
+    "Without access to the key the other account cannot decrypt it, and you cannot grant cross-account access to an AWS managed key.",
+    "Correct.",
+    "Exposes the data to everyone, and an encrypted snapshot cannot be made public.",
+    "Removes the encryption and violates the requirement."
+   ]
+  },
+  "saa-d1-022": {
+   "e": "Block Public Access at the account level overrides any policy or ACL that tries to open public access. To make sure nobody turns it off, block that action with an SCP.",
+   "n": [
+    "Correct.",
+    "A manual process, not enforcement.",
+    "Versioning is unrelated to public access.",
+    "Logs detect after the fact and do not prevent."
+   ]
+  },
+  "saa-d1-023": {
+   "e": "A permissions boundary sets a ceiling on what a role can get, even if the attached policy is broader. That lets you delegate role creation without privilege escalation.",
+   "n": [
+    "Full permissions allow escalation, and CloudTrail only records.",
+    "Correct.",
+    "Does not scale and creates a bottleneck.",
+    "A bucket policy does not control role creation."
+   ]
+  },
+  "saa-d1-024": {
+   "e": "Shield Standard is included for free for everyone. Shield Advanced adds extended protection, access to the Shield Response Team (SRT, formerly called the DRT), and cost protection (service credits) for spikes caused by an attack. SRT access also requires a Business or Enterprise Support plan.",
+   "n": [
+    "Standard is basic and free: no SRT access and no cost protection.",
+    "Correct: provides extended DDoS protection, SRT access and service credits for DDoS-related bill spikes.",
+    "A NACL filters by address/port at the subnet level and cannot handle large-scale DDoS.",
+    "GuardDuty detects threats but does not protect against DDoS, and has no SRT or cost protection."
+   ]
+  },
+  "saa-d1-025": {
+   "e": "Inspector continuously scans EC2 instances, ECR images and Lambda functions for known software vulnerabilities (CVEs).",
+   "n": [
+    "Macie looks for sensitive data in S3.",
+    "Correct.",
+    "GuardDuty detects suspicious activity, it does not scan for software vulnerabilities.",
+    "Detective helps investigate security events."
+   ]
+  },
+  "saa-d1-026": {
+   "e": "A VPC endpoint has its own endpoint policy, which limits which resources can be reached through it. That also blocks buckets in other accounts (preventing data exfiltration).",
+   "n": [
+    "Correct.",
+    "A security group filters by address and port, not by bucket.",
+    "A NAT sends traffic out through the internet and does not restrict it.",
+    "Unrelated."
+   ]
+  },
+  "saa-d1-027": {
+   "e": "A presigned URL gives temporary access to one specific object, for the validity period you set, with the permissions of whoever created it.",
+   "n": [
+    "Exposes the whole bucket to everyone.",
+    "Correct.",
+    "Long-lived keys are an anti-pattern.",
+    "Unrelated to access."
+   ]
+  },
+  "saa-d1-028": {
+   "e": "Encryption at rest (KMS) and TLS in transit are two separate settings. In PostgreSQL you set rds.force_ssl=1 in the parameter group, and a connection without SSL is rejected.",
+   "n": [
+    "Correct.",
+    "Multi-AZ is for availability.",
+    "KMS encrypts data at rest, it does not force TLS in transit.",
+    "A private subnet does not enforce encryption."
+   ]
+  },
+  "saa-d1-029": {
+   "e": "Site-to-Site VPN encrypts (IPsec) over the internet and is set up in minutes to hours. Direct Connect takes weeks to months to set up and is not encrypted by default.",
+   "n": [
+    "Takes a long time to set up, is expensive, and is not encrypted by default.",
+    "Correct.",
+    "A device for moving data, not a network connection.",
+    "Peering connects VPCs, not an on-premises network."
+   ]
+  },
+  "saa-d1-030": {
+   "e": "An IAM role through an instance profile gives temporary credentials that rotate automatically, with no keys to manage.",
+   "n": [
+    "Long-lived keys on disk are a risk.",
+    "Correct.",
+    "Keys in code get exposed in the repository.",
+    "Exposes the data to everyone."
+   ]
+  },
+  "saa-d2-017": {
+   "e": "A cross-Region read replica replicates asynchronously, usually with a lag of seconds to minutes, and can be promoted to a standalone instance during a disaster.",
+   "n": [
+    "Correct.",
+    "Multi-AZ stays in the same Region and does not protect against a Region failure.",
+    "An RPO of days.",
+    "A lot of maintenance, and less reliable."
+   ]
+  },
+  "saa-d2-018": {
+   "e": "A VPN over the internet is a cheap, quick-to-deploy backup for Direct Connect. For maximum resilience you add a second Direct Connect connection at a different location, but that costs more.",
+   "n": [
+    "The same location is still a single point of failure, and costs more.",
+    "Correct.",
+    "Cables and locations do fail.",
+    "Does not connect an on-premises network."
+   ]
+  },
+  "saa-d2-019": {
+   "e": "Latency routing sends the user to the Region with the lowest latency, and a health check removes an unhealthy Region from the answers.",
+   "n": [
+    "Correct.",
+    "Based on the user's location, not actual latency.",
+    "Returns both records with no regard for health or latency.",
+    "Sends all traffic to one side, which is active-passive."
+   ]
+  },
+  "saa-d2-020": {
+   "e": "FIFO preserves order within each message group and prevents duplicates (deduplication). When the group ID is the customer ID, different customers can be processed in parallel.",
+   "n": [
+    "Order is not guaranteed, and duplicates can occur.",
+    "Correct.",
+    "An SNS standard topic does not guarantee order.",
+    "Firehose delivers data to a destination, it does not process messages in order."
+   ]
+  },
+  "saa-d2-021": {
+   "e": "The deregistration delay lets in-flight requests finish before the instance is removed from the target group. The default is 300 seconds.",
+   "n": [
+    "Correct.",
+    "Without health checks traffic will also reach faulty instances.",
+    "Unrelated.",
+    "Spreads load across AZs, and does not fix cut-off requests."
+   ]
+  },
+  "saa-d2-022": {
+   "e": "PITR lets you restore a table to any second within the recovery window (up to 35 days), but only if it was enabled beforehand - it is off by default. The restore always creates a new table.",
+   "n": [
+    "Correct. PITR was enabled in advance, so the table can be restored to the point 4 hours ago, into a new table.",
+    "Streams retains changes for 24 hours, but it is not a table restore mechanism.",
+    "DAX is only a cache and has nothing to do with backup or restore.",
+    "Global tables replicates deletions to the other Regions too, so it does not protect against accidental deletes."
+   ]
+  },
+  "saa-d2-023": {
+   "e": "EventBridge receives events from AWS services (such as an EC2 state change) and triggers targets like Lambda, with no server and no polling.",
+   "n": [
+    "Correct.",
+    "Polling is wasteful and needs infrastructure.",
+    "Nothing sends messages to the SQS queue.",
+    "Logs are not state events."
+   ]
+  },
+  "saa-d2-024": {
+   "e": "Versioning keeps earlier versions. A delete creates a delete marker, and overwriting a file creates a new version, so you can restore an earlier one.",
+   "n": [
+    "Correct.",
+    "Speeds up uploads.",
+    "Shifts the data transfer cost to the requester.",
+    "Filters data at read time."
+   ]
+  },
+  "saa-d2-025": {
+   "e": "A lifecycle hook holds the instance in the Terminating:Wait state, so a script can run (through EventBridge and Systems Manager or Lambda) before it shuts down.",
+   "n": [
+    "Correct.",
+    "A cooldown controls the time between scaling actions, it does not delay an instance shutdown.",
+    "Deleted together with the instance.",
+    "Decides when to scale, does not delay shutdown."
+   ]
+  },
+  "saa-d2-026": {
+   "e": "With dynamic port mapping, ECS assigns a random port to each container and registers it in the ALB's target group. You can run several copies of the same service on the same instance.",
+   "n": [
+    "Correct.",
+    "A static IP is not the requirement here.",
+    "Wastes resources.",
+    "DNS does not know about ports."
+   ]
+  },
+  "saa-d3-015": {
+   "e": "An NLB works at layer 4 (TCP/UDP/TLS), handles millions of requests per second with very low latency, and provides a static IP per enabled AZ (with an optional Elastic IP per subnet).",
+   "n": [
+    "An ALB works at layer 7 (HTTP/HTTPS) and does not provide a static IP per AZ; it is a poorer fit for raw TCP load.",
+    "Correct: layer 4, millions of requests per second, low latency, and a static IP / Elastic IP per AZ.",
+    "A GWLB distributes traffic to security appliances (layer 3), not application TCP traffic.",
+    "Classic is an older generation without Elastic IP per AZ or the NLB scaling profile; AWS recommends migrating away from it."
+   ]
+  },
+  "saa-d3-016": {
+   "e": "Instance store is a disk physically attached to the host, ideal for caches and temporary data, with very low latency and high IOPS. Its cost is included in the instance price at no extra charge, and the data is erased when the instance stops or is terminated.",
+   "n": [
+    "Correct: local NVMe disk for temporary data, excellent latency and IOPS at no extra cost; data is lost on stop, which is acceptable here.",
+    "EBS gp3 is network-attached storage billed separately, with higher latency than a local disk; it is meant for durable data.",
+    "EFS is a network file system with higher latency, billed per GB, and not meant as a local cache.",
+    "S3 is object storage with tens of milliseconds of latency and separate cost; not suited to a fast cache layer."
+   ]
+  },
+  "saa-d3-017": {
+   "e": "Transfer Acceleration routes the upload to the nearest CloudFront edge location and from there over the AWS backbone to the bucket. You enable it as a bucket setting and use the bucket-name.s3-accelerate.amazonaws.com endpoint. (The bucket name must be DNS-compliant with no periods.)",
+   "n": [
+    "Correct: one bucket setting plus an endpoint change, no re-architecture, and uploads from remote offices are accelerated.",
+    "Complicated: requires managing multiple buckets and merging data, not \"minimal changes\".",
+    "CloudFront mainly speeds up downloads (caching); the problem here is uploads.",
+    "A bucket needs no resizing (there is no bucket size to configure); the problem is network distance, not capacity."
+   ]
+  },
+  "saa-d3-018": {
+   "e": "Redshift is a managed petabyte-scale data warehouse, columnar with massively parallel processing, with high SQL performance and BI tool integration.",
+   "n": [
+    "RDS for MySQL is an OLTP database; not suited to complex analytics over petabytes.",
+    "Correct: a columnar MPP data warehouse for analytical SQL over huge volumes and BI dashboards.",
+    "DynamoDB is NoSQL for key-based access; it does not support complex analytical SQL with joins and aggregations.",
+    "ElastiCache is an in-memory cache, not an analytical data store."
+   ]
+  },
+  "saa-d3-019": {
+   "e": "Glue is a serverless ETL service. The crawler discovers the schema automatically and stores it in the Data Catalog, ETL jobs clean and transform the data, and Athena uses the Data Catalog for queries.",
+   "n": [
+    "Correct: serverless, a crawler for automatic schema discovery, ETL jobs, and direct Athena integration via the Data Catalog.",
+    "A 24/7 EMR cluster must be managed and paid for continuously, is not serverless, and has no built-in automatic schema discovery.",
+    "A from-scratch Lambda requires code for cleaning, transformation and schema discovery, within runtime limits; no advantage.",
+    "Redshift is a data warehouse, not an ETL/schema-discovery tool for raw CSV files; it requires loading and cluster cost."
+   ]
+  },
+  "saa-d3-020": {
+   "e": "A cold start happens when a new execution environment is created. Provisioned concurrency keeps pre-initialized environments ready (on a version or alias, not $LATEST), so even the first requests get consistently low latency.",
+   "n": [
+    "Correct: pre-initialized environments remove cold starts and give consistent latency (at extra cost).",
+    "The timeout sets how long the function may run and does not affect environment initialization time.",
+    "API Gateway has no \"larger stage\"; the stage does not affect Lambda cold starts.",
+    "Moving to a private (VPC) subnet does not shorten cold starts and has historically added delay; it does not fix the problem."
+   ]
+  },
+  "saa-d3-021": {
+   "e": "Redis OSS supports data structures such as sorted sets (ideal for leaderboards), replication, and Multi-AZ with automatic failover. Memcached is simpler, with no sorted sets and no replication. (ElastiCache for Valkey now offers the same capabilities.)",
+   "n": [
+    "Memcached supports only simple data types, with no sorted sets and no replication, so data is lost on node failure.",
+    "Correct: sorted sets for real-time ranking, plus replication and Multi-AZ with automatic failover to survive node failures.",
+    "DAX is a cache for DynamoDB only, not a general cache engine with sorted sets.",
+    "CloudFront is a CDN for content, not an application cache for player rankings."
+   ]
+  },
+  "saa-d3-022": {
+   "e": "FSx for Windows File Server is a fully managed Windows-based file server with SMB, Active Directory integration and NTFS ACL permissions.",
+   "n": [
+    "EFS is NFS for Linux; it does not support SMB or Windows Active Directory authentication.",
+    "Correct: SMB, Active Directory authentication and NTFS permissions as a fully managed service for migrating file servers.",
+    "S3 is object storage (API access), not an SMB share with AD.",
+    "FSx for Lustre is a file system for HPC and Linux, with no SMB."
+   ]
+  },
+  "saa-d3-023": {
+   "e": "Amazon Data Firehose (formerly Kinesis Data Firehose) delivers streaming data to destinations such as S3, Redshift and OpenSearch with buffering/batching, compression and transformation, with no servers or code to manage.",
+   "n": [
+    "Correct: a fully managed service that delivers to S3 in near real time with batching and compression, with no code or management.",
+    "Kinesis Data Streams requires you to write and run your own consumers (code and servers/Lambda) and manage shards; not \"no custom code\".",
+    "SQS with Lambda requires code, has no built-in batching/compression to S3, and is more operational.",
+    "Snowball Edge is physical (batch) data transfer, not continuous streaming."
+   ]
+  },
+  "saa-d3-024": {
+   "e": "An edge-optimized endpoint routes requests through CloudFront edge locations (POPs), so the TLS connection terminates close to the client and the rest of the path uses the AWS network. It is the default endpoint type for REST APIs.",
+   "n": [
+    "Correct: routing through CloudFront POPs cuts latency for geographically distributed clients without building extra infrastructure.",
+    "A private API is reachable only from inside a VPC via an interface endpoint, so it does not suit public global customers.",
+    "Lambda memory affects function execution time, not network latency for distant clients.",
+    "Deploying EC2 in every Region is complex and costly, not the simplest way."
+   ]
+  },
+  "saa-d4-013": {
+   "e": "Glacier Instant Retrieval is cheap for data that is rarely accessed (once a quarter), with millisecond retrieval. Flexible and Deep Archive need minutes to hours.",
+   "n": [
+    "More expensive to store, and meant for frequent access.",
+    "Correct.",
+    "Retrieval takes hours.",
+    "Retrieval takes minutes to hours, not milliseconds."
+   ]
+  },
+  "saa-d4-014": {
+   "e": "80 TB over a shared 1 Gbps link takes weeks and hurts production traffic. Snowball Edge moves the data physically by carrier without using the company's bandwidth, so it is the classic answer for a one-time transfer like this. Note: current docs say Snowball Edge is no longer available to new customers (AWS points to DataSync or Data Transfer Terminal), but it remains the expected exam answer.",
+   "n": [
+    "Takes weeks and hurts the shared production network.",
+    "Correct: the data moves physically without using the company's bandwidth.",
+    "Setup takes weeks to months and is very expensive for a one-time transfer.",
+    "Still goes over the internet and adds no bandwidth; a VPN is even slower."
+   ]
+  },
+  "saa-d4-015": {
+   "e": "Cost Explorer shows historical costs by service, account and tag, and gives a forecast.",
+   "n": [
+    "Correct.",
+    "Recommends resource sizes, does not analyze bills.",
+    "Monitors metrics, not costs.",
+    "Tracks configuration."
+   ]
+  },
+  "saa-d4-016": {
+   "e": "The Standard-IA table class lowers storage cost (by up to about 60%) and makes reads and writes slightly more expensive. It suits tables where storage is most of the cost.",
+   "n": [
+    "Correct.",
+    "A big architectural change, and not necessarily cheaper.",
+    "Adds cost.",
+    "Does not lower storage cost."
+   ]
+  },
+  "saa-d4-017": {
+   "e": "Lambda on arm64 (Graviton2) costs less per millisecond, and usually gives better price-performance. Changing the architecture setting is usually enough.",
+   "n": [
+    "Correct.",
+    "Raises the cost, because billing grows with memory.",
+    "Usually more expensive for intermittent workloads.",
+    "Stops the application."
+   ]
+  },
+  "saa-d4-018": {
+   "e": "gp3 is about 20% cheaper per GB than gp2 and provides a 3,000 IOPS baseline, with the option to raise IOPS and throughput independently of size. You can migrate without downtime (Elastic Volumes).",
+   "n": [
+    "Correct.",
+    "Much more expensive, meant for extremely high IOPS.",
+    "Cold, slow HDD.",
+    "Temporary, and requires an architecture change."
+   ]
+  },
+  "saa-d4-019": {
+   "e": "Parts of an incomplete multipart upload stay in the bucket and are billed. A lifecycle rule can delete them automatically after a number of days.",
+   "n": [
+    "Correct.",
+    "Versioning adds cost.",
+    "Does not delete the parts.",
+    "Unrelated to the cost of the parts."
+   ]
+  },
+  "saa-d4-020": {
+   "e": "When an RDS instance is stopped you do not pay for compute hours, only for storage. It can be stopped for up to 7 consecutive days, after which it restarts automatically. You can schedule the stop and start with Lambda or Systems Manager.",
+   "n": [
+    "Correct.",
+    "Doubles the cost.",
+    "Increases the cost.",
+    "Increases the cost, and does not reduce usage."
+   ]
+  }
+ }
 }

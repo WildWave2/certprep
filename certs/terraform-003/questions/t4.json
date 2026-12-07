@@ -1,17 +1,382 @@
 [
-{"id": "tf-t4-001", "d": "t4", "s": ["Modules", "Outputs"], "q": "How does a child module expose a value to the calling module?", "o": ["With an output block in the child module", "With a variable block in the child module", "With a locals block only", "With a provider block"], "a": [0], "e": "ה-outputs של מודול נגישים כ-module.<name>.<output>. variables משמשים להעברת קלט פנימה.", "n": ["נכון.", "variables מקבלים ערכים פנימה.", "פנימי למודול.", "לא קשור."]},
-{"id": "tf-t4-002", "d": "t4", "s": ["Modules"], "q": "Which sources can a module block use?", "o": ["The Terraform Registry, Git, other VCS, local paths and more", "Only local paths", "Only HCP Terraform", "Only S3"], "a": [0], "e": "מודולים יכולים להגיע מ-registry ציבורי או פרטי, Git, Mercurial, HTTP, S3, GCS או נתיב מקומי.", "n": ["נכון.", "יש עוד מקורות.", "יש עוד מקורות.", "יש עוד מקורות."]},
-{"id": "tf-t4-003", "d": "t4", "s": ["Modules"], "q": "How do you pin a module from the Terraform Registry to a version range?", "o": ["Use the version argument in the module block, for example version = \"~> 5.0\"", "Add it to the state file", "Run terraform fmt", "Add it to an output block"], "a": [0], "e": "הארגומנט version מוגבל למודולים ממקור registry. למקורות Git משתמשים ב-ref.", "n": ["נכון.", "לא קשור.", "פורמט בלבד.", "לא קשור."]},
-{"id": "tf-t4-004", "d": "t4", "s": ["Modules"], "q": "When is a local module source such as ./modules/network appropriate?", "o": ["To split a configuration into reusable components within the same repository", "Only with HCP Terraform", "Only for providers", "It does not exist"], "a": [0], "e": "מקור מקומי מאפשר לארגן קוד לרכיבים בתוך אותו repository בלי לפרסם אותם.", "n": ["נכון.", "אינו תלוי ב-HCP.", "מיועד למודולים.", "קיים."]},
-{"id": "tf-t4-005", "d": "t4", "s": ["Modules", "Variables"], "q": "A child module declares a variable without a default value. What happens if the module block does not set it?", "o": ["Terraform reports an error for the missing required argument", "Terraform uses null silently", "Terraform asks nothing and skips the module", "Terraform picks a random value"], "a": [0], "e": "משתנה ללא default הוא חובה. בקריאה למודול חייבים להעביר אותו, אחרת plan נכשל.", "n": ["נכון.", "לא קורה.", "לא קורה.", "לא קורה."]},
-{"id": "tf-t4-006", "d": "t4", "s": ["Modules"], "q": "What is the root module?", "o": ["The set of .tf files in the working directory where Terraform commands are run", "The first module published to the registry", "A module with no resources", "The module that stores state"], "a": [0], "e": "ה-root module הוא הקונפיגורציה בתיקיית העבודה, והוא קורא למודולי הילד.", "n": ["נכון.", "לא קשור.", "לא קשור.", "State אינו שייך למודול ספציפי."]},
-{"id": "tf-t4-007", "d": "t4", "s": ["Modules", "Terraform CLI"], "q": "After adding a new module block, which command downloads the module source?", "o": ["terraform init (or terraform get)", "terraform validate", "terraform fmt", "terraform output"], "a": [0], "e": "init מוריד מודולים ל-.terraform/modules. terraform get מוריד רק מודולים.", "n": ["נכון.", "בודק בלבד.", "פורמט.", "מציג outputs."]},
-{"id": "tf-t4-008", "d": "t4", "s": ["Modules"], "q": "You want to create the same module several times from a map of configurations. What can you use on the module block?", "o": ["for_each (or count)", "dynamic", "moved", "lifecycle"], "a": [0], "e": "מגרסה 0.13 אפשר להשתמש ב-count וב-for_each גם על module blocks.", "n": ["נכון.", "משמש בתוך resource.", "מתעד שינוי כתובת.", "בלוק של resource."]},
-{"id": "tf-t4-009", "d": "t4", "s": ["Modules", "Providers"], "q": "How does a root module pass a non-default provider configuration to a child module?", "o": ["With the providers argument in the module block", "With the provider alias inside the child only", "It cannot", "With an output"], "a": [0], "e": "ארגומנט providers במודול מעביר הגדרות provider (למשל alias) למודול הילד.", "n": ["נכון.", "הילד לא רואה alias של האב.", "אפשרי.", "outputs לא מעבירים providers."]},
-{"id": "tf-t4-010", "d": "t4", "s": ["Modules"], "q": "What is the correct source address format for a public registry module?", "o": ["<NAMESPACE>/<NAME>/<PROVIDER>, for example terraform-aws-modules/vpc/aws", "<PROVIDER>:<NAME>", "registry://<NAME>", "https://<NAME>.tf"], "a": [0], "e": "כתובת מודול ב-registry היא namespace/name/provider.", "n": ["נכון.", "פורמט לא תקין.", "פורמט לא תקין.", "פורמט לא תקין."]},
-{"id": "tf-t4-011", "d": "t4", "s": ["Modules"], "q": "A child module needs the ID of a resource created in the root module. How should it get it?", "o": ["Through an input variable passed from the root module", "By referencing the resource directly by address", "By reading the parent's state file", "It happens automatically"], "a": [0], "e": "מודול ילד לא רואה ישירות משאבים של הקורא. כל מידע עובר דרך input variables.", "n": ["נכון.", "אינו אפשרי.", "אינו מומלץ ואינו נתמך.", "לא קורה אוטומטית."]},
-{"id": "tf-t4-012", "d": "t4", "s": ["Modules"], "q": "To publish a module to the public Terraform Registry from GitHub, what naming convention must the repository follow?", "o": ["terraform-<PROVIDER>-<NAME>, with semantic version tags such as v1.2.0", "<NAME>-module", "any name, with no tags", "module-<PROVIDER>"], "a": [0], "e": "ה-registry דורש repository בשם terraform-<PROVIDER>-<NAME> ותגיות גרסה בפורמט semver.", "n": ["נכון.", "שם לא תקין.", "חסרות תגיות.", "שם לא תקין."]},
-{"id": "tf-t4-013", "d": "t4", "s": ["Modules"], "q": "How do you pin a module sourced from Git to a specific release?", "o": ["Append ?ref=v1.2.0 to the Git source URL", "Use the version argument", "Rename the directory", "Use depends_on"], "a": [0], "e": "במקורות Git מציינים ref (תג, branch או commit) בכתובת ה-source. version עובד רק ל-registry.", "n": ["נכון.", "לא נתמך ל-Git.", "לא קשור.", "לא קשור."]},
-{"id": "tf-t4-014", "d": "t4", "s": ["Modules", "Providers"], "q": "What is the recommended practice for provider configuration in reusable child modules?", "o": ["Declare required_providers but let the root module configure the providers", "Hard-code credentials in each module", "Define provider blocks with credentials in every module", "Avoid providers entirely"], "a": [0], "e": "מודולים לשימוש חוזר מצהירים על required_providers אך לא על הגדרות provider, כדי שהקורא יקבע הגדרות כמו Region ואימות.", "n": ["נכון.", "סודות בקוד.", "מקשה על שימוש חוזר.", "מודולים צריכים providers."]},
-{"id": "tf-t4-015", "d": "t4", "s": ["Modules"], "q": "Which is a benefit of using modules?", "o": ["Reuse, consistency and encapsulation of configuration", "They remove the need for state", "They make all resources free", "They avoid planning"], "a": [0], "e": "מודולים מאפשרים שימוש חוזר, סטנדרטיזציה והסתרת פרטים מאחורי interface של variables ו-outputs.", "n": ["נכון.", "עדיין צריך state.", "לא נכון.", "עדיין יש plan."]}
+ {
+  "id": "tf-t4-001",
+  "d": "t4",
+  "s": [
+   "Modules",
+   "Outputs"
+  ],
+  "q": "How does a child module expose a value to the calling module?",
+  "o": [
+   "With an output block in the child module",
+   "With a variable block in the child module",
+   "With a locals block only",
+   "With a provider block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ה-outputs של מודול נגישים כ-module.<name>.<output>. variables משמשים להעברת קלט פנימה.",
+  "n": [
+   "נכון.",
+   "variables מקבלים ערכים פנימה.",
+   "פנימי למודול.",
+   "לא קשור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/output"
+ },
+ {
+  "id": "tf-t4-002",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "Which sources can a module block use?",
+  "o": [
+   "The Terraform Registry, Git, other VCS, local paths and more",
+   "Only local paths",
+   "Only HCP Terraform",
+   "Only S3"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מודולים יכולים להגיע מ-registry ציבורי או פרטי, Git, Mercurial, HTTP, S3, GCS או נתיב מקומי.",
+  "n": [
+   "נכון.",
+   "יש עוד מקורות.",
+   "יש עוד מקורות.",
+   "יש עוד מקורות."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/sources"
+ },
+ {
+  "id": "tf-t4-003",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "How do you pin a module from the Terraform Registry to a version range?",
+  "o": [
+   "Use the version argument in the module block, for example version = \"~> 5.0\"",
+   "Add it to the state file",
+   "Run terraform fmt",
+   "Add it to an output block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "הארגומנט version מוגבל למודולים ממקור registry. למקורות Git משתמשים ב-ref.",
+  "n": [
+   "נכון.",
+   "לא קשור.",
+   "פורמט בלבד.",
+   "לא קשור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/module"
+ },
+ {
+  "id": "tf-t4-004",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "When is a local module source such as ./modules/network appropriate?",
+  "o": [
+   "To split a configuration into reusable components within the same repository",
+   "Only with HCP Terraform",
+   "Only for providers",
+   "It does not exist"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מקור מקומי מאפשר לארגן קוד לרכיבים בתוך אותו repository בלי לפרסם אותם.",
+  "n": [
+   "נכון.",
+   "אינו תלוי ב-HCP.",
+   "מיועד למודולים.",
+   "קיים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop"
+ },
+ {
+  "id": "tf-t4-005",
+  "d": "t4",
+  "s": [
+   "Modules",
+   "Variables"
+  ],
+  "q": "A child module declares a variable without a default value. What happens if the module block does not set it?",
+  "o": [
+   "Terraform reports an error for the missing required argument",
+   "Terraform uses null silently",
+   "Terraform asks nothing and skips the module",
+   "Terraform picks a random value"
+  ],
+  "a": [
+   0
+  ],
+  "e": "משתנה ללא default הוא חובה. בקריאה למודול חייבים להעביר אותו, אחרת plan נכשל.",
+  "n": [
+   "נכון.",
+   "לא קורה.",
+   "לא קורה.",
+   "לא קורה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/variable"
+ },
+ {
+  "id": "tf-t4-006",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "What is the root module?",
+  "o": [
+   "The set of .tf files in the working directory where Terraform commands are run",
+   "The first module published to the registry",
+   "A module with no resources",
+   "The module that stores state"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ה-root module הוא הקונפיגורציה בתיקיית העבודה, והוא קורא למודולי הילד.",
+  "n": [
+   "נכון.",
+   "לא קשור.",
+   "לא קשור.",
+   "State אינו שייך למודול ספציפי."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules"
+ },
+ {
+  "id": "tf-t4-007",
+  "d": "t4",
+  "s": [
+   "Modules",
+   "Terraform CLI"
+  ],
+  "q": "After adding a new module block, which command downloads the module source?",
+  "o": [
+   "terraform init (or terraform get)",
+   "terraform validate",
+   "terraform fmt",
+   "terraform output"
+  ],
+  "a": [
+   0
+  ],
+  "e": "init מוריד מודולים ל-.terraform/modules. terraform get מוריד רק מודולים.",
+  "n": [
+   "נכון.",
+   "בודק בלבד.",
+   "פורמט.",
+   "מציג outputs."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
+ },
+ {
+  "id": "tf-t4-008",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "You want to create the same module several times from a map of configurations. What can you use on the module block?",
+  "o": [
+   "for_each (or count)",
+   "dynamic",
+   "moved",
+   "lifecycle"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מגרסה 0.13 אפשר להשתמש ב-count וב-for_each גם על module blocks.",
+  "n": [
+   "נכון.",
+   "משמש בתוך resource.",
+   "מתעד שינוי כתובת.",
+   "בלוק של resource."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/for_each"
+ },
+ {
+  "id": "tf-t4-009",
+  "d": "t4",
+  "s": [
+   "Modules",
+   "Providers"
+  ],
+  "q": "How does a root module pass a non-default provider configuration to a child module?",
+  "o": [
+   "With the providers argument in the module block",
+   "With the provider alias inside the child only",
+   "It cannot",
+   "With an output"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ארגומנט providers במודול מעביר הגדרות provider (למשל alias) למודול הילד.",
+  "n": [
+   "נכון.",
+   "הילד לא רואה alias של האב.",
+   "אפשרי.",
+   "outputs לא מעבירים providers."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/providers"
+ },
+ {
+  "id": "tf-t4-010",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "What is the correct source address format for a public registry module?",
+  "o": [
+   "<NAMESPACE>/<NAME>/<PROVIDER>, for example terraform-aws-modules/vpc/aws",
+   "<PROVIDER>:<NAME>",
+   "registry://<NAME>",
+   "https://<NAME>.tf"
+  ],
+  "a": [
+   0
+  ],
+  "e": "כתובת מודול ב-registry היא namespace/name/provider.",
+  "n": [
+   "נכון.",
+   "פורמט לא תקין.",
+   "פורמט לא תקין.",
+   "פורמט לא תקין."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/sources"
+ },
+ {
+  "id": "tf-t4-011",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "A child module needs the ID of a resource created in the root module. How should it get it?",
+  "o": [
+   "Through an input variable passed from the root module",
+   "By referencing the resource directly by address",
+   "By reading the parent's state file",
+   "It happens automatically"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מודול ילד לא רואה ישירות משאבים של הקורא. כל מידע עובר דרך input variables.",
+  "n": [
+   "נכון.",
+   "אינו אפשרי.",
+   "אינו מומלץ ואינו נתמך.",
+   "לא קורה אוטומטית."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
+ },
+ {
+  "id": "tf-t4-012",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "To publish a module to the public Terraform Registry from GitHub, what naming convention must the repository follow?",
+  "o": [
+   "terraform-<PROVIDER>-<NAME>, with semantic version tags such as v1.2.0",
+   "<NAME>-module",
+   "any name, with no tags",
+   "module-<PROVIDER>"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ה-registry דורש repository בשם terraform-<PROVIDER>-<NAME> ותגיות גרסה בפורמט semver.",
+  "n": [
+   "נכון.",
+   "שם לא תקין.",
+   "חסרות תגיות.",
+   "שם לא תקין."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/registry/modules/publish"
+ },
+ {
+  "id": "tf-t4-013",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "How do you pin a module sourced from Git to a specific release?",
+  "o": [
+   "Append ?ref=v1.2.0 to the Git source URL",
+   "Use the version argument",
+   "Rename the directory",
+   "Use depends_on"
+  ],
+  "a": [
+   0
+  ],
+  "e": "במקורות Git מציינים ref (תג, branch או commit) בכתובת ה-source. version עובד רק ל-registry.",
+  "n": [
+   "נכון.",
+   "לא נתמך ל-Git.",
+   "לא קשור.",
+   "לא קשור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/sources"
+ },
+ {
+  "id": "tf-t4-014",
+  "d": "t4",
+  "s": [
+   "Modules",
+   "Providers"
+  ],
+  "q": "What is the recommended practice for provider configuration in reusable child modules?",
+  "o": [
+   "Declare required_providers but let the root module configure the providers",
+   "Hard-code credentials in each module",
+   "Define provider blocks with credentials in every module",
+   "Avoid providers entirely"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מודולים לשימוש חוזר מצהירים על required_providers אך לא על הגדרות provider, כדי שהקורא יקבע הגדרות כמו Region ואימות.",
+  "n": [
+   "נכון.",
+   "סודות בקוד.",
+   "מקשה על שימוש חוזר.",
+   "מודולים צריכים providers."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/providers"
+ },
+ {
+  "id": "tf-t4-015",
+  "d": "t4",
+  "s": [
+   "Modules"
+  ],
+  "q": "Which is a benefit of using modules?",
+  "o": [
+   "Reuse, consistency and encapsulation of configuration",
+   "They remove the need for state",
+   "They make all resources free",
+   "They avoid planning"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מודולים מאפשרים שימוש חוזר, סטנדרטיזציה והסתרת פרטים מאחורי interface של variables ו-outputs.",
+  "n": [
+   "נכון.",
+   "עדיין צריך state.",
+   "לא נכון.",
+   "עדיין יש plan."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules"
+ }
 ]

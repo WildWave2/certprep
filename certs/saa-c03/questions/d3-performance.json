@@ -1,86 +1,359 @@
 [
-{"id":"saa-d3-001","d":"d3","s":["ElastiCache","RDS"],
-"q":"An e-commerce application on Amazon RDS for MySQL experiences high read latency because the same product catalog queries are executed thousands of times per minute. Data changes infrequently.\nWhich solution will MOST improve read performance?",
-"o":["Increase the DB instance size","Add an Amazon ElastiCache for Redis cluster and cache query results","Enable Multi-AZ on the DB instance","Migrate the database to Amazon S3"],
-"a":[1],
-"e":"כשאותן שאילתות חוזרות על עצמן והנתונים כמעט לא משתנים, cache בזיכרון מוריד את העומס מה-DB ונותן latency של sub-millisecond.",
-"n":["עוזר קצת, אבל יקר ולא פותר את החזרתיות.","נכון.","Multi-AZ הוא לזמינות. ה-standby לא משרת קריאות.","לא מתאים לשאילתות רלציוניות."]},
-{"id":"saa-d3-002","d":"d3","s":["CloudFront","S3"],
-"q":"Users around the world download large video files from an S3 bucket in us-east-1 and report slow download speeds.\nWhat is the MOST effective way to improve download performance?",
-"o":["Enable S3 Transfer Acceleration","Create an Amazon CloudFront distribution with the S3 bucket as origin","Replicate the bucket to every Region","Use larger EC2 instances as download proxies"],
-"a":[1],
-"e":"CloudFront שומר את התוכן ב-edge locations קרוב למשתמשים. להורדה של תוכן סטטי, CloudFront היא התשובה. Transfer Acceleration מתאים בעיקר להעלאות.",
-"n":["מאיץ בעיקר העלאות (PUT) מרחוק.","נכון.","יקר ומסובך לניהול.","לא מתרחב, ויקר."]},
-{"id":"saa-d3-003","d":"d3","s":["DynamoDB","DAX"],
-"q":"A gaming application uses Amazon DynamoDB. Read-heavy leaderboard queries require microsecond response times, and the company does not want to change application logic significantly.\nWhich solution meets these requirements?",
-"o":["Add DynamoDB Accelerator (DAX)","Add a global secondary index","Switch to on-demand capacity mode","Use ElastiCache for Memcached with custom caching code"],
-"a":[0],
-"e":"DAX הוא cache מנוהל ל-DynamoDB, תואם API, עם latency של מיקרו-שניות. כמעט לא צריך לשנות קוד, רק להחליף client. כשרואים DynamoDB ו-'microseconds', התשובה היא DAX.",
-"n":["נכון.","GSI מאפשר דפוסי שאילתה חדשים, לא מהירות של מיקרו-שניות.","משנה את מודל התמחור, לא את ה-latency.","דורש לכתוב לוגיקת caching בעצמך."]},
-{"id":"saa-d3-004","d":"d3","s":["EBS","EC2"],
-"q":"A database running on EC2 requires 50,000 IOPS with consistent sub-millisecond latency on a single EBS volume.\nWhich EBS volume type should be used?",
-"o":["gp3","io2 Block Express","st1","sc1"],
-"a":[1],
-"e":"io2 Block Express תומך בעד 256,000 IOPS עם latency נמוך ועקבי. gp3 מוגבל ל-16,000 IOPS ל-volume, ו-st1/sc1 הם HDD שמתאימים ל-throughput רציף.",
-"n":["מקסימום 16,000 IOPS.","נכון.","HDD ל-throughput רציף (big data, logs).","HDD קר וזול, לגישה נדירה."]},
-{"id":"saa-d3-005","d":"d3","s":["Kinesis"],
-"q":"A company needs to ingest clickstream data from millions of devices in real time, allow multiple consumer applications to process the same data independently, and retain the data for replay for up to 7 days.\nWhich service should be used?",
-"o":["Amazon SQS standard queue","Amazon Kinesis Data Streams","Amazon Data Firehose","Amazon SNS"],
-"a":[1],
-"e":"Kinesis Data Streams מאפשר כמה צרכנים לאותו stream, retention (24 שעות כברירת מחדל ועד 365 ימים) ו-replay. Firehose נועד לשלוח נתונים ליעד בלי לכתוב קוד.",
-"n":["הודעה נמחקת אחרי שצורכים אותה, ואין replay.","נכון.","Firehose מעביר נתונים ליעדים כמו S3 ו-Redshift, בלי replay ובלי צרכנים מרובים בהתאמה אישית.","אין retention."]},
-{"id":"saa-d3-006","d":"d3","s":["Global Accelerator"],
-"q":"A company runs a multiplayer game using UDP on EC2 instances behind Network Load Balancers in two Regions. Players worldwide need low latency and fast failover between Regions, using static IP addresses.\nWhich service should be used?",
-"o":["Amazon CloudFront","AWS Global Accelerator","Route 53 latency-based routing","Application Load Balancer"],
-"a":[1],
-"e":"Global Accelerator נותן 2 כתובות IP סטטיות מסוג anycast, מעביר את התעבורה ברשת של AWS ועושה failover תוך שניות. תומך ב-TCP וב-UDP. כשרואים UDP ו-static IP ברמה גלובלית, זו התשובה.",
-"n":["CloudFront מיועד ל-HTTP(S), לא ל-UDP של משחק.","נכון.","failover ב-DNS תלוי ב-TTL, ואין IP סטטי.","ALB הוא רגיונלי ומטפל רק ב-HTTP."]},
-{"id":"saa-d3-007","d":"d3","s":["Athena","S3"],
-"q":"A company stores log files in Amazon S3 in Parquet format and wants to run ad hoc SQL queries on them without managing any infrastructure.\nWhich solution meets these requirements?",
-"o":["Load the data into Amazon Redshift","Use Amazon Athena","Launch an Amazon EMR cluster","Import the data into Amazon RDS"],
-"a":[1],
-"e":"Athena מריץ SQL ישירות על S3, הוא serverless, ומשלמים לפי כמות הנתונים שנסרקת. Parquet מוזיל את השאילתות. כשרואים 'ad hoc SQL on S3', זה Athena.",
-"n":["data warehouse: מתאים לשאילתות קבועות ומורכבות, ויש תשתית לנהל.","נכון.","יש cluster לנהל.","מסורבל ולא מתאים לכמויות כאלה."]},
-{"id":"saa-d3-008","d":"d3","s":["EC2"],
-"q":"A high-performance computing (HPC) application requires the lowest possible network latency and highest throughput between EC2 instances.\nWhich placement strategy should be used?",
-"o":["Spread placement group","Partition placement group","Cluster placement group","Launch instances across multiple Availability Zones"],
-"a":[2],
-"e":"Cluster placement group ממקם את המכונות קרוב פיזית באותו AZ, וככה מקבלים את ה-latency הנמוך ביותר. Spread מפזר כדי לבודד תקלות, ו-Partition מתאים ל-Hadoop ו-Cassandra.",
-"n":["מפזר על חומרה שונה: טוב לעמידות, גרוע ל-latency.","מחלק לקבוצות בודדות. מתאים למערכות מבוזרות גדולות.","נכון.","מגדיל את ה-latency."]},
-{"id":"saa-d3-009","d":"d3","s":["Aurora"],
-"q":"A reporting workload is causing performance degradation on an Amazon Aurora MySQL primary instance used by an OLTP application.\nWhat should a solutions architect do with the LEAST effort?",
-"o":["Create an Aurora Replica and point the reporting queries to the reader endpoint","Increase the size of the primary instance","Export data nightly to S3 and query with Athena","Migrate to DynamoDB"],
-"a":[0],
-"e":"Aurora Replicas חולקים את אותו storage, וה-reader endpoint מאזן עומס בין ה-replicas. מעבירים לשם את הדוחות והכתיבות לא מושפעות.",
-"n":["נכון.","יקר, ועדיין יש תחרות על אותו instance.","מוסיף תהליך ETL.","שינוי ארכיטקטוני ענק."]},
-{"id":"saa-d3-010","d":"d3","s":["S3"],
-"q":"Users upload files of several gigabytes to Amazon S3 over unreliable networks. Uploads frequently fail and must restart from the beginning.\nWhat should a solutions architect recommend?",
-"o":["Use S3 multipart upload","Increase the S3 bucket size limit","Upload files to EBS first","Use S3 Select"],
-"a":[0],
-"e":"Multipart upload מחלק קובץ לחלקים שעולים במקביל. חלק שנכשל נשלח מחדש לבד, בלי להתחיל מההתחלה. מומלץ מעל 100MB וחובה מעל 5GB.",
-"n":["נכון.","אין מגבלת גודל ל-bucket.","מוסיף שלב מיותר.","S3 Select מסנן נתונים בזמן קריאה."]},
-{"id":"saa-d3-011","d":"d3","s":["Lambda","RDS Proxy"],
-"q":"A serverless application uses AWS Lambda to connect to Amazon RDS for MySQL. During traffic spikes, the database runs out of connections.\nWhich solution resolves this issue?",
-"o":["Increase the Lambda timeout","Use Amazon RDS Proxy","Enable Multi-AZ","Increase Lambda reserved concurrency to maximum"],
-"a":[1],
-"e":"RDS Proxy מנהל pool של חיבורים ומשתף אותם בין הפעלות של Lambda. ככה מונעים 'too many connections'. בונוס: failover מהיר יותר.",
-"n":["לא קשור לחיבורים.","נכון.","זמינות, לא כמות חיבורים.","מחמיר את הבעיה."]},
-{"id":"saa-d3-012","d":"d3","s":["FSx"],
-"q":"A machine learning team needs a high-performance file system with sub-millisecond latency and hundreds of GB/s of throughput for training jobs, with data sourced from an S3 bucket.\nWhich storage service should be used?",
-"o":["Amazon EFS","Amazon FSx for Lustre linked to the S3 bucket","Amazon FSx for Windows File Server","Amazon S3 Glacier"],
-"a":[1],
-"e":"FSx for Lustre נועד ל-HPC ול-ML: מהיר במיוחד ומשתלב עם S3 (lazy load וייצוא חזרה). כשרואים HPC/ML עם file system ו-S3, התשובה היא FSx for Lustre.",
-"n":["כללי, ופחות מהיר לעומסים כאלה.","נכון.","SMB ל-Windows.","ארכיון."]},
-{"id":"saa-d3-013","d":"d3","s":["API Gateway","Lambda"],
-"q":"A REST API built with API Gateway and Lambda returns the same responses for many identical GET requests, causing unnecessary Lambda invocations and latency.\nWhat is the simplest way to improve performance?",
-"o":["Enable API Gateway caching for the stage","Increase Lambda memory","Put an SQS queue in front of Lambda","Deploy the API in multiple Regions"],
-"a":[0],
-"e":"API Gateway caching שומר תשובות לפי TTL, וכך בקשות זהות לא מפעילות את Lambda.",
-"n":["נכון.","מאיץ כל הפעלה, אבל לא חוסך הפעלות.","GET הוא סינכרוני. תור לא מתאים כאן.","מסובך ויקר."]},
-{"id":"saa-d3-014","d":"d3","s":["Auto Scaling"],
-"q":"An application experiences a predictable traffic surge every weekday at 9:00 AM. Instances take 10 minutes to become ready, so users see errors at the start of the surge.\nWhat should a solutions architect do?",
-"o":["Use a scheduled scaling action to increase capacity before 9:00 AM","Use a simple scaling policy based on CPU","Increase the health check grace period","Use larger instance types"],
-"a":[0],
-"e":"כשהעומס צפוי, scheduled scaling (או predictive scaling) מעלה את הקיבולת מראש, לפני שהעומס מגיע. Dynamic scaling מגיב רק אחרי שהעומס כבר התחיל.",
-"n":["נכון.","מגיב באיחור, כי המכונות צריכות 10 דקות.","לא מוסיף קיבולת.","לא פותר את זמן העלייה."]}
+ {
+  "id": "saa-d3-001",
+  "d": "d3",
+  "s": [
+   "ElastiCache",
+   "RDS"
+  ],
+  "q": "An e-commerce application on Amazon RDS for MySQL experiences high read latency because the same product catalog queries are executed thousands of times per minute. Data changes infrequently.\nWhich solution will MOST improve read performance?",
+  "o": [
+   "Increase the DB instance size",
+   "Add an Amazon ElastiCache for Redis cluster and cache query results",
+   "Enable Multi-AZ on the DB instance",
+   "Migrate the database to Amazon S3"
+  ],
+  "a": [
+   1
+  ],
+  "e": "כשאותן שאילתות חוזרות על עצמן והנתונים כמעט לא משתנים, cache בזיכרון מוריד את העומס מה-DB ונותן latency של sub-millisecond.",
+  "n": [
+   "עוזר קצת, אבל יקר ולא פותר את החזרתיות.",
+   "נכון.",
+   "Multi-AZ הוא לזמינות. ה-standby לא משרת קריאות.",
+   "לא מתאים לשאילתות רלציוניות."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/WhatIs.html"
+ },
+ {
+  "id": "saa-d3-002",
+  "d": "d3",
+  "s": [
+   "CloudFront",
+   "S3"
+  ],
+  "q": "Users around the world download large video files from an S3 bucket in us-east-1 and report slow download speeds.\nWhat is the MOST effective way to improve download performance?",
+  "o": [
+   "Enable S3 Transfer Acceleration",
+   "Create an Amazon CloudFront distribution with the S3 bucket as origin",
+   "Replicate the bucket to every Region",
+   "Use larger EC2 instances as download proxies"
+  ],
+  "a": [
+   1
+  ],
+  "e": "CloudFront שומר את התוכן ב-edge locations קרוב למשתמשים. להורדה של תוכן סטטי, CloudFront היא התשובה. Transfer Acceleration מתאים בעיקר להעלאות.",
+  "n": [
+   "מאיץ בעיקר העלאות (PUT) מרחוק.",
+   "נכון.",
+   "יקר ומסובך לניהול.",
+   "לא מתרחב, ויקר."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/Introduction.html"
+ },
+ {
+  "id": "saa-d3-003",
+  "d": "d3",
+  "s": [
+   "DynamoDB",
+   "DAX"
+  ],
+  "q": "A gaming application uses Amazon DynamoDB. Read-heavy leaderboard queries require microsecond response times, and the company does not want to change application logic significantly.\nWhich solution meets these requirements?",
+  "o": [
+   "Add DynamoDB Accelerator (DAX)",
+   "Add a global secondary index",
+   "Switch to on-demand capacity mode",
+   "Use ElastiCache for Memcached with custom caching code"
+  ],
+  "a": [
+   0
+  ],
+  "e": "DAX הוא cache מנוהל ל-DynamoDB, תואם API, עם latency של מיקרו-שניות. כמעט לא צריך לשנות קוד, רק להחליף client. כשרואים DynamoDB ו-'microseconds', התשובה היא DAX.",
+  "n": [
+   "נכון.",
+   "GSI מאפשר דפוסי שאילתה חדשים, לא מהירות של מיקרו-שניות.",
+   "משנה את מודל התמחור, לא את ה-latency.",
+   "דורש לכתוב לוגיקת caching בעצמך."
+  ],
+  "src": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/DAX.html"
+ },
+ {
+  "id": "saa-d3-004",
+  "d": "d3",
+  "s": [
+   "EBS",
+   "EC2"
+  ],
+  "q": "A database running on EC2 requires 50,000 IOPS with consistent sub-millisecond latency on a single EBS volume.\nWhich EBS volume type should be used?",
+  "o": [
+   "gp3",
+   "io2 (Block Express)",
+   "st1",
+   "sc1"
+  ],
+  "a": [
+   1
+  ],
+  "e": "io2 (בארכיטקטורת Block Express) מספק latency ממוצע מתחת ל-500 מיקרו-שניות באופן עקבי ועד 256,000 IOPS ב-volume יחיד. gp3 תומך כיום עד 80,000 IOPS אך מספק latency של מילי-שניות בודדות (single-digit ms) ולא sub-millisecond עקבי, ו-st1/sc1 הם HDD שמיועדים ל-throughput סדרתי ולא ל-IOPS.",
+  "n": [
+   "gp3 יכול להגיע ל-IOPS הנדרש, אך ה-latency שלו הוא מילי-שניות בודדות ולא sub-millisecond עקבי.",
+   "נכון. io2 נותן latency עקבי מתחת למילי-שנייה ו-IOPS גבוה מאוד ב-volume יחיד.",
+   "HDD ל-throughput סדרתי (big data, logs), אין לו IOPS גבוה ו-latency נמוך, ואי אפשר להשתמש בו כ-boot volume.",
+   "HDD קר וזול לגישה לא תכופה, עם IOPS נמוך מאוד."
+  ],
+  "src": "https://docs.aws.amazon.com/ebs/latest/userguide/provisioned-iops.html"
+ },
+ {
+  "id": "saa-d3-005",
+  "d": "d3",
+  "s": [
+   "Kinesis"
+  ],
+  "q": "A company needs to ingest clickstream data from millions of devices in real time, allow multiple consumer applications to process the same data independently, and retain the data for replay for up to 7 days.\nWhich service should be used?",
+  "o": [
+   "Amazon SQS standard queue",
+   "Amazon Kinesis Data Streams",
+   "Amazon Data Firehose",
+   "Amazon SNS"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Kinesis Data Streams מאפשר כמה צרכנים לאותו stream, retention (24 שעות כברירת מחדל ועד 365 ימים) ו-replay. Firehose נועד לשלוח נתונים ליעד בלי לכתוב קוד.",
+  "n": [
+   "הודעה נמחקת אחרי שצורכים אותה, ואין replay.",
+   "נכון.",
+   "Firehose מעביר נתונים ליעדים כמו S3 ו-Redshift, בלי replay ובלי צרכנים מרובים בהתאמה אישית.",
+   "אין retention."
+  ],
+  "src": "https://docs.aws.amazon.com/streams/latest/dev/kinesis-extended-retention.html"
+ },
+ {
+  "id": "saa-d3-006",
+  "d": "d3",
+  "s": [
+   "Global Accelerator"
+  ],
+  "q": "A company runs a multiplayer game using UDP on EC2 instances behind Network Load Balancers in two Regions. Players worldwide need low latency and fast failover between Regions, using static IP addresses.\nWhich service should be used?",
+  "o": [
+   "Amazon CloudFront",
+   "AWS Global Accelerator",
+   "Route 53 latency-based routing",
+   "Application Load Balancer"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Global Accelerator נותן 2 כתובות IP סטטיות מסוג anycast, מעביר את התעבורה ברשת של AWS ועושה failover תוך שניות. תומך ב-TCP וב-UDP. כשרואים UDP ו-static IP ברמה גלובלית, זו התשובה.",
+  "n": [
+   "CloudFront מיועד ל-HTTP(S), לא ל-UDP של משחק.",
+   "נכון.",
+   "failover ב-DNS תלוי ב-TTL, ואין IP סטטי.",
+   "ALB הוא רגיונלי ומטפל רק ב-HTTP."
+  ],
+  "src": "https://docs.aws.amazon.com/global-accelerator/latest/dg/what-is-global-accelerator.html"
+ },
+ {
+  "id": "saa-d3-007",
+  "d": "d3",
+  "s": [
+   "Athena",
+   "S3"
+  ],
+  "q": "A company stores log files in Amazon S3 in Parquet format and wants to run ad hoc SQL queries on them without managing any infrastructure.\nWhich solution meets these requirements?",
+  "o": [
+   "Load the data into Amazon Redshift",
+   "Use Amazon Athena",
+   "Launch an Amazon EMR cluster",
+   "Import the data into Amazon RDS"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Athena מריץ SQL ישירות על S3, הוא serverless, ומשלמים לפי כמות הנתונים שנסרקת. Parquet מוזיל את השאילתות. כשרואים 'ad hoc SQL on S3', זה Athena.",
+  "n": [
+   "data warehouse: מתאים לשאילתות קבועות ומורכבות, ויש תשתית לנהל.",
+   "נכון.",
+   "יש cluster לנהל.",
+   "מסורבל ולא מתאים לכמויות כאלה."
+  ],
+  "src": "https://docs.aws.amazon.com/athena/latest/ug/what-is.html"
+ },
+ {
+  "id": "saa-d3-008",
+  "d": "d3",
+  "s": [
+   "EC2"
+  ],
+  "q": "A high-performance computing (HPC) application requires the lowest possible network latency and highest throughput between EC2 instances.\nWhich placement strategy should be used?",
+  "o": [
+   "Spread placement group",
+   "Partition placement group",
+   "Cluster placement group",
+   "Launch instances across multiple Availability Zones"
+  ],
+  "a": [
+   2
+  ],
+  "e": "Cluster placement group ממקם את המכונות קרוב פיזית באותו AZ, וככה מקבלים את ה-latency הנמוך ביותר. Spread מפזר כדי לבודד תקלות, ו-Partition מתאים ל-Hadoop ו-Cassandra.",
+  "n": [
+   "מפזר על חומרה שונה: טוב לעמידות, גרוע ל-latency.",
+   "מחלק לקבוצות בודדות. מתאים למערכות מבוזרות גדולות.",
+   "נכון.",
+   "מגדיל את ה-latency."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html"
+ },
+ {
+  "id": "saa-d3-009",
+  "d": "d3",
+  "s": [
+   "Aurora"
+  ],
+  "q": "A reporting workload is causing performance degradation on an Amazon Aurora MySQL primary instance used by an OLTP application.\nWhat should a solutions architect do with the LEAST effort?",
+  "o": [
+   "Create an Aurora Replica and point the reporting queries to the reader endpoint",
+   "Increase the size of the primary instance",
+   "Export data nightly to S3 and query with Athena",
+   "Migrate to DynamoDB"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Aurora Replicas חולקים את אותו storage, וה-reader endpoint מאזן עומס בין ה-replicas. מעבירים לשם את הדוחות והכתיבות לא מושפעות.",
+  "n": [
+   "נכון.",
+   "יקר, ועדיין יש תחרות על אותו instance.",
+   "מוסיף תהליך ETL.",
+   "שינוי ארכיטקטוני ענק."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/Aurora.Overview.Endpoints.html"
+ },
+ {
+  "id": "saa-d3-010",
+  "d": "d3",
+  "s": [
+   "S3"
+  ],
+  "q": "Users upload files of several gigabytes to Amazon S3 over unreliable networks. Uploads frequently fail and must restart from the beginning.\nWhat should a solutions architect recommend?",
+  "o": [
+   "Use S3 multipart upload",
+   "Increase the S3 bucket size limit",
+   "Upload files to EBS first",
+   "Use S3 Select"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Multipart upload מחלק קובץ לחלקים שעולים במקביל. חלק שנכשל נשלח מחדש לבד, בלי להתחיל מההתחלה. מומלץ מעל 100MB וחובה מעל 5GB.",
+  "n": [
+   "נכון.",
+   "אין מגבלת גודל ל-bucket.",
+   "מוסיף שלב מיותר.",
+   "S3 Select מסנן נתונים בזמן קריאה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/mpuoverview.html"
+ },
+ {
+  "id": "saa-d3-011",
+  "d": "d3",
+  "s": [
+   "Lambda",
+   "RDS Proxy"
+  ],
+  "q": "A serverless application uses AWS Lambda to connect to Amazon RDS for MySQL. During traffic spikes, the database runs out of connections.\nWhich solution resolves this issue?",
+  "o": [
+   "Increase the Lambda timeout",
+   "Use Amazon RDS Proxy",
+   "Enable Multi-AZ",
+   "Increase Lambda reserved concurrency to maximum"
+  ],
+  "a": [
+   1
+  ],
+  "e": "RDS Proxy מנהל pool של חיבורים ומשתף אותם בין הפעלות של Lambda. ככה מונעים 'too many connections'. בונוס: failover מהיר יותר.",
+  "n": [
+   "לא קשור לחיבורים.",
+   "נכון.",
+   "זמינות, לא כמות חיבורים.",
+   "מחמיר את הבעיה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/rds-proxy.html"
+ },
+ {
+  "id": "saa-d3-012",
+  "d": "d3",
+  "s": [
+   "FSx"
+  ],
+  "q": "A machine learning team needs a high-performance file system with sub-millisecond latency and hundreds of GB/s of throughput for training jobs, with data sourced from an S3 bucket.\nWhich storage service should be used?",
+  "o": [
+   "Amazon EFS",
+   "Amazon FSx for Lustre linked to the S3 bucket",
+   "Amazon FSx for Windows File Server",
+   "Amazon S3 Glacier"
+  ],
+  "a": [
+   1
+  ],
+  "e": "FSx for Lustre נועד ל-HPC ול-ML: מהיר במיוחד ומשתלב עם S3 (lazy load וייצוא חזרה). כשרואים HPC/ML עם file system ו-S3, התשובה היא FSx for Lustre.",
+  "n": [
+   "כללי, ופחות מהיר לעומסים כאלה.",
+   "נכון.",
+   "SMB ל-Windows.",
+   "ארכיון."
+  ],
+  "src": "https://docs.aws.amazon.com/fsx/latest/LustreGuide/what-is.html"
+ },
+ {
+  "id": "saa-d3-013",
+  "d": "d3",
+  "s": [
+   "API Gateway",
+   "Lambda"
+  ],
+  "q": "A REST API built with API Gateway and Lambda returns the same responses for many identical GET requests, causing unnecessary Lambda invocations and latency.\nWhat is the simplest way to improve performance?",
+  "o": [
+   "Enable API Gateway caching for the stage",
+   "Increase Lambda memory",
+   "Put an SQS queue in front of Lambda",
+   "Deploy the API in multiple Regions"
+  ],
+  "a": [
+   0
+  ],
+  "e": "API Gateway caching שומר תשובות לפי TTL, וכך בקשות זהות לא מפעילות את Lambda.",
+  "n": [
+   "נכון.",
+   "מאיץ כל הפעלה, אבל לא חוסך הפעלות.",
+   "GET הוא סינכרוני. תור לא מתאים כאן.",
+   "מסובך ויקר."
+  ],
+  "src": "https://docs.aws.amazon.com/apigateway/latest/developerguide/api-gateway-caching.html"
+ },
+ {
+  "id": "saa-d3-014",
+  "d": "d3",
+  "s": [
+   "Auto Scaling"
+  ],
+  "q": "An application experiences a predictable traffic surge every weekday at 9:00 AM. Instances take 10 minutes to become ready, so users see errors at the start of the surge.\nWhat should a solutions architect do?",
+  "o": [
+   "Use a scheduled scaling action to increase capacity before 9:00 AM",
+   "Use a simple scaling policy based on CPU",
+   "Increase the health check grace period",
+   "Use larger instance types"
+  ],
+  "a": [
+   0
+  ],
+  "e": "כשהעומס צפוי, scheduled scaling (או predictive scaling) מעלה את הקיבולת מראש, לפני שהעומס מגיע. Dynamic scaling מגיב רק אחרי שהעומס כבר התחיל.",
+  "n": [
+   "נכון.",
+   "מגיב באיחור, כי המכונות צריכות 10 דקות.",
+   "לא מוסיף קיבולת.",
+   "לא פותר את זמן העלייה."
+  ],
+  "src": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/ec2-auto-scaling-scheduled-scaling.html"
+ }
 ]

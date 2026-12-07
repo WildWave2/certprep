@@ -1,27 +1,635 @@
 [
-{"id": "tf-t3-001", "d": "t3", "s": ["Variables"], "q": "How do you define an input variable so that its value is hidden in plan and apply output?", "o": ["sensitive = true in the variable block", "type = string", "default = null", "A validation block"], "a": [0], "e": "sensitive = true מסתיר את הערך בפלט של plan ו-apply, אבל הערך עדיין נשמר ב-state בטקסט גלוי.", "n": ["נכון.", "קובע טיפוס.", "ערך ברירת מחדל.", "בדיקת תקינות קלט."]},
-{"id": "tf-t3-002", "d": "t3", "s": ["Resources", "Expressions"], "q": "You create several similar resources from a map or set of strings, and each must keep a stable identity based on its key. Which meta-argument should you use?", "o": ["for_each", "count only", "depends_on", "provider"], "a": [0], "e": "for_each יוצר instance לכל איבר עם זהות יציבה לפי המפתח, בניגוד ל-count שמבוסס על אינדקס.", "n": ["נכון.", "אינדקס שברירי כשמסירים איבר באמצע.", "תלות מפורשת.", "בחירת provider."]},
-{"id": "tf-t3-003", "d": "t3", "s": ["Data Sources", "Resources"], "q": "What is the difference between a resource block and a data block?", "o": ["A resource creates and manages infrastructure, while a data source reads information about existing objects", "There is no difference", "A data block creates resources", "A resource only reads data"], "a": [0], "e": "data block קורא מידע על אובייקט קיים בלי לנהל את מחזור החיים שלו, ו-resource יוצר ומנהל.", "n": ["נכון.", "יש הבדל.", "הפוך.", "הפוך."]},
-{"id": "tf-t3-004", "d": "t3", "s": ["Lifecycle"], "q": "How do you prevent a critical resource from being destroyed accidentally?", "o": ["lifecycle { prevent_destroy = true }", "lifecycle { create_before_destroy = true }", "lifecycle { ignore_changes = all }", "count = 0"], "a": [0], "e": "prevent_destroy גורם לשגיאה בכל plan שהיה מוחק את המשאב. צריך להסיר אותו כדי למחוק.", "n": ["נכון.", "יוצר חדש לפני מחיקת הישן.", "מתעלם משינויים.", "מסיר את המשאב."]},
-{"id": "tf-t3-005", "d": "t3", "s": ["Functions"], "q": "Which function combines two lists into one list?", "o": ["concat", "merge", "lookup", "join"], "a": [0], "e": "concat מאחדת רשימות, merge מאחדת maps, join יוצרת מחרוזת מרשימה.", "n": ["נכון.", "מיועד ל-maps.", "שולף ערך ממפה.", "יוצר מחרוזת."]},
-{"id": "tf-t3-006", "d": "t3", "s": ["Resources"], "q": "What does depends_on do?", "o": ["It creates an explicit dependency that cannot be inferred from references", "It sets the order in which files are loaded", "It installs a provider", "It defines an output"], "a": [0], "e": "Terraform בונה גרף תלויות מהפניות בין משאבים. depends_on נדרש רק כשהתלות סמויה.", "n": ["נכון.", "הקבצים נטענים יחד.", "לא קשור.", "לא קשור."]},
-{"id": "tf-t3-007", "d": "t3", "s": ["Variables"], "q": "How do you reject an input variable value that does not meet a requirement, with a custom error message?", "o": ["A validation block with a condition and error_message", "A sensitive argument", "An output block", "A lifecycle block"], "a": [0], "e": "בלוק validation בתוך variable מגדיר condition ו-error_message וחוסם ערכים לא תקינים כבר ב-plan.", "n": ["נכון.", "מסתיר ערך.", "מחזיר ערך.", "מנהל מחזור חיים."]},
-{"id": "tf-t3-008", "d": "t3", "s": ["Variables"], "q": "A variable is set in terraform.tfvars, in a *.auto.tfvars file, by TF_VAR_name and with -var on the command line. Which value is used?", "o": ["The -var value from the command line", "The terraform.tfvars value", "The TF_VAR_name value", "The default value"], "a": [0], "e": "סדר העדיפויות מהגבוה לנמוך: -var ו-var-file בשורת הפקודה, אחר כך *.auto.tfvars, terraform.tfvars, משתני סביבה TF_VAR_ ולבסוף ברירת מחדל.", "n": ["נכון.", "עדיפות נמוכה יותר.", "עדיפות נמוכה יותר.", "הנמוכה ביותר."]},
-{"id": "tf-t3-009", "d": "t3", "s": ["Expressions"], "q": "What is the purpose of a locals block?", "o": ["To name an expression and reuse it within the module", "To accept input from callers", "To export values to the parent", "To configure a backend"], "a": [0], "e": "locals מגדיר ערכים מחושבים לשימוש חוזר בתוך אותו מודול. הם לא משמשים לקלט או לפלט.", "n": ["נכון.", "זה variable.", "זה output.", "זה terraform block."]},
-{"id": "tf-t3-010", "d": "t3", "s": ["Expressions", "Resources"], "q": "A resource needs a variable number of nested ingress blocks generated from a list. Which construct should you use?", "o": ["A dynamic block", "A locals block", "A data block", "A provisioner"], "a": [0], "e": "dynamic block יוצר בלוקים מקוננים חוזרים מתוך אוסף באמצעות for_each ו-content.", "n": ["נכון.", "לא יוצר בלוקים מקוננים.", "קורא מידע.", "מריץ פקודות."]},
-{"id": "tf-t3-011", "d": "t3", "s": ["Expressions"], "q": "Which expression sets instance_type to \"t3.large\" in production and \"t3.micro\" otherwise?", "o": ["var.env == \"prod\" ? \"t3.large\" : \"t3.micro\"", "if var.env == \"prod\" then \"t3.large\" else \"t3.micro\"", "var.env.prod(\"t3.large\", \"t3.micro\")", "switch(var.env, \"t3.large\")"], "a": [0], "e": "Terraform תומך בביטוי conditional בצורת condition ? true_val : false_val.", "n": ["נכון.", "תחביר של שפה אחרת.", "לא קיים.", "לא קיים."]},
-{"id": "tf-t3-012", "d": "t3", "s": ["Expressions"], "q": "Given var.names = [\"a\", \"b\"], which expression produces [\"A\", \"B\"]?", "o": ["[for n in var.names : upper(n)]", "upper(var.names)", "map(upper, var.names)", "var.names.upper()"], "a": [0], "e": "for expression יוצר רשימה חדשה מתוך אחרת, וכאן מחיל את upper על כל איבר.", "n": ["נכון.", "upper מקבלת מחרוזת, לא רשימה.", "אינה הדרך התקנית, ו-for expression היא הדרך הנכונה.", "תחביר לא קיים."]},
-{"id": "tf-t3-013", "d": "t3", "s": ["Lifecycle"], "q": "A resource must be replaced without downtime: the replacement must be created before the old one is destroyed. Which setting applies?", "o": ["lifecycle { create_before_destroy = true }", "lifecycle { prevent_destroy = true }", "lifecycle { ignore_changes = [tags] }", "depends_on = []"], "a": [0], "e": "create_before_destroy יוצר את המשאב החדש לפני מחיקת הישן, ושימושי כשיש תלות שאסור לשבור.", "n": ["נכון.", "חוסם מחיקה.", "מתעלם משינויי תגיות.", "אינו משנה סדר החלפה."]},
-{"id": "tf-t3-014", "d": "t3", "s": ["Lifecycle"], "q": "Another system adds tags to a resource, and you do not want Terraform to revert them on every apply. What should you configure?", "o": ["lifecycle { ignore_changes = [tags] }", "prevent_destroy = true", "create_before_destroy = true", "count = 0"], "a": [0], "e": "ignore_changes מורה ל-Terraform להתעלם משינויים באטריביוטים מסוימים בעת plan.", "n": ["נכון.", "חוסם מחיקה.", "סדר החלפה.", "מוחק."]},
-{"id": "tf-t3-015", "d": "t3", "s": ["Provisioners"], "q": "What is HashiCorp's guidance on provisioners such as local-exec and remote-exec?", "o": ["Use them only as a last resort, because they are not tracked in plan and state like declarative resources", "Prefer them over native resources", "Use them for every configuration", "They are required for every resource"], "a": [0], "e": "Provisioners הם מוצא אחרון: Terraform לא יכול לתכנן או לשחזר את תוצאותיהם, והם עלולים להיכשל באמצע. עדיף resources או user data.", "n": ["נכון.", "הפוך.", "לא מומלץ.", "אינם נדרשים."]},
-{"id": "tf-t3-016", "d": "t3", "s": ["Provisioners"], "q": "Where does a local-exec provisioner run its command?", "o": ["On the machine that runs Terraform", "On the remote resource", "In the cloud provider's control plane", "In HCP Terraform only"], "a": [0], "e": "local-exec רץ על המחשב שמריץ את Terraform, ו-remote-exec רץ על המשאב המרוחק.", "n": ["נכון.", "זה remote-exec.", "לא נכון.", "לא נכון."]},
-{"id": "tf-t3-017", "d": "t3", "s": ["State", "Resources"], "q": "You renamed a resource block in your configuration but want Terraform to keep managing the existing infrastructure instead of destroying and recreating it. What should you add?", "o": ["A moved block that maps the old address to the new address", "A lifecycle ignore_changes block", "A new provider alias", "A data block"], "a": [0], "e": "moved block מתעד שינוי כתובת של משאב (שינוי שם או העברה למודול) כך ש-Terraform יעדכן את ה-state ולא ימחק וייצור מחדש.", "n": ["נכון.", "לא קשור לשינוי כתובת.", "לא קשור.", "לא קשור."]},
-{"id": "tf-t3-018", "d": "t3", "s": ["Resources", "Expressions"], "q": "You want a plan to fail if an input violates an assumption about a resource, for example an AMI that is not x86_64. Which feature should you use?", "o": ["A precondition or postcondition in a lifecycle block, or a check block", "A moved block", "A dynamic block", "The -target option"], "a": [0], "e": "precondition ו-postcondition ב-lifecycle בודקים הנחות לפני או אחרי יצירה, ו-check block (מגרסה 1.5) מריץ בדיקות שמדווחות אזהרות.", "n": ["נכון.", "משנה כתובת.", "יוצר בלוקים.", "מגביל פעולה."]},
-{"id": "tf-t3-019", "d": "t3", "s": ["Resources", "Expressions"], "q": "A security group is referenced in an instance as aws_security_group.web.id. What does this reference do besides supplying the value?", "o": ["It creates an implicit dependency so the security group is created first", "It disables the dependency graph", "It copies the resource", "It forces the instance to be recreated"], "a": [0], "e": "הפניה לאטריביוט של משאב אחר יוצרת תלות מרומזת, ו-Terraform יוצר את התלות קודם.", "n": ["נכון.", "לא נכון.", "לא נכון.", "לא נכון."]},
-{"id": "tf-t3-020", "d": "t3", "s": ["Variables"], "q": "Which type constraint declares a variable that must be a list of strings?", "o": ["type = list(string)", "type = [string]", "type = string[]", "type = array"], "a": [0], "e": "list(string) הוא הטיפוס הנכון. טיפוסים מורכבים נוספים הם map, set, object ו-tuple.", "n": ["נכון.", "תחביר לא תקין.", "תחביר לא תקין.", "אינו טיפוס."]},
-{"id": "tf-t3-021", "d": "t3", "s": ["Variables"], "q": "How can you pass a sensitive value such as a cloud credential to Terraform without putting it in a file in version control?", "o": ["Use an environment variable such as TF_VAR_name or a secrets manager", "Hard-code it in the resource block", "Commit terraform.tfvars with the secret", "Put it in an output block"], "a": [0], "e": "משתני סביבה TF_VAR_ או שליפה ממערכת סודות מונעים שמירת הערך ב-Git. עדיין צריך להגן על ה-state.", "n": ["נכון.", "נשמר בקוד.", "נשמר ב-Git.", "outputs גלויים ב-state."]},
-{"id": "tf-t3-022", "d": "t3", "s": ["Functions"], "q": "Which function renders an external text file with variables substituted?", "o": ["templatefile", "file", "format", "replace"], "a": [0], "e": "templatefile קורא קובץ תבנית ומציב בו ערכים, ו-file רק קורא את התוכן כמו שהוא.", "n": ["נכון.", "אינו מציב משתנים.", "מעצב מחרוזת מקומית.", "מחליף טקסט."]},
-{"id": "tf-t3-023", "d": "t3", "s": ["Functions"], "q": "Which function returns the first argument that is not null or empty?", "o": ["coalesce", "try", "lookup", "compact"], "a": [0], "e": "coalesce מחזירה את הערך הראשון שאינו null או מחרוזת ריקה. try מטפלת בשגיאות בביטוי.", "n": ["נכון.", "מטפלת בשגיאות.", "שולפת ערך ממפה.", "מסירה ערכים ריקים מרשימה."]},
-{"id": "tf-t3-024", "d": "t3", "s": ["Resources", "Expressions"], "q": "A resource uses count = 3. How do you reference the second instance's id?", "o": ["aws_instance.web[1].id", "aws_instance.web.2.id", "aws_instance.web(1).id", "aws_instance.web[\"1\"].id"], "a": [0], "e": "ל-count יש אינדקס שמתחיל ב-0, ולכן המופע השני הוא [1]. אפשר גם splat כמו aws_instance.web[*].id.", "n": ["נכון.", "תחביר לא תקין.", "תחביר לא תקין.", "מפתח מחרוזת מתאים ל-for_each."]},
-{"id": "tf-t3-025", "d": "t3", "s": ["Functions", "Expressions"], "q": "Which function evaluates an expression and falls back to another value if it produces an error?", "o": ["try", "lookup", "merge", "length"], "a": [0], "e": "try מחזירה את התוצאה של הביטוי הראשון שאינו נכשל, ושימושית לגישה לאטריביוט שאולי חסר.", "n": ["נכון.", "שולפת ערך ממפה עם ברירת מחדל.", "מאחדת maps.", "מחזירה אורך."]}
+ {
+  "id": "tf-t3-001",
+  "d": "t3",
+  "s": [
+   "Variables"
+  ],
+  "q": "How do you define an input variable so that its value is hidden in plan and apply output?",
+  "o": [
+   "sensitive = true in the variable block",
+   "type = string",
+   "default = null",
+   "A validation block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "sensitive = true מסתיר את הערך בפלט ה-CLI של plan ו-apply, אך הערך עדיין נשמר ב-state כטקסט גלוי.",
+  "n": [
+   "נכון: הארגומנט sensitive מונע הצגת הערך בפלט ה-CLI (ועדיין נשמר ב-state).",
+   "type רק מגדיר את סוג המשתנה ולא מסתיר דבר.",
+   "default מגדיר ערך ברירת מחדל; null לא מסתיר ערכים בפלט.",
+   "validation בודק תקינות ערך אך אינו משפיע על הצגתו."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
+ },
+ {
+  "id": "tf-t3-002",
+  "d": "t3",
+  "s": [
+   "Resources",
+   "Expressions"
+  ],
+  "q": "You create several similar resources from a map or set of strings, and each must keep a stable identity based on its key. Which meta-argument should you use?",
+  "o": [
+   "for_each",
+   "count only",
+   "depends_on",
+   "provider"
+  ],
+  "a": [
+   0
+  ],
+  "e": "for_each יוצר instance אחד לכל מפתח במפה או בקבוצה, וזהות ה-instance נקבעת לפי המפתח; ב-count הזהות נקבעת לפי אינדקס.",
+  "n": [
+   "נכון: for_each מזהה כל instance לפי מפתח המפה או איבר הקבוצה, ולכן הסרת איבר לא משנה את האחרים.",
+   "count מזהה instances לפי אינדקס מספרי; הסרת איבר מהאמצע מזיזה אינדקסים וגורמת להרס ויצירה מחדש.",
+   "depends_on מגדיר תלות מפורשת בלבד ואינו יוצר instances מרובים.",
+   "provider בוחר תצורת provider (alias) ואינו יוצר instances."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/for_each"
+ },
+ {
+  "id": "tf-t3-003",
+  "d": "t3",
+  "s": [
+   "Data Sources",
+   "Resources"
+  ],
+  "q": "What is the difference between a resource block and a data block?",
+  "o": [
+   "A resource creates and manages infrastructure, while a data source reads information about existing objects",
+   "There is no difference",
+   "A data block creates resources",
+   "A resource only reads data"
+  ],
+  "a": [
+   0
+  ],
+  "e": "בלוק data רק קורא מידע על אובייקט קיים (פעולות קריאה בלבד) ואינו יוצר או משנה תשתית; בלוק resource יוצר ומנהל את מחזור החיים של התשתית.",
+  "n": [
+   "נכון: data source קורא מידע מה-provider ואילו resource יוצר ומנהל אובייקטים.",
+   "שגוי: יש הבדל מהותי - resource מנוהל ב-state ומשתנה, data source לקריאה בלבד.",
+   "שגוי: data לא יוצר משאבים, הוא מבצע קריאה בלבד.",
+   "שגוי: זה הפוך - resource הוא שיוצר ומנהל, data הוא שקורא."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/data-sources"
+ },
+ {
+  "id": "tf-t3-004",
+  "d": "t3",
+  "s": [
+   "Lifecycle"
+  ],
+  "q": "How do you prevent a critical resource from being destroyed accidentally?",
+  "o": [
+   "lifecycle { prevent_destroy = true }",
+   "lifecycle { create_before_destroy = true }",
+   "lifecycle { ignore_changes = all }",
+   "count = 0"
+  ],
+  "a": [
+   0
+  ],
+  "e": "prevent_destroy גורם לכל plan שהיה הורס את המשאב להיכשל בשגיאה. יש להסיר או לשנות אותו כדי להרוס. שימו לב: הוא לא מגן אם מוחקים את בלוק המשאב מהקונפיגורציה.",
+  "n": [
+   "נכון: prevent_destroy = true גורם ל-Terraform לדחות plans שהורסים את המשאב.",
+   "create_before_destroy רק משנה את סדר ההחלפה (יוצר חדש לפני מחיקת הישן) ואינו מונע הרס.",
+   "ignore_changes = all מתעלם משינויים בתכונות ואינו מונע הרס המשאב.",
+   "count = 0 מסיר את המשאב ובכך הורס אותו, ההפך מההגנה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+ },
+ {
+  "id": "tf-t3-005",
+  "d": "t3",
+  "s": [
+   "Functions"
+  ],
+  "q": "Which function combines two lists into one list?",
+  "o": [
+   "concat",
+   "merge",
+   "lookup",
+   "join"
+  ],
+  "a": [
+   0
+  ],
+  "e": "concat מחבר שתי רשימות או יותר לרשימה אחת, merge מחבר maps, join בונה מחרוזת מרשימה.",
+  "n": [
+   "נכון: concat מקבל שתי רשימות או יותר ומחזיר רשימה אחת.",
+   "merge מאחד maps/objects ולא רשימות.",
+   "lookup שולף ערך ממפה לפי מפתח.",
+   "join מחבר איברי רשימת מחרוזות למחרוזת אחת עם מפריד, לא לרשימה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/functions/concat"
+ },
+ {
+  "id": "tf-t3-006",
+  "d": "t3",
+  "s": [
+   "Resources"
+  ],
+  "q": "What does depends_on do?",
+  "o": [
+   "It creates an explicit dependency that cannot be inferred from references",
+   "It sets the order in which files are loaded",
+   "It installs a provider",
+   "It defines an output"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Terraform בונה גרף תלויות מהפניות בין משאבים. depends_on נדרש רק לתלויות נסתרות שלא ניתן להסיק מהפניות, ומומלץ כמוצא אחרון.",
+  "n": [
+   "נכון: depends_on מצהיר על תלות מפורשת שלא ניתנת להסקה מהפניות.",
+   "סדר טעינת הקבצים אינו רלוונטי; Terraform טוען את כל קבצי ה-.tf יחד.",
+   "התקנת providers נעשית ב-terraform init לפי required_providers.",
+   "הגדרת output נעשית בבלוק output."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on"
+ },
+ {
+  "id": "tf-t3-007",
+  "d": "t3",
+  "s": [
+   "Variables"
+  ],
+  "q": "How do you reject an input variable value that does not meet a requirement, with a custom error message?",
+  "o": [
+   "A validation block with a condition and error_message",
+   "A sensitive argument",
+   "An output block",
+   "A lifecycle block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "בלוק validation בתוך variable מגדיר condition ו-error_message, ודוחה ערכים לא תקינים בזמן plan.",
+  "n": [
+   "נכון: validation עם condition ו-error_message דוחה ערך לא תקין עם הודעה מותאמת.",
+   "sensitive רק מסתיר את הערך בפלט ואינו בודק אותו.",
+   "output מייצא ערכים החוצה ואינו בודק קלט.",
+   "lifecycle שולט בהרס/יצירה של משאבים, לא באימות משתנים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
+ },
+ {
+  "id": "tf-t3-008",
+  "d": "t3",
+  "s": [
+   "Variables"
+  ],
+  "q": "A variable is set in terraform.tfvars, in a *.auto.tfvars file, by TF_VAR_name and with -var on the command line. Which value is used?",
+  "o": [
+   "The -var value from the command line",
+   "The terraform.tfvars value",
+   "The TF_VAR_name value",
+   "The default value"
+  ],
+  "a": [
+   0
+  ],
+  "e": "סדר העדיפויות מהגבוה לנמוך: -var ו--var-file בשורת הפקודה, אחר כך *.auto.tfvars, terraform.tfvars.json, terraform.tfvars, משתני סביבה TF_VAR_ ולבסוף default.",
+  "n": [
+   "נכון: -var בשורת הפקודה הוא בעל העדיפות הגבוהה ביותר.",
+   "terraform.tfvars נמצא נמוך מ-*.auto.tfvars ומ--var.",
+   "TF_VAR_name נמוך מקבצי tfvars ומשורת הפקודה.",
+   "default הוא בעל העדיפות הנמוכה ביותר."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
+ },
+ {
+  "id": "tf-t3-009",
+  "d": "t3",
+  "s": [
+   "Expressions"
+  ],
+  "q": "What is the purpose of a locals block?",
+  "o": [
+   "To name an expression and reuse it within the module",
+   "To accept input from callers",
+   "To export values to the parent",
+   "To configure a backend"
+  ],
+  "a": [
+   0
+  ],
+  "e": "locals מגדיר ערכים מחושבים בעלי שם לשימוש חוזר בתוך אותו מודול (local.<name>). הוא אינו לקלט או לפלט.",
+  "n": [
+   "נכון: locals נותן שם לביטוי ומאפשר לעשות בו שימוש חוזר בתוך המודול.",
+   "קבלת קלט מהקורא נעשית באמצעות variable.",
+   "ייצוא ערכים להורה נעשה באמצעות output.",
+   "הגדרת backend נעשית בבלוק terraform."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/locals"
+ },
+ {
+  "id": "tf-t3-010",
+  "d": "t3",
+  "s": [
+   "Expressions",
+   "Resources"
+  ],
+  "q": "A resource needs a variable number of nested ingress blocks generated from a list. Which construct should you use?",
+  "o": [
+   "A dynamic block",
+   "A locals block",
+   "A data block",
+   "A provisioner"
+  ],
+  "a": [
+   0
+  ],
+  "e": "dynamic block יוצר בלוקים מקוננים חוזרים מתוך אוסף באמצעות for_each ו-content.",
+  "n": [
+   "נכון: dynamic עובר על האוסף ויוצר בלוק מקונן לכל איבר.",
+   "locals רק מגדיר ערכי עזר ואינו מייצר בלוקים מקוננים.",
+   "data block קורא מידע קיים ואינו מייצר בלוקים בתוך משאב.",
+   "provisioner מריץ פקודות ואינו קשור לבניית בלוקים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/expressions/dynamic-blocks"
+ },
+ {
+  "id": "tf-t3-011",
+  "d": "t3",
+  "s": [
+   "Expressions"
+  ],
+  "q": "Which expression sets instance_type to \"t3.large\" in production and \"t3.micro\" otherwise?",
+  "o": [
+   "var.env == \"prod\" ? \"t3.large\" : \"t3.micro\"",
+   "if var.env == \"prod\" then \"t3.large\" else \"t3.micro\"",
+   "var.env.prod(\"t3.large\", \"t3.micro\")",
+   "switch(var.env, \"t3.large\")"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Terraform תומך בביטוי תנאי מהצורה condition ? true_val : false_val.",
+  "n": [
+   "נכון: זה התחביר של ביטוי התנאי (ternary).",
+   "תחביר if/then/else שייך לשפות אחרות ואינו קיים ב-HCL.",
+   "אין מתודה כזו על משתנה; HCL אינו מגדיר prod() על מחרוזות.",
+   "אין פונקציית switch ב-Terraform."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/expressions/conditionals"
+ },
+ {
+  "id": "tf-t3-012",
+  "d": "t3",
+  "s": [
+   "Expressions"
+  ],
+  "q": "Given var.names = [\"a\", \"b\"], which expression produces [\"A\", \"B\"]?",
+  "o": [
+   "[for n in var.names : upper(n)]",
+   "upper(var.names)",
+   "map(upper, var.names)",
+   "var.names.upper()"
+  ],
+  "a": [
+   0
+  ],
+  "e": "for expression בונה רשימה חדשה מרשימה אחרת, כאן ע\"י הפעלת upper על כל איבר.",
+  "n": [
+   "נכון: הלולאה מפעילה upper על כל מחרוזת ומחזירה רשימה חדשה.",
+   "upper מקבלת מחרוזת בודדת, לא רשימה, ולכן תיכשל.",
+   "הפונקציה map הוסרה ב-Terraform 0.15 ואינה פותרת את המשימה; משתמשים ב-for.",
+   "אין תחביר של מתודות על ערכים ב-HCL."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/expressions/for"
+ },
+ {
+  "id": "tf-t3-013",
+  "d": "t3",
+  "s": [
+   "Lifecycle"
+  ],
+  "q": "A resource must be replaced without downtime: the replacement must be created before the old one is destroyed. Which setting applies?",
+  "o": [
+   "lifecycle { create_before_destroy = true }",
+   "lifecycle { prevent_destroy = true }",
+   "lifecycle { ignore_changes = [tags] }",
+   "depends_on = []"
+  ],
+  "a": [
+   0
+  ],
+  "e": "create_before_destroy יוצר את המשאב החדש לפני השמדת הישן, ובכך נמנע חלון ללא משאב.",
+  "n": [
+   "נכון: הופך את סדר ההחלפה כך שהחדש נוצר לפני שהישן נמחק (על המשאב לתמוך בקיום מקביל, למשל שמות ייחודיים).",
+   "prevent_destroy חוסם תוכניות שמשמידות את המשאב ולא משנה את סדר ההחלפה.",
+   "ignore_changes מתעלם משינויים בתכונות ואינו משפיע על סדר ההחלפה.",
+   "depends_on מגדיר תלות סדר יצירה בין משאבים, לא סדר יצירה/מחיקה בהחלפה של משאב יחיד."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+ },
+ {
+  "id": "tf-t3-014",
+  "d": "t3",
+  "s": [
+   "Lifecycle"
+  ],
+  "q": "Another system adds tags to a resource, and you do not want Terraform to revert them on every apply. What should you configure?",
+  "o": [
+   "lifecycle { ignore_changes = [tags] }",
+   "prevent_destroy = true",
+   "create_before_destroy = true",
+   "count = 0"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ignore_changes גורם ל-Terraform להתעלם משינויים בתכונות מסוימות בעת plan, מתאים לתגיות שמנוהלות ע\"י תהליך אחר.",
+  "n": [
+   "נכון: התגיות שמתווספות מבחוץ לא יוצגו כ-drift ולא יוחזרו.",
+   "prevent_destroy חוסם מחיקה ואינו משפיע על שינויי תגיות.",
+   "create_before_destroy משנה רק את סדר ההחלפה.",
+   "count = 0 ימחק את המשאב לגמרי."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+ },
+ {
+  "id": "tf-t3-015",
+  "d": "t3",
+  "s": [
+   "Provisioners"
+  ],
+  "q": "What is HashiCorp's guidance on provisioners such as local-exec and remote-exec?",
+  "o": [
+   "Use them only as a last resort, because they are not tracked in plan and state like declarative resources",
+   "Prefer them over native resources",
+   "Use them for every configuration",
+   "They are required for every resource"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Provisioners הם מוצא אחרון: Terraform אינו יכול לתכנן או לעקוב אחר תוצאותיהם והם עלולים להיכשל באמצע. עדיף resources native או user data.",
+  "n": [
+   "נכון: מוצא אחרון, כי ההשפעות שלהם לא נכללות ב-plan/state כמו משאב דקלרטיבי.",
+   "הפוך: HashiCorp ממליצה להעדיף משאבים native.",
+   "לא מומלץ להשתמש בהם בכל קונפיגורציה.",
+   "הם אינם נדרשים; רוב המשאבים עובדים בלעדיהם."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/provisioners"
+ },
+ {
+  "id": "tf-t3-016",
+  "d": "t3",
+  "s": [
+   "Provisioners"
+  ],
+  "q": "Where does a local-exec provisioner run its command?",
+  "o": [
+   "On the machine that runs Terraform",
+   "On the remote resource",
+   "In the cloud provider's control plane",
+   "In HCP Terraform only"
+  ],
+  "a": [
+   0
+  ],
+  "e": "local-exec רץ על המכונה שמריצה את Terraform, ו-remote-exec רץ על המשאב המרוחק.",
+  "n": [
+   "נכון: הפקודה מורצת מקומית על מכונת Terraform (runner/laptop/HCP agent).",
+   "זה תיאור של remote-exec, שמתחבר למשאב דרך SSH/WinRM.",
+   "Terraform לא מריץ קוד ב-control plane של ספק הענן.",
+   "local-exec רץ גם ב-CLI מקומי; לא רק ב-HCP Terraform (שם הוא רץ על ה-worker של הריצה)."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/resources/provisioners/local-exec"
+ },
+ {
+  "id": "tf-t3-017",
+  "d": "t3",
+  "s": [
+   "State",
+   "Resources"
+  ],
+  "q": "You renamed a resource block in your configuration but want Terraform to keep managing the existing infrastructure instead of destroying and recreating it. What should you add?",
+  "o": [
+   "A moved block that maps the old address to the new address",
+   "A lifecycle ignore_changes block",
+   "A new provider alias",
+   "A data block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "moved block מתעד שינוי כתובת (שינוי שם או העברה למודול) כך ש-Terraform מעדכן את ה-state במקום להשמיד וליצור מחדש.",
+  "n": [
+   "נכון: moved עם from ו-to ממפה את הכתובת הישנה לחדשה ושומר על התשתית הקיימת.",
+   "ignore_changes מתעלם משינויי תכונות ואינו קשור לכתובת המשאב; Terraform עדיין יתכנן מחיקה ויצירה.",
+   "provider alias בוחר קונפיגורציית provider ואינו משנה כתובות במצב.",
+   "data block קורא מידע ואינו מעביר משאבים ב-state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+ },
+ {
+  "id": "tf-t3-018",
+  "d": "t3",
+  "s": [
+   "Resources",
+   "Expressions"
+  ],
+  "q": "You want a plan to fail if an input violates an assumption about a resource, for example an AMI that is not x86_64. Which feature should you use?",
+  "o": [
+   "A precondition in a lifecycle block",
+   "A moved block",
+   "A dynamic block",
+   "The -target option"
+  ],
+  "a": [
+   0
+  ],
+  "e": "precondition בבלוק lifecycle נבדק בזמן ה-plan, ואם התנאי נכשל Terraform עוצר עם error_message. (postcondition נבדק אחרי היצירה/קריאה, ו-check block רק מדווח אזהרה ולא עוצר.)",
+  "n": [
+   "נכון: precondition מכשיל את ה-plan כשההנחה לא מתקיימת.",
+   "moved מעדכן כתובת משאב בעת refactor ואינו בודק תנאים.",
+   "dynamic מייצר בלוקים מקוננים באופן דינמי ואינו אוכף הנחות.",
+   "-target מגביל את הפעולה למשאבים מסוימים ואינו מאמת קלט."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/expressions/custom-conditions"
+ },
+ {
+  "id": "tf-t3-019",
+  "d": "t3",
+  "s": [
+   "Resources",
+   "Expressions"
+  ],
+  "q": "A security group is referenced in an instance as aws_security_group.web.id. What does this reference do besides supplying the value?",
+  "o": [
+   "It creates an implicit dependency so the security group is created first",
+   "It disables the dependency graph",
+   "It copies the resource",
+   "It forces the instance to be recreated"
+  ],
+  "a": [
+   0
+  ],
+  "e": "הפניה לאטריביוט של משאב אחר יוצרת תלות מרומזת, ו-Terraform יוצר את התלות קודם.",
+  "n": [
+   "נכון.",
+   "לא נכון.",
+   "לא נכון.",
+   "לא נכון."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on"
+ },
+ {
+  "id": "tf-t3-020",
+  "d": "t3",
+  "s": [
+   "Variables"
+  ],
+  "q": "Which type constraint declares a variable that must be a list of strings?",
+  "o": [
+   "type = list(string)",
+   "type = [string]",
+   "type = string[]",
+   "type = array"
+  ],
+  "a": [
+   0
+  ],
+  "e": "list(string) הוא הטיפוס הנכון. טיפוסים מורכבים נוספים הם map, set, object ו-tuple.",
+  "n": [
+   "נכון.",
+   "תחביר לא תקין.",
+   "תחביר לא תקין.",
+   "אינו טיפוס."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/expressions/type-constraints"
+ },
+ {
+  "id": "tf-t3-021",
+  "d": "t3",
+  "s": [
+   "Variables"
+  ],
+  "q": "How can you pass a sensitive value such as a cloud credential to Terraform without putting it in a file in version control?",
+  "o": [
+   "Use an environment variable such as TF_VAR_name or a secrets manager",
+   "Hard-code it in the resource block",
+   "Commit terraform.tfvars with the secret",
+   "Put it in an output block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "משתני סביבה TF_VAR_ או שליפה ממערכת סודות מונעים שמירת הערך ב-Git. עדיין צריך להגן על ה-state.",
+  "n": [
+   "נכון.",
+   "נשמר בקוד.",
+   "נשמר ב-Git.",
+   "outputs גלויים ב-state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
+ },
+ {
+  "id": "tf-t3-022",
+  "d": "t3",
+  "s": [
+   "Functions"
+  ],
+  "q": "Which function renders an external text file with variables substituted?",
+  "o": [
+   "templatefile",
+   "file",
+   "format",
+   "replace"
+  ],
+  "a": [
+   0
+  ],
+  "e": "templatefile קורא קובץ תבנית ומציב בו ערכים, ו-file רק קורא את התוכן כמו שהוא.",
+  "n": [
+   "נכון.",
+   "אינו מציב משתנים.",
+   "מעצב מחרוזת מקומית.",
+   "מחליף טקסט."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/functions/templatefile"
+ },
+ {
+  "id": "tf-t3-023",
+  "d": "t3",
+  "s": [
+   "Functions"
+  ],
+  "q": "Which function returns the first argument that is not null or empty?",
+  "o": [
+   "coalesce",
+   "try",
+   "lookup",
+   "compact"
+  ],
+  "a": [
+   0
+  ],
+  "e": "coalesce מחזירה את הערך הראשון שאינו null או מחרוזת ריקה. try מטפלת בשגיאות בביטוי.",
+  "n": [
+   "נכון.",
+   "מטפלת בשגיאות.",
+   "שולפת ערך ממפה.",
+   "מסירה ערכים ריקים מרשימה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/functions/coalesce"
+ },
+ {
+  "id": "tf-t3-024",
+  "d": "t3",
+  "s": [
+   "Resources",
+   "Expressions"
+  ],
+  "q": "A resource uses count = 3. How do you reference the second instance's id?",
+  "o": [
+   "aws_instance.web[1].id",
+   "aws_instance.web.2.id",
+   "aws_instance.web(1).id",
+   "aws_instance.web[2].id"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מופעי count מאונדקסים החל מ-0, ולכן המופע השני הוא [1]. אפשר גם splat כמו aws_instance.web[*].id.",
+  "n": [
+   "נכון: האינדקס הראשון הוא 0 ולכן השני הוא [1].",
+   "תחביר לא חוקי: אינדקס נכתב בסוגריים מרובעים.",
+   "תחביר לא חוקי: סוגריים עגולים הם קריאה לפונקציה.",
+   "[2] הוא המופע השלישי, לא השני, כי הספירה מתחילה מ-0."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/count"
+ },
+ {
+  "id": "tf-t3-025",
+  "d": "t3",
+  "s": [
+   "Functions",
+   "Expressions"
+  ],
+  "q": "Which function evaluates an expression and falls back to another value if it produces an error?",
+  "o": [
+   "try",
+   "lookup",
+   "merge",
+   "length"
+  ],
+  "a": [
+   0
+  ],
+  "e": "try מחזירה את התוצאה של הביטוי הראשון שאינו נכשל, ושימושית לגישה לאטריביוט שאולי חסר.",
+  "n": [
+   "נכון.",
+   "שולפת ערך ממפה עם ברירת מחדל.",
+   "מאחדת maps.",
+   "מחזירה אורך."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/functions/try"
+ }
 ]

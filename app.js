@@ -692,9 +692,10 @@ function explainHTML(it) {
   const letters = 'ABCDEF', ns = qNotes(q);
   const notes = it.order.map((orig, k) => ns && ns[orig] ? `<li><b class="ltr">${letters[k]}</b>${q.a.includes(orig) ? icon('check', 'sm" style="color:var(--good)') : icon('x', 'sm" style="color:var(--bad)')}<span>${esc(ns[orig])}</span></li>` : '').join('');
   const docs = (q.s || []).filter(s => C.docs?.[s]).map(s => `<a href="${esc(C.docs[s])}" target="_blank" rel="noopener" class="pill ltr" style="text-decoration:none">${esc(s)} docs ${icon('external', 'sm')}</a>`).join('');
+  const src = q.src ? `<a href="${esc(q.src)}" target="_blank" rel="noopener" class="pill ltr" style="text-decoration:none">${lang() === 'he' ? 'מקור' : 'Source'} ${icon('external', 'sm')}</a> ` : '';
   return `<div class="explain"><div class="verdict ${ok ? 'ok' : 'no'}">${icon(ok ? 'check' : 'x')}${ok ? t('quiz.correct') : t('quiz.wrong')}</div>
     <div>${esc(qExplain(q))}</div>${notes ? `<ul>${notes}</ul>` : ''}
-    ${docs ? `<div style="margin-top:12px">${docs}</div>` : ''}</div>
+    ${src || docs ? `<div style="margin-top:12px">${src}${docs}</div>` : ''}</div>
     ${ok ? `<div class="conf"><button data-conf="s" class="${!it.guessed ? 'on' : ''}">${t('quiz.sure')}</button><button data-conf="g" class="${it.guessed ? 'on' : ''}">${t('quiz.guessed')}</button></div>` : ''}`;
 }
 

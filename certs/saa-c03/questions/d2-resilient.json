@@ -1,98 +1,416 @@
 [
-{"id":"saa-d2-001","d":"d2","s":["RDS"],
-"q":"A company runs a production Amazon RDS for PostgreSQL DB instance. The company needs automatic failover with minimal data loss if the primary Availability Zone fails.\nWhat should a solutions architect do?",
-"o":["Create a read replica in another Availability Zone","Enable Multi-AZ deployment for the DB instance","Take automated snapshots every hour","Deploy the database on EC2 instances in two AZs"],
-"a":[1],
-"e":"Multi-AZ מחזיק standby עם replication סינכרוני ב-AZ אחר, ועושה failover אוטומטי (בעדכון DNS). Multi-AZ נועד לזמינות. Read replica נועד לביצועים.",
-"n":["replication אסינכרוני, ו-promotion ידני: לא failover אוטומטי.","נכון.","שחזור מ-snapshot איטי, ויש אובדן נתונים.","הרבה עבודה תפעולית."]},
-{"id":"saa-d2-002","d":"d2","s":["SQS","EC2"],
-"q":"An order-processing application receives unpredictable traffic spikes. During spikes, the backend processing tier on EC2 is overwhelmed and orders are lost.\nHow should a solutions architect redesign the application to prevent order loss?",
-"o":["Increase the EC2 instance size","Place an Amazon SQS queue between the web tier and the processing tier, and scale the processing tier based on queue depth","Use Amazon SNS to push orders directly to the processing instances","Add a second Application Load Balancer"],
-"a":[1],
-"e":"SQS מפריד בין השכבות (decoupling): ההזמנות נשמרות בתור עד שמישהו מעבד אותן. מגדילים את ה-workers לפי ApproximateNumberOfMessages. כשהשאלה מזכירה 'lost orders' ו-'spikes', התשובה היא SQS.",
-"n":["לא פותר spike חריג, ועדיין יש אובדן.","נכון.","SNS הוא push בלי שמירה. אם ה-subscriber למטה, ההודעה הולכת לאיבוד.","לא פותר את צוואר הבקבוק."]},
-{"id":"saa-d2-003","d":"d2","s":["Auto Scaling","ELB","EC2"],
-"q":"A web application runs on a single EC2 instance. The company wants the application to be highly available and to tolerate the failure of an entire Availability Zone.\nWhich combination of steps should a solutions architect take? (Choose two.)",
-"o":["Create an Auto Scaling group that spans at least two Availability Zones","Place an Application Load Balancer in front of the instances, enabled in multiple AZs","Increase the instance size to the largest available type","Attach an Elastic IP address to the instance","Create an EBS snapshot every hour"],
-"a":[0,1],
-"e":"השילוב הקלאסי לזמינות גבוהה: ASG על פני כמה AZs (מחליף מכונות תקולות ומפזר אותן) ו-ALB שמנתב רק למכונות בריאות.",
-"n":["נכון.","נכון.","מכונה גדולה היא עדיין single point of failure.","EIP לא נותן עמידות בפני נפילה של AZ.","גיבוי, לא זמינות."]},
-{"id":"saa-d2-004","d":"d2","s":["Route 53"],
-"q":"A company runs identical application stacks in two AWS Regions. Traffic should go to the primary Region, and automatically to the secondary Region only if the primary becomes unhealthy.\nWhich Route 53 configuration meets this requirement?",
-"o":["Weighted routing with 50/50 weights","Latency-based routing","Failover routing policy with health checks","Geolocation routing"],
-"a":[2],
-"e":"Failover routing מגדיר primary ו-secondary עם health check. כשה-primary לא בריא, Route 53 מחזיר את ה-secondary. זה active-passive.",
-"n":["מחלק תעבורה בין שני האזורים, לא primary בלבד.","מנתב לפי latency, לא לפי primary.","נכון.","מנתב לפי מיקום המשתמש."]},
-{"id":"saa-d2-005","d":"d2","s":["AWS Backup","Aurora"],
-"q":"A company requires a disaster recovery strategy for its critical application with an RTO of a few minutes and an RPO of seconds. The secondary Region should run a scaled-down but fully functional copy of the environment.\nWhich DR strategy is this?",
-"o":["Backup and restore","Pilot light","Warm standby","Multi-site active/active"],
-"a":[2],
-"e":"Warm standby: עותק מלא שרץ בגודל מוקטן ומקבל scale up כשיש אסון. RTO של דקות. Pilot light מחזיק רק את הליבה (בדרך כלל ה-DB), ואת השאר מדליקים רק בעת אסון.",
-"n":["RTO של שעות.","Pilot light: רק נתונים ורכיבי ליבה רצים. ה-compute כבוי.","נכון: 'scaled-down but fully functional'.","Active/active: שני האזורים בגודל מלא ומטפלים בתעבורה. זה היקר ביותר."]},
-{"id":"saa-d2-006","d":"d2","s":["S3"],
-"q":"A company must keep a copy of critical S3 objects in a second AWS Region for disaster recovery. New objects should be copied automatically.\nWhat should a solutions architect configure?",
-"o":["S3 Cross-Region Replication (CRR) with versioning enabled on both buckets","S3 Transfer Acceleration","A daily AWS DataSync task","S3 lifecycle rule to transition objects to another Region"],
-"a":[0],
-"e":"CRR מעתיק אובייקטים חדשים אוטומטית ל-bucket באזור אחר. התנאי: versioning מופעל בשני ה-buckets. כדי להעתיק גם אובייקטים שכבר קיימים, משתמשים ב-S3 Batch Replication.",
-"n":["נכון.","מאיץ העלאה, לא משכפל.","אפשרי, אבל לא אוטומטי ורציף כמו CRR.","lifecycle מעביר בין storage classes, לא בין אזורים."]},
-{"id":"saa-d2-007","d":"d2","s":["SQS","Lambda"],
-"q":"A Lambda function processes messages from an Amazon SQS queue. Some malformed messages fail repeatedly and block processing.\nWhat should a solutions architect do to isolate these messages for later analysis?",
-"o":["Increase the queue's visibility timeout","Configure a dead-letter queue (DLQ) with a maxReceiveCount on the source queue","Switch to an SQS FIFO queue","Increase the Lambda function's memory"],
-"a":[1],
-"e":"DLQ: אחרי maxReceiveCount ניסיונות שנכשלו, ההודעה עוברת לתור נפרד. אפשר לנתח אותה שם ואחר כך להחזיר אותה לתור (redrive).",
-"n":["רק מאריך את הזמן עד הניסיון הבא.","נכון.","FIFO רק מחמיר את החסימה, כי הסדר נשמר.","לא פותר הודעה פגומה."]},
-{"id":"saa-d2-008","d":"d2","s":["Aurora"],
-"q":"A global application uses Amazon Aurora MySQL. The company needs a cross-Region DR solution with an RPO of about 1 second and the ability to promote the secondary Region in under a minute.\nWhich solution meets these requirements?",
-"o":["Aurora Global Database","Cross-Region automated snapshot copy","An Aurora Replica in another Availability Zone","AWS DMS continuous replication to another Region"],
-"a":[0],
-"e":"Aurora Global Database משכפל ברמת ה-storage עם lag של בדרך כלל פחות משנייה, ומאפשר להפוך את האזור המשני ל-primary תוך פחות מדקה. כשרואים 'Cross-Region' ו-'RPO 1s' עם Aurora, זו התשובה.",
-"n":["נכון.","RPO ו-RTO של שעות.","זה באותו Region, לא cross-Region.","אפשרי, אבל יותר lag ועבודה."]},
-{"id":"saa-d2-009","d":"d2","s":["EFS","EC2"],
-"q":"Multiple EC2 instances across three Availability Zones need concurrent read/write access to a shared POSIX-compliant file system for a Linux application. The storage must be highly available.\nWhich storage solution should be used?",
-"o":["An EBS volume with Multi-Attach","Amazon EFS","Instance store volumes","Amazon S3 mounted with a FUSE client"],
-"a":[1],
-"e":"EFS הוא NFS מנוהל ל-Linux, נגיש מכמה AZs במקביל ושומר את הנתונים באופן Regional. כשרואים 'shared POSIX across AZs', התשובה היא EFS.",
-"n":["EBS Multi-Attach עובד רק בתוך AZ אחד, רק עם io1/io2, ודורש file system שתומך בזה.","נכון.","זמני ומקומי לכל מכונה.","S3 הוא object storage ולא POSIX מלא."]},
-{"id":"saa-d2-010","d":"d2","s":["SNS","SQS"],
-"q":"When an order is placed, three independent services (billing, shipping, and analytics) must each receive and process the event. Each service must be able to process at its own pace, and no message should be lost if a service is temporarily down.\nWhich architecture should be used?",
-"o":["Publish to an SNS topic with an SQS queue subscribed for each service (fan-out)","Send the message to a single SQS queue polled by all three services","Invoke the three services synchronously from the order service","Write the event to an S3 bucket and have services poll it"],
-"a":[0],
-"e":"SNS ו-SQS fan-out: SNS מפיץ עותק לכל תור, וכל תור שומר את ההודעות לשירות שלו עד שהוא מעבד אותן.",
-"n":["נכון.","בתור אחד, כל הודעה נצרכת על ידי צרכן אחד בלבד.","צימוד הדוק: אם שירות אחד נופל, כל התהליך נכשל.","לא יעיל ומסורבל."]},
-{"id":"saa-d2-011","d":"d2","s":["Auto Scaling","ELB"],
-"q":"An Auto Scaling group behind an ALB keeps instances that are running but whose application has crashed. Users get errors from these instances.\nWhat should a solutions architect do so that unhealthy instances are replaced automatically?",
-"o":["Configure the Auto Scaling group to use ELB health checks","Increase the minimum capacity of the Auto Scaling group","Enable detailed CloudWatch monitoring","Enable cross-zone load balancing"],
-"a":[0],
-"e":"כברירת מחדל ASG משתמש ב-EC2 status checks, שבודקים רק שהמכונה עצמה חיה. עם ELB health checks, מכונה שה-ALB מסמן כלא בריאה תוחלף.",
-"n":["נכון.","מוסיף מכונות, אבל לא מחליף את התקולות.","מוסיף metrics, לא מחליף מכונות.","פיזור עומס בין AZs, לא בריאות."]},
-{"id":"saa-d2-012","d":"d2","s":["DynamoDB"],
-"q":"A company needs a NoSQL database that supports active-active writes in multiple AWS Regions with single-digit-millisecond latency for users worldwide.\nWhich solution meets these requirements?",
-"o":["DynamoDB global tables","DynamoDB with on-demand backups copied to other Regions","Amazon RDS read replicas in multiple Regions","ElastiCache Global Datastore"],
-"a":[0],
-"e":"DynamoDB global tables הם multi-Region ו-multi-active: כותבים בכל Region, והנתונים משתכפלים אוטומטית.",
-"n":["נכון.","גיבוי, לא active-active.","Read replicas הם לקריאה בלבד, ו-RDS הוא לא NoSQL.","זה cache, לא database ראשי."]},
-{"id":"saa-d2-013","d":"d2","s":["Step Functions","Lambda"],
-"q":"A workflow consists of several Lambda functions that must run in sequence, with retries, error handling, and a human approval step that may take days.\nWhich service should orchestrate this workflow?",
-"o":["AWS Step Functions","Amazon SQS","Amazon EventBridge Scheduler","A single Lambda function that calls the others"],
-"a":[0],
-"e":"Step Functions הוא state machine מנוהל: רצף, הסתעפויות, retry ו-catch, ו-wait for callback לאישור אנושי (עד שנה ב-Standard workflow).",
-"n":["נכון.","תור, לא אורקסטרציה.","מתזמן הפעלות, לא מנהל workflow.","Lambda מוגבל ל-15 דקות, וזה גם צימוד הדוק."]},
-{"id":"saa-d2-014","d":"d2","s":["AWS Backup"],
-"q":"A company wants to centrally manage backup schedules and retention for EBS, RDS, DynamoDB, and EFS across multiple accounts, with backups copied to another Region.\nWhich service should be used?",
-"o":["AWS Backup with backup plans and cross-Region copy","Custom Lambda functions per service","Amazon Data Lifecycle Manager","S3 Cross-Region Replication"],
-"a":[0],
-"e":"AWS Backup מרכז גיבויים של הרבה שירותים: backup plans, retention, העתקה בין אזורים ובין חשבונות (עם Organizations), ו-Vault Lock להגנה מפני מחיקה.",
-"n":["נכון.","הרבה עבודה ותחזוקה.","DLM מטפל רק ב-EBS snapshots וב-AMIs.","רק ל-S3."]},
-{"id":"saa-d2-015","d":"d2","s":["EC2","Auto Scaling"],
-"q":"An application on EC2 stores user session data in instance memory. When Auto Scaling terminates instances, users are logged out.\nWhat should a solutions architect do to make the application stateless?",
-"o":["Enable sticky sessions on the load balancer","Store session data in Amazon ElastiCache or DynamoDB","Disable scale-in for the Auto Scaling group","Store sessions on the EBS root volume"],
-"a":[1],
-"e":"כדי שהאפליקציה תהיה stateless, ה-session state צריך לשבת מחוץ למכונה, ב-store משותף כמו ElastiCache (Redis) או DynamoDB. ככה כל מכונה יכולה לשרת כל משתמש.",
-"n":["Sticky sessions לא פותרות את הבעיה כשהמכונה נמחקת.","נכון.","מבטל את היתרון של scaling.","נמחק יחד עם המכונה."]},
-{"id":"saa-d2-016","d":"d2","s":["Route 53","ELB"],
-"q":"A company wants to perform a gradual migration by sending 10% of traffic to a new version of an application deployed behind a new ALB, while 90% continues to go to the old ALB.\nWhich Route 53 routing policy should be used?",
-"o":["Simple routing","Weighted routing","Failover routing","Multivalue answer routing"],
-"a":[1],
-"e":"Weighted routing מחלק תעבורה לפי משקלים, למשל 90/10. מתאים ל-canary ול-blue/green ברמת DNS.",
-"n":["רשומה אחת בלי שליטה על אחוזים.","נכון.","active-passive בלבד.","מחזיר כמה IP אקראיים, בלי אחוזים."]}
+ {
+  "id": "saa-d2-001",
+  "d": "d2",
+  "s": [
+   "RDS"
+  ],
+  "q": "A company runs a production Amazon RDS for PostgreSQL DB instance. The company needs automatic failover with minimal data loss if the primary Availability Zone fails.\nWhat should a solutions architect do?",
+  "o": [
+   "Create a read replica in another Availability Zone",
+   "Enable Multi-AZ deployment for the DB instance",
+   "Take automated snapshots every hour",
+   "Deploy the database on EC2 instances in two AZs"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Multi-AZ מחזיק standby עם replication סינכרוני ב-AZ אחר, ועושה failover אוטומטי (בעדכון DNS). Multi-AZ נועד לזמינות. Read replica נועד לביצועים.",
+  "n": [
+   "replication אסינכרוני, ו-promotion ידני: לא failover אוטומטי.",
+   "נכון.",
+   "שחזור מ-snapshot איטי, ויש אובדן נתונים.",
+   "הרבה עבודה תפעולית."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZSingleStandby.html"
+ },
+ {
+  "id": "saa-d2-002",
+  "d": "d2",
+  "s": [
+   "SQS",
+   "EC2"
+  ],
+  "q": "An order-processing application receives unpredictable traffic spikes. During spikes, the backend processing tier on EC2 is overwhelmed and orders are lost.\nHow should a solutions architect redesign the application to prevent order loss?",
+  "o": [
+   "Increase the EC2 instance size",
+   "Place an Amazon SQS queue between the web tier and the processing tier, and scale the processing tier based on queue depth",
+   "Use Amazon SNS to push orders directly to the processing instances",
+   "Add a second Application Load Balancer"
+  ],
+  "a": [
+   1
+  ],
+  "e": "SQS מפריד בין השכבות (decoupling): ההזמנות נשמרות בתור עד שמישהו מעבד אותן. מגדילים את ה-workers לפי ApproximateNumberOfMessages. כשהשאלה מזכירה 'lost orders' ו-'spikes', התשובה היא SQS.",
+  "n": [
+   "לא פותר spike חריג, ועדיין יש אובדן.",
+   "נכון.",
+   "SNS הוא push ואינו תור: הוא מנסה שוב לזמן מוגבל (עד כשעה ל-HTTP/S) ואז משליך את ההודעה, אלא אם הוגדר DLQ. אין חציצה לשיא עומס.",
+   "לא פותר את צוואר הבקבוק."
+  ],
+  "src": "https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_prevent_interaction_failure_loosely_coupled_system.html"
+ },
+ {
+  "id": "saa-d2-003",
+  "d": "d2",
+  "s": [
+   "Auto Scaling",
+   "ELB",
+   "EC2"
+  ],
+  "q": "A web application runs on a single EC2 instance. The company wants the application to be highly available and to tolerate the failure of an entire Availability Zone.\nWhich combination of steps should a solutions architect take? (Choose two.)",
+  "o": [
+   "Create an Auto Scaling group that spans at least two Availability Zones",
+   "Place an Application Load Balancer in front of the instances, enabled in multiple AZs",
+   "Increase the instance size to the largest available type",
+   "Attach an Elastic IP address to the instance",
+   "Create an EBS snapshot every hour"
+  ],
+  "a": [
+   0,
+   1
+  ],
+  "e": "השילוב הקלאסי לזמינות גבוהה: ASG על פני כמה AZs (מחליף מכונות תקולות ומפזר אותן) ו-ALB שמנתב רק למכונות בריאות.",
+  "n": [
+   "נכון.",
+   "נכון.",
+   "מכונה גדולה היא עדיין single point of failure.",
+   "EIP לא נותן עמידות בפני נפילה של AZ.",
+   "גיבוי, לא זמינות."
+  ],
+  "src": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/auto-scaling-benefits.html"
+ },
+ {
+  "id": "saa-d2-004",
+  "d": "d2",
+  "s": [
+   "Route 53"
+  ],
+  "q": "A company runs identical application stacks in two AWS Regions. Traffic should go to the primary Region, and automatically to the secondary Region only if the primary becomes unhealthy.\nWhich Route 53 configuration meets this requirement?",
+  "o": [
+   "Weighted routing with 50/50 weights",
+   "Latency-based routing",
+   "Failover routing policy with health checks",
+   "Geolocation routing"
+  ],
+  "a": [
+   2
+  ],
+  "e": "Failover routing מגדיר primary ו-secondary עם health check. כשה-primary לא בריא, Route 53 מחזיר את ה-secondary. זה active-passive.",
+  "n": [
+   "מחלק תעבורה בין שני האזורים, לא primary בלבד.",
+   "מנתב לפי latency, לא לפי primary.",
+   "נכון.",
+   "מנתב לפי מיקום המשתמש."
+  ],
+  "src": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-failover.html"
+ },
+ {
+  "id": "saa-d2-005",
+  "d": "d2",
+  "s": [
+   "AWS Backup",
+   "Aurora"
+  ],
+  "q": "A company requires a disaster recovery strategy for its critical application with an RTO of a few minutes and an RPO of seconds. The secondary Region should run a scaled-down but fully functional copy of the environment.\nWhich DR strategy is this?",
+  "o": [
+   "Backup and restore",
+   "Pilot light",
+   "Warm standby",
+   "Multi-site active/active"
+  ],
+  "a": [
+   2
+  ],
+  "e": "Warm standby: עותק מלא שרץ בגודל מוקטן ומקבל scale up כשיש אסון. RTO של דקות. Pilot light מחזיק רק את הליבה (בדרך כלל ה-DB), ואת השאר מדליקים רק בעת אסון.",
+  "n": [
+   "RTO של שעות.",
+   "Pilot light: רק נתונים ורכיבי ליבה רצים. ה-compute כבוי.",
+   "נכון: 'scaled-down but fully functional'.",
+   "Active/active: שני האזורים בגודל מלא ומטפלים בתעבורה. זה היקר ביותר."
+  ],
+  "src": "https://docs.aws.amazon.com/whitepapers/latest/disaster-recovery-workloads-on-aws/disaster-recovery-options-in-the-cloud.html"
+ },
+ {
+  "id": "saa-d2-006",
+  "d": "d2",
+  "s": [
+   "S3"
+  ],
+  "q": "A company must keep a copy of critical S3 objects in a second AWS Region for disaster recovery. New objects should be copied automatically.\nWhat should a solutions architect configure?",
+  "o": [
+   "S3 Cross-Region Replication (CRR) with versioning enabled on both buckets",
+   "S3 Transfer Acceleration",
+   "A daily AWS DataSync task",
+   "S3 lifecycle rule to transition objects to another Region"
+  ],
+  "a": [
+   0
+  ],
+  "e": "CRR מעתיק אובייקטים חדשים אוטומטית ל-bucket באזור אחר. התנאי: versioning מופעל בשני ה-buckets. כדי להעתיק גם אובייקטים שכבר קיימים, משתמשים ב-S3 Batch Replication.",
+  "n": [
+   "נכון.",
+   "מאיץ העלאה, לא משכפל.",
+   "אפשרי, אבל לא אוטומטי ורציף כמו CRR.",
+   "lifecycle מעביר בין storage classes, לא בין אזורים."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/replication.html"
+ },
+ {
+  "id": "saa-d2-007",
+  "d": "d2",
+  "s": [
+   "SQS",
+   "Lambda"
+  ],
+  "q": "A Lambda function processes messages from an Amazon SQS queue. Some malformed messages fail repeatedly and block processing.\nWhat should a solutions architect do to isolate these messages for later analysis?",
+  "o": [
+   "Increase the queue's visibility timeout",
+   "Configure a dead-letter queue (DLQ) with a maxReceiveCount on the source queue",
+   "Switch to an SQS FIFO queue",
+   "Increase the Lambda function's memory"
+  ],
+  "a": [
+   1
+  ],
+  "e": "DLQ: אחרי maxReceiveCount ניסיונות שנכשלו, ההודעה עוברת לתור נפרד. אפשר לנתח אותה שם ואחר כך להחזיר אותה לתור (redrive).",
+  "n": [
+   "רק מאריך את הזמן עד הניסיון הבא.",
+   "נכון.",
+   "FIFO רק מחמיר את החסימה, כי הסדר נשמר.",
+   "לא פותר הודעה פגומה."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html"
+ },
+ {
+  "id": "saa-d2-008",
+  "d": "d2",
+  "s": [
+   "Aurora"
+  ],
+  "q": "A global application uses Amazon Aurora MySQL. The company needs a cross-Region DR solution with an RPO of about 1 second and the ability to promote the secondary Region in under a minute.\nWhich solution meets these requirements?",
+  "o": [
+   "Aurora Global Database",
+   "Cross-Region automated snapshot copy",
+   "An Aurora Replica in another Availability Zone",
+   "AWS DMS continuous replication to another Region"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Aurora Global Database משכפל ברמת ה-storage עם lag של בדרך כלל פחות משנייה, ומאפשר להפוך את האזור המשני ל-primary תוך פחות מדקה. כשרואים 'Cross-Region' ו-'RPO 1s' עם Aurora, זו התשובה.",
+  "n": [
+   "נכון.",
+   "RPO ו-RTO של שעות.",
+   "זה באותו Region, לא cross-Region.",
+   "אפשרי, אבל יותר lag ועבודה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/aurora-global-database.html"
+ },
+ {
+  "id": "saa-d2-009",
+  "d": "d2",
+  "s": [
+   "EFS",
+   "EC2"
+  ],
+  "q": "Multiple EC2 instances across three Availability Zones need concurrent read/write access to a shared POSIX-compliant file system for a Linux application. The storage must be highly available.\nWhich storage solution should be used?",
+  "o": [
+   "An EBS volume with Multi-Attach",
+   "Amazon EFS",
+   "Instance store volumes",
+   "Amazon S3 mounted with a FUSE client"
+  ],
+  "a": [
+   1
+  ],
+  "e": "EFS הוא NFS מנוהל ל-Linux, נגיש מכמה AZs במקביל ושומר את הנתונים באופן Regional. כשרואים 'shared POSIX across AZs', התשובה היא EFS.",
+  "n": [
+   "EBS Multi-Attach עובד רק בתוך AZ אחד, רק עם io1/io2, ודורש file system שתומך בזה.",
+   "נכון.",
+   "זמני ומקומי לכל מכונה.",
+   "S3 הוא object storage ולא POSIX מלא."
+  ],
+  "src": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ebs-volumes-multi.html"
+ },
+ {
+  "id": "saa-d2-010",
+  "d": "d2",
+  "s": [
+   "SNS",
+   "SQS"
+  ],
+  "q": "When an order is placed, three independent services (billing, shipping, and analytics) must each receive and process the event. Each service must be able to process at its own pace, and no message should be lost if a service is temporarily down.\nWhich architecture should be used?",
+  "o": [
+   "Publish to an SNS topic with an SQS queue subscribed for each service (fan-out)",
+   "Send the message to a single SQS queue polled by all three services",
+   "Invoke the three services synchronously from the order service",
+   "Write the event to an S3 bucket and have services poll it"
+  ],
+  "a": [
+   0
+  ],
+  "e": "SNS ו-SQS ב-fan-out: SNS שולח עותק של כל הודעה לכל תור מנוי, וכל תור שומר את ההודעות של השירות שלו עד שהוא מעבד אותן, בקצב שלו וגם אם השירות היה למטה.",
+  "n": [
+   "נכון. כל שירות מקבל עותק משלו בתור משלו, התור מחזיק הודעות בזמן שהשירות למטה ומאפשר עיבוד בקצב עצמאי.",
+   "שגוי. בתור יחיד כל הודעה נצרכת על ידי צרכן אחד בלבד, ולכן שני שירותים לא יקבלו את אותו אירוע.",
+   "שגוי. קריאה סינכרונית יוצרת צימוד הדוק: אם שירות אחד למטה הקריאה נכשלת, ואין חוצץ להודעות או קצב עיבוד עצמאי.",
+   "שגוי. S3 אינו מנגנון הודעות: אין מסירה, מעקב אחר הודעות שעובדו או נראות/ניסיונות חוזרים, וה-polling דורש לוגיקה מותאמת."
+  ],
+  "src": "https://docs.aws.amazon.com/sns/latest/dg/sns-sqs-as-subscriber.html"
+ },
+ {
+  "id": "saa-d2-011",
+  "d": "d2",
+  "s": [
+   "Auto Scaling",
+   "ELB"
+  ],
+  "q": "An Auto Scaling group behind an ALB keeps instances that are running but whose application has crashed. Users get errors from these instances.\nWhat should a solutions architect do so that unhealthy instances are replaced automatically?",
+  "o": [
+   "Configure the Auto Scaling group to use ELB health checks",
+   "Increase the minimum capacity of the Auto Scaling group",
+   "Enable detailed CloudWatch monitoring",
+   "Enable cross-zone load balancing"
+  ],
+  "a": [
+   0
+  ],
+  "e": "כברירת מחדל ASG משתמש ב-EC2 status checks, שבודקים רק שהמכונה עצמה חיה. עם ELB health checks, מכונה שה-ALB מסמן כלא בריאה תוחלף.",
+  "n": [
+   "נכון.",
+   "מוסיף מכונות, אבל לא מחליף את התקולות.",
+   "מוסיף metrics, לא מחליף מכונות.",
+   "פיזור עומס בין AZs, לא בריאות."
+  ],
+  "src": "https://docs.aws.amazon.com/autoscaling/ec2/userguide/health-checks-overview.html"
+ },
+ {
+  "id": "saa-d2-012",
+  "d": "d2",
+  "s": [
+   "DynamoDB"
+  ],
+  "q": "A company needs a NoSQL database that supports active-active writes in multiple AWS Regions with single-digit-millisecond latency for users worldwide.\nWhich solution meets these requirements?",
+  "o": [
+   "DynamoDB global tables",
+   "DynamoDB with on-demand backups copied to other Regions",
+   "Amazon RDS read replicas in multiple Regions",
+   "ElastiCache Global Datastore"
+  ],
+  "a": [
+   0
+  ],
+  "e": "DynamoDB global tables הם multi-Region ו-multi-active: כותבים בכל Region, והנתונים משתכפלים אוטומטית.",
+  "n": [
+   "נכון.",
+   "גיבוי, לא active-active.",
+   "Read replicas הם לקריאה בלבד, ו-RDS הוא לא NoSQL.",
+   "זה cache, לא database ראשי."
+  ],
+  "src": "https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/GlobalTables.html"
+ },
+ {
+  "id": "saa-d2-013",
+  "d": "d2",
+  "s": [
+   "Step Functions",
+   "Lambda"
+  ],
+  "q": "A workflow consists of several Lambda functions that must run in sequence, with retries, error handling, and a human approval step that may take days.\nWhich service should orchestrate this workflow?",
+  "o": [
+   "AWS Step Functions",
+   "Amazon SQS",
+   "Amazon EventBridge Scheduler",
+   "A single Lambda function that calls the others"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Step Functions הוא state machine מנוהל: רצף, הסתעפויות, retry ו-catch, ו-wait for callback לאישור אנושי (עד שנה ב-Standard workflow).",
+  "n": [
+   "נכון.",
+   "תור, לא אורקסטרציה.",
+   "מתזמן הפעלות, לא מנהל workflow.",
+   "Lambda מוגבל ל-15 דקות, וזה גם צימוד הדוק."
+  ],
+  "src": "https://docs.aws.amazon.com/step-functions/latest/dg/choosing-workflow-type.html"
+ },
+ {
+  "id": "saa-d2-014",
+  "d": "d2",
+  "s": [
+   "AWS Backup"
+  ],
+  "q": "A company wants to centrally manage backup schedules and retention for EBS, RDS, DynamoDB, and EFS across multiple accounts, with backups copied to another Region.\nWhich service should be used?",
+  "o": [
+   "AWS Backup with backup plans and cross-Region copy",
+   "Custom Lambda functions per service",
+   "Amazon Data Lifecycle Manager",
+   "S3 Cross-Region Replication"
+  ],
+  "a": [
+   0
+  ],
+  "e": "AWS Backup מרכז גיבויים של הרבה שירותים: backup plans, retention, העתקה בין אזורים ובין חשבונות (עם Organizations), ו-Vault Lock להגנה מפני מחיקה.",
+  "n": [
+   "נכון.",
+   "הרבה עבודה ותחזוקה.",
+   "DLM מטפל רק ב-EBS snapshots וב-AMIs.",
+   "רק ל-S3."
+  ],
+  "src": "https://docs.aws.amazon.com/aws-backup/latest/devguide/whatisbackup.html"
+ },
+ {
+  "id": "saa-d2-015",
+  "d": "d2",
+  "s": [
+   "EC2",
+   "Auto Scaling"
+  ],
+  "q": "An application on EC2 stores user session data in instance memory. When Auto Scaling terminates instances, users are logged out.\nWhat should a solutions architect do to make the application stateless?",
+  "o": [
+   "Enable sticky sessions on the load balancer",
+   "Store session data in Amazon ElastiCache or DynamoDB",
+   "Disable scale-in for the Auto Scaling group",
+   "Store sessions on the EBS root volume"
+  ],
+  "a": [
+   1
+  ],
+  "e": "כדי שהאפליקציה תהיה stateless, ה-session state צריך לשבת מחוץ למכונה, ב-store משותף כמו ElastiCache (Redis) או DynamoDB. ככה כל מכונה יכולה לשרת כל משתמש.",
+  "n": [
+   "Sticky sessions לא פותרות את הבעיה כשהמכונה נמחקת.",
+   "נכון.",
+   "מבטל את היתרון של scaling.",
+   "נמחק יחד עם המכונה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonElastiCache/latest/dg/elasticache-use-cases.html"
+ },
+ {
+  "id": "saa-d2-016",
+  "d": "d2",
+  "s": [
+   "Route 53",
+   "ELB"
+  ],
+  "q": "A company wants to perform a gradual migration by sending 10% of traffic to a new version of an application deployed behind a new ALB, while 90% continues to go to the old ALB.\nWhich Route 53 routing policy should be used?",
+  "o": [
+   "Simple routing",
+   "Weighted routing",
+   "Failover routing",
+   "Multivalue answer routing"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Weighted routing מחלק תעבורה לפי משקלים, למשל 90/10. מתאים ל-canary ול-blue/green ברמת DNS.",
+  "n": [
+   "רשומה אחת בלי שליטה על אחוזים.",
+   "נכון.",
+   "active-passive בלבד.",
+   "מחזיר כמה IP אקראיים, בלי אחוזים."
+  ],
+  "src": "https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/routing-policy-weighted.html"
+ }
 ]

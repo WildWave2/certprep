@@ -1,17 +1,385 @@
 [
-{"id": "dop-d4-001", "d": "d4", "s": ["CloudWatch"], "q": "An operations team wants an alarm on the percentage of 5xx errors on an Application Load Balancer, not on the absolute number of errors.\nWhat should they use?", "o": ["CloudWatch metric math (5xx count divided by request count) with an alarm on the expression", "An alarm on CPU utilization", "AWS CloudTrail", "VPC Flow Logs"], "a": [0], "e": "Metric math מאפשר לחשב ביטוי כמו HTTPCode_Target_5XX_Count / RequestCount ולהגדיר עליו alarm.", "n": ["נכון.", "לא קשור לשגיאות אפליקציה.", "רישום קריאות API.", "תעבורת רשת, לא שגיאות HTTP."]},
-{"id": "dop-d4-002", "d": "d4", "s": ["CloudWatch"], "q": "Logs from hundreds of accounts must be sent to a central location for analysis.\nWhich is the correct approach?", "o": ["CloudWatch Logs subscription filters with a cross-account destination (Kinesis Data Streams or Firehose), or CloudWatch cross-account observability", "Copy log files by hand", "Send logs by email", "Take screenshots"], "a": [0], "e": "Subscription filters יכולים לשלוח לוגים ל-destination של Kinesis או Firehose בחשבון מרכזי. אפשר גם להשתמש ב-cross-account observability.", "n": ["נכון.", "לא ניתן להרחבה.", "לא מעשי.", "לא מעשי."]},
-{"id": "dop-d4-003", "d": "d4", "s": ["X-Ray", "Lambda"], "q": "A microservices application is slow and it is unclear which service causes the delay.\nWhich tool helps find the bottleneck?", "o": ["AWS X-Ray traces with the service map", "AWS CloudTrail", "AWS Config", "AWS Cost Explorer"], "a": [0], "e": "X-Ray מציג trace מקצה לקצה ו-service map עם latency ושיעור שגיאות לכל רכיב.", "n": ["נכון.", "ביקורת API.", "היסטוריית קונפיגורציה.", "עלויות."]},
-{"id": "dop-d4-004", "d": "d4", "s": ["CloudTrail", "S3"], "q": "A company must identify who deleted a security group and when, and keep the evidence in a way that cannot be altered.\nWhich solution is best?", "o": ["CloudTrail with log file integrity validation, delivered to an S3 bucket with Object Lock", "CloudWatch metrics", "VPC Flow Logs", "Trusted Advisor"], "a": [0], "e": "CloudTrail מתעד קריאות API. validation מוכיח שהקבצים לא שונו, ו-Object Lock (WORM) מונע מחיקה או שינוי.", "n": ["נכון.", "מטריקות, לא מי עשה מה.", "תעבורת רשת.", "המלצות."]},
-{"id": "dop-d4-005", "d": "d4", "s": ["CloudWatch", "EC2"], "q": "A team wants to alarm on memory utilization and disk usage of EC2 instances. These metrics do not appear in CloudWatch.\nWhat should they do?", "o": ["Install and configure the CloudWatch agent on the instances", "Enable detailed monitoring", "Enable VPC Flow Logs", "Enable CloudTrail data events"], "a": [0], "e": "EC2 לא מפרסם זיכרון ושימוש בדיסק כברירת מחדל. ה-CloudWatch agent אוסף מטריקות מערכת ולוגים. detailed monitoring רק מקצר את מרווח המטריקות הקיימות.", "n": ["נכון.", "מגדיל תדירות, לא מוסיף זיכרון.", "תעבורה, לא זיכרון.", "לא קשור."]},
-{"id": "dop-d4-006", "d": "d4", "s": ["CloudWatch"], "q": "An engineer needs to find the most frequent error messages in the last hour across a large application log group.\nWhich feature should they use?", "o": ["CloudWatch Logs Insights queries", "CloudWatch dashboards only", "AWS Config", "S3 Select"], "a": [0], "e": "Logs Insights מריץ שאילתות על לוגים, למשל stats count(*) by @message | sort, ומאפשר ניתוח מהיר בלי להוציא את הלוגים.", "n": ["נכון.", "תצוגה, לא שאילתות מותאמות.", "קונפיגורציה בלבד.", "לא ל-log groups."]},
-{"id": "dop-d4-007", "d": "d4", "s": ["CloudWatch"], "q": "A team wants an alarm when the word 'OutOfMemoryError' appears in an application log more than 5 times in 5 minutes.\nHow can this be done?", "o": ["Create a metric filter on the log group and an alarm on the resulting metric", "Create a Config rule", "Enable X-Ray", "Create a Route 53 health check"], "a": [0], "e": "Metric filter מזהה תבנית בלוגים וסופר אותה כמטריקה. על המטריקה מגדירים alarm עם סף ופרק זמן.", "n": ["נכון.", "לא קשור ללוגים.", "tracing, לא ספירת מחרוזות.", "בדיקות זמינות."]},
-{"id": "dop-d4-008", "d": "d4", "s": ["CloudWatch"], "q": "On-call engineers receive many separate alerts for one incident (high CPU, high latency, 5xx). The team wants one notification only when several conditions occur together.\nWhat should they use?", "o": ["CloudWatch composite alarms", "More metric alarms on each metric", "Lower thresholds", "An S3 event notification"], "a": [0], "e": "Composite alarm מחבר מצבי alarms קיימים עם AND, OR ו-NOT, ומפחית רעש התראות.", "n": ["נכון.", "מגדיל את הרעש.", "מגדיל את הרעש.", "לא קשור."]},
-{"id": "dop-d4-009", "d": "d4", "s": ["CloudWatch"], "q": "A metric has a daily and weekly pattern, so a fixed threshold produces false alarms. The team wants alarms based on expected behavior.\nWhat should they use?", "o": ["A CloudWatch alarm with anomaly detection", "A static threshold alarm at the maximum value", "A composite alarm", "A metric filter"], "a": [0], "e": "Anomaly detection לומד את הדפוס ההיסטורי של המטריקה ומציג רצועת ערכים צפויה, ו-alarm נדלק כשהערך יוצא ממנה.", "n": ["נכון.", "סף קבוע אינו מתאים לדפוס משתנה.", "מחבר alarms, לא לומד דפוסים.", "סופר לוגים."]},
-{"id": "dop-d4-010", "d": "d4", "s": ["CloudWatch", "ECS", "EKS"], "q": "A team runs containers on ECS and EKS and needs CPU, memory, network and diagnostic metrics per task, service and pod without building a custom collector.\nWhat should they enable?", "o": ["CloudWatch Container Insights", "VPC Flow Logs", "AWS Config", "S3 Storage Lens"], "a": [0], "e": "Container Insights אוסף ומציג מטריקות ולוגים ברמת cluster, service, task ו-pod עבור ECS, EKS ו-Kubernetes.", "n": ["נכון.", "תעבורת רשת, לא מטריקות קונטיינרים.", "קונפיגורציה.", "אחסון S3."]},
-{"id": "dop-d4-011", "d": "d4", "s": ["CloudWatch"], "q": "A team wants to continuously test a public website and an API from the user's perspective, running a script every five minutes, and alarm when it fails.\nWhat should they use?", "o": ["CloudWatch Synthetics canaries", "X-Ray sampling rules", "A manual check", "AWS Config rules"], "a": [0], "e": "Synthetics canaries הם סקריפטים (Node.js או Python) שרצים לפי לוח זמנים, בודקים endpoints ו-APIs ומפיקים מטריקות שאפשר לבצע עליהן alarm.", "n": ["נכון.", "tracing של בקשות אמיתיות, לא בדיקה יזומה.", "ידני.", "קונפיגורציה."]},
-{"id": "dop-d4-012", "d": "d4", "s": ["CloudWatch"], "q": "A company notices rising CloudWatch Logs storage costs. Application log groups were created with default settings and logs are needed for only 30 days.\nWhat is the simplest fix?", "o": ["Set a 30-day retention policy on the log groups", "Delete the log groups every year manually", "Enable detailed monitoring", "Move the logs to an EBS volume"], "a": [0], "e": "ברירת המחדל של log group היא שמירה ללא תפוגה. הגדרת retention מוחקת אוטומטית לוגים ישנים.", "n": ["נכון.", "ידני ולא יעיל.", "לא קשור לעלות לוגים.", "אינו פתרון."]},
-{"id": "dop-d4-013", "d": "d4", "s": ["VPC", "CloudWatch"], "q": "The security team needs to find which source IPs are being rejected by security groups and network ACLs in a VPC.\nWhat should they enable?", "o": ["VPC Flow Logs delivered to CloudWatch Logs or S3, queried with Logs Insights or Athena", "CloudTrail management events", "AWS Config", "X-Ray"], "a": [0], "e": "VPC Flow Logs מתעדים תעבורת IP עם action של ACCEPT או REJECT. אפשר לנתח אותם ב-Logs Insights או ב-Athena.", "n": ["נכון.", "קריאות API, לא תעבורת רשת.", "קונפיגורציה.", "tracing של אפליקציה."]},
-{"id": "dop-d4-014", "d": "d4", "s": ["CloudTrail", "Organizations"], "q": "A company with an AWS Organization wants all API activity from every current and future account logged centrally and protected from account-level deletion.\nWhat should they use?", "o": ["An organization trail created from the management (or delegated administrator) account, delivering to a central S3 bucket", "A separate trail created manually in each account", "CloudWatch dashboards", "VPC Flow Logs"], "a": [0], "e": "Organization trail חל על כל החשבונות בארגון, כולל חדשים, וחברי הארגון לא יכולים לשנות או למחוק אותו.", "n": ["נכון.", "אפשר למחוק או להשבית, ואינו כולל חשבונות חדשים אוטומטית.", "לא רישום API.", "תעבורה בלבד."]},
-{"id": "dop-d4-015", "d": "d4", "s": ["CloudWatch", "Lambda"], "q": "A Lambda function should publish custom business metrics from its logs without making synchronous API calls to CloudWatch.\nWhat should the developer use?", "o": ["CloudWatch embedded metric format (EMF) log entries", "PutMetricData in the function on every request", "A metric filter on S3", "AWS Config"], "a": [0], "e": "ב-EMF כותבים ללוג אובייקט JSON במבנה מוגדר, ו-CloudWatch מפיק ממנו מטריקות אוטומטית, בלי קריאות API סינכרוניות.", "n": ["נכון.", "עובד אבל מוסיף latency ועלות.", "לא קשור.", "קונפיגורציה."]}
+ {
+  "id": "dop-d4-001",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "An operations team wants an alarm on the percentage of 5xx errors on an Application Load Balancer, not on the absolute number of errors.\nWhat should they use?",
+  "o": [
+   "CloudWatch metric math (5xx count divided by request count) with an alarm on the expression",
+   "An alarm on CPU utilization",
+   "AWS CloudTrail",
+   "VPC Flow Logs"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Metric math מאפשר לחשב ביטוי כמו HTTPCode_Target_5XX_Count / RequestCount * 100 וליצור alarm על התוצאה (אחוז שגיאות) במקום על מספר מוחלט.",
+  "n": [
+   "נכון: ביטוי metric math מחשב אחוז שגיאות 5xx מתוך סך הבקשות, ו-alarm יכול להתבסס עליו.",
+   "שימוש ב-CPU לא משקף שגיאות HTTP ברמת האפליקציה ולא נותן אחוז שגיאות.",
+   "CloudTrail מתעד קריאות API ולא מדדי ביצועים של ה-ALB.",
+   "VPC Flow Logs מתעדים תעבורת רשת (IP/פורט), לא קודי סטטוס HTTP."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/using-metric-math.html"
+ },
+ {
+  "id": "dop-d4-002",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "Logs from hundreds of accounts must be sent to a central location for analysis.\nWhich is the correct approach?",
+  "o": [
+   "CloudWatch Logs subscription filters with a cross-account destination (Kinesis Data Streams or Firehose), or CloudWatch cross-account observability",
+   "Copy log files by hand",
+   "Send logs by email",
+   "Take screenshots"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Subscription filters יכולים לשלוח לוגים ל-destination של Kinesis Data Streams או Firehose בחשבון מרכזי (גם ברמת החשבון). חלופה מודרנית היא CloudWatch cross-account observability / log centralization.",
+  "n": [
+   "נכון: subscription filters עם destination חוצה-חשבונות, או cross-account observability, מרכזים לוגים ממאות חשבונות בצורה אוטומטית.",
+   "העתקה ידנית לא מתרחבת ולא עובדת בזמן אמת.",
+   "שליחה במייל אינה פתרון ניתוח לוגים ולא ניתנת להרחבה.",
+   "צילומי מסך אינם ניתנים לניתוח אוטומטי ואינם פתרון הנדסי."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/CrossAccountSubscriptions.html"
+ },
+ {
+  "id": "dop-d4-003",
+  "d": "d4",
+  "s": [
+   "X-Ray",
+   "Lambda"
+  ],
+  "q": "A microservices application is slow and it is unclear which service causes the delay.\nWhich tool helps find the bottleneck?",
+  "o": [
+   "AWS X-Ray traces with the service map",
+   "AWS CloudTrail",
+   "AWS Config",
+   "AWS Cost Explorer"
+  ],
+  "a": [
+   0
+  ],
+  "e": "X-Ray מציג traces מקצה לקצה ו-service map (כיום trace map) עם latency ושיעורי שגיאות לכל רכיב, כך שאפשר לזהות איזה שירות גורם לאיטיות.",
+  "n": [
+   "נכון: X-Ray traces ו-service map מראים זמן תגובה ושגיאות לכל שירות ולכל חיבור ביניהם.",
+   "CloudTrail הוא audit של קריאות API, לא כלי לניתוח latency באפליקציה.",
+   "AWS Config מתעד היסטוריית קונפיגורציה של משאבים, לא ביצועים.",
+   "Cost Explorer מציג עלויות, לא latency."
+  ],
+  "src": "https://docs.aws.amazon.com/xray/latest/devguide/xray-console-servicemap.html"
+ },
+ {
+  "id": "dop-d4-004",
+  "d": "d4",
+  "s": [
+   "CloudTrail",
+   "S3"
+  ],
+  "q": "A company must identify who deleted a security group and when, and keep the evidence in a way that cannot be altered.\nWhich solution is best?",
+  "o": [
+   "CloudTrail with log file integrity validation, delivered to an S3 bucket with Object Lock",
+   "CloudWatch metrics",
+   "VPC Flow Logs",
+   "Trusted Advisor"
+  ],
+  "a": [
+   0
+  ],
+  "e": "CloudTrail מתעד קריאות API (מי מחק את ה-security group ומתי). Log file integrity validation מוכיח שהקבצים לא שונו או נמחקו, ו-S3 Object Lock (WORM) מונע מחיקה/שינוי של הקבצים.",
+  "n": [
+   "נכון: CloudTrail מזהה מי ומתי, validation מוכיח שלמות, ו-Object Lock מונע שינוי ומחיקה.",
+   "מדדי CloudWatch אינם מתעדים מי ביצע פעולת API.",
+   "VPC Flow Logs מתעדים תעבורת רשת ולא פעולות ניהול על security groups.",
+   "Trusted Advisor נותן המלצות ואינו מתעד פעולות או מספק ראיות."
+  ],
+  "src": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+ },
+ {
+  "id": "dop-d4-005",
+  "d": "d4",
+  "s": [
+   "CloudWatch",
+   "EC2"
+  ],
+  "q": "A team wants to alarm on memory utilization and disk usage of EC2 instances. These metrics do not appear in CloudWatch.\nWhat should they do?",
+  "o": [
+   "Install and configure the CloudWatch agent on the instances",
+   "Enable detailed monitoring",
+   "Enable VPC Flow Logs",
+   "Enable CloudTrail data events"
+  ],
+  "a": [
+   0
+  ],
+  "e": "EC2 אינו מפרסם כברירת מחדל שימוש בזיכרון ובדיסק (ברמת מערכת ההפעלה). ה-CloudWatch agent אוסף מדדים כמו mem_used_percent ו-disk_used_percent (ב-namespace בשם CWAgent) ולוגים. Detailed monitoring רק מקצר את מרווח הדגימה של מדדים קיימים.",
+  "n": [
+   "נכון: ה-agent אוסף מדדי זיכרון ודיסק מתוך מערכת ההפעלה ושולח אותם ל-CloudWatch.",
+   "Detailed monitoring מעלה תדירות ל-1 דקה אבל אינו מוסיף מדדי זיכרון או דיסק.",
+   "VPC Flow Logs מתעדים תעבורת רשת, לא זיכרון או דיסק.",
+   "CloudTrail data events מתעדים גישה למשאבי נתונים (S3/Lambda), לא מדדי מערכת."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/metrics-collected-by-CloudWatch-agent.html"
+ },
+ {
+  "id": "dop-d4-006",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "An engineer needs to find the most frequent error messages in the last hour across a large application log group.\nWhich feature should they use?",
+  "o": [
+   "CloudWatch Logs Insights queries",
+   "CloudWatch dashboards only",
+   "AWS Config",
+   "S3 Select"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Logs Insights מריץ שאילתות אינטראקטיביות על לוגים, למשל stats count(*) by @message | sort count(*) desc | limit 10, ומאפשר ניתוח מהיר של הודעות השגיאה הנפוצות ללא ייצוא הלוגים.",
+  "n": [
+   "נכון: Logs Insights מאפשר שאילתות אגרגציה על log group גדול בטווח זמן נבחר.",
+   "דשבורדים מציגים מדדים/ווידג'טים, ובלי שאילתת Insights אינם מוצאים את הודעות השגיאה הנפוצות.",
+   "AWS Config מתעד קונפיגורציה של משאבים, לא תוכן לוגים.",
+   "S3 Select שואל אובייקטים ב-S3, לא log groups ב-CloudWatch Logs."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/AnalyzingLogData.html"
+ },
+ {
+  "id": "dop-d4-007",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "A team wants an alarm when the word 'OutOfMemoryError' appears in an application log more than 5 times in 5 minutes.\nHow can this be done?",
+  "o": [
+   "Create a metric filter on the log group and an alarm on the resulting metric",
+   "Create a Config rule",
+   "Enable X-Ray",
+   "Create a Route 53 health check"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Metric filter מזהה תבנית (כמו OutOfMemoryError) בלוגים וסופר אותה כמדד CloudWatch. אחר כך יוצרים alarm על המדד הזה עם Sum, threshold של 5 ו-period של 5 דקות.",
+  "n": [
+   "נכון: metric filter הופך הופעות של המחרוזת למדד, ו-alarm על המדד מפעיל התראה כשהסכום עובר 5 ב-5 דקות.",
+   "Config rule בודק תאימות קונפיגורציה של משאבים, לא תוכן לוגים.",
+   "X-Ray הוא tracing של בקשות ולא סופר מחרוזות בלוגים.",
+   "בדיקת תקינות של Route 53 בודקת זמינות endpoint, לא תוכן לוגים."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/MonitoringLogData.html"
+ },
+ {
+  "id": "dop-d4-008",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "On-call engineers receive many separate alerts for one incident (high CPU, high latency, 5xx). The team wants one notification only when several conditions occur together.\nWhat should they use?",
+  "o": [
+   "CloudWatch composite alarms",
+   "More metric alarms on each metric",
+   "Lower thresholds",
+   "An S3 event notification"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Composite alarm משלב מצבים של alarms קיימים באמצעות AND, OR ו-NOT (למשל ALARM(cpu) AND ALARM(latency) AND ALARM(5xx)) ושולח התראה אחת בלבד, וכך מפחית רעש.",
+  "n": [
+   "נכון: composite alarm מתריע פעם אחת רק כשכמה תנאים מתקיימים יחד.",
+   "הוספת alarms על כל מדד תיצור עוד התראות נפרדות ועוד רעש.",
+   "הנמכת ספים תגרום ליותר התראות, לא לפחות.",
+   "S3 event notification מגיב לאירועי אובייקטים ב-S3 ואינו קשור למדדי האפליקציה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/Create_Composite_Alarm.html"
+ },
+ {
+  "id": "dop-d4-009",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "A metric has a daily and weekly pattern, so a fixed threshold produces false alarms. The team wants alarms based on expected behavior.\nWhat should they use?",
+  "o": [
+   "A CloudWatch alarm with anomaly detection",
+   "A static threshold alarm at the maximum value",
+   "A composite alarm",
+   "A metric filter"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Anomaly detection לומד את ההיסטוריה של המטריקה (עונתיות שעתית, יומית ושבועית), מייצר טווח ערכים צפוי, וה-alarm מופעל כשהערך יוצא מהטווח. כך נמנעות התראות שווא של סף קבוע.",
+  "n": [
+   "נכון: alarm מבוסס anomaly detection משווה את המטריקה לטווח צפוי שנלמד ומשקף עונתיות יומית ושבועית.",
+   "סף סטטי במקסימום יפספס בעיות בשעות עומס נמוך ואינו עוקב אחרי דפוס משתנה.",
+   "Composite alarm רק משלב מצבים של alarms אחרים בלוגיקת AND/OR; הוא לא לומד התנהגות צפויה.",
+   "Metric filter מחלץ מטריקות מדפוסים בלוגים; הוא לא מודל להתנהגות צפויה של מטריקה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Anomaly_Detection.html"
+ },
+ {
+  "id": "dop-d4-010",
+  "d": "d4",
+  "s": [
+   "CloudWatch",
+   "ECS",
+   "EKS"
+  ],
+  "q": "A team runs containers on ECS and EKS and needs CPU, memory, network and diagnostic metrics per task, service and pod without building a custom collector.\nWhat should they enable?",
+  "o": [
+   "CloudWatch Container Insights",
+   "VPC Flow Logs",
+   "AWS Config",
+   "S3 Storage Lens"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Container Insights אוסף ומסכם מטריקות (CPU, זיכרון, רשת) ומידע אבחוני כמו כשלי הפעלה מחדש של קונטיינרים ברמת cluster, service, task ו-pod עבור ECS, EKS ו-Kubernetes, בלי collector מותאם.",
+  "n": [
+   "נכון: Container Insights מספק מטריקות CPU, זיכרון, רשת ואבחון לכל cluster/service/task/pod ב-ECS וב-EKS.",
+   "VPC Flow Logs מתעדים מטא-דאטה של תעבורת IP לכל ממשק רשת; אין בהם CPU, זיכרון או מטריקות קונטיינר לכל task.",
+   "AWS Config מתעד תצורת משאבים ותאימות, לא מטריקות ביצועים בזמן ריצה.",
+   "S3 Storage Lens נותן אנליטיקה של שימוש ופעילות ב-S3; לא קשור לקונטיינרים."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/ContainerInsights.html"
+ },
+ {
+  "id": "dop-d4-011",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "A team wants to continuously test a public website and an API from the user's perspective, running a script every five minutes, and alarm when it fails.\nWhat should they use?",
+  "o": [
+   "CloudWatch Synthetics canaries",
+   "X-Ray sampling rules",
+   "A manual check",
+   "AWS Config rules"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Synthetics canaries הם סקריפטים (Node.js, Python או Java) שרצים לפי לוח זמנים (עד פעם בדקה), בודקים endpoints ו-APIs כמו לקוח אמיתי ומפרסמים מטריקות במרחב CloudWatchSynthetics שעליהן אפשר להגדיר alarm.",
+  "n": [
+   "נכון: canaries מריצים בדיקות סקריפטיות לפי לוח זמנים (rate או cron, עד דקה) ופולטים מטריקות הצלחה/כישלון ל-alarm.",
+   "כללי sampling של X-Ray קובעים אילו בקשות אמיתיות יתועדו; הם לא מייצרים בדיקות יזומות.",
+   "בדיקה ידנית אינה רציפה או אוטומטית ולא יכולה להפעיל alarm כל חמש דקות.",
+   "כללי AWS Config בודקים תאימות תצורת משאבים, לא זמינות אתר או API."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries.html"
+ },
+ {
+  "id": "dop-d4-012",
+  "d": "d4",
+  "s": [
+   "CloudWatch"
+  ],
+  "q": "A company notices rising CloudWatch Logs storage costs. Application log groups were created with default settings and logs are needed for only 30 days.\nWhat is the simplest fix?",
+  "o": [
+   "Set a 30-day retention policy on the log groups",
+   "Delete the log groups every year manually",
+   "Enable detailed monitoring",
+   "Move the logs to an EBS volume"
+  ],
+  "a": [
+   0
+  ],
+  "e": "כברירת מחדל log group לא פג תוקף ולכן האחסון גדל כל הזמן. הגדרת retention ל-30 יום גורמת ל-CloudWatch Logs למחוק אירועים ישנים אוטומטית (בדרך כלל תוך כ-72 שעות מהפקיעה).",
+  "n": [
+   "נכון: הגדרת retention של 30 יום היא שינוי תצורה אחד לכל log group ואירועים ישנים נמחקים אוטומטית.",
+   "מחיקה ידנית שנתית היא עומס תפעולי ומשאירה עד שנה של לוגים מיותרים, כך שהעלות נשארת גבוהה.",
+   "Detailed monitoring משפיע על רזולוציית מטריקות EC2, לא על עלות אחסון לוגים.",
+   "אי אפשר להעביר CloudWatch Logs ל-EBS volume; זה לא פותר retention ואינו יכולת קיימת."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/Working-with-log-groups-and-streams.html"
+ },
+ {
+  "id": "dop-d4-013",
+  "d": "d4",
+  "s": [
+   "VPC",
+   "CloudWatch"
+  ],
+  "q": "The security team needs to find which source IPs are being rejected by security groups and network ACLs in a VPC.\nWhat should they enable?",
+  "o": [
+   "VPC Flow Logs delivered to CloudWatch Logs or S3, queried with Logs Insights or Athena",
+   "CloudTrail management events",
+   "AWS Config",
+   "X-Ray"
+  ],
+  "a": [
+   0
+  ],
+  "e": "VPC Flow Logs מתעדים תעבורת IP לכל ממשק רשת עם action של ACCEPT או REJECT (REJECT כולל תעבורה שנחסמה על ידי security groups או network ACLs). כשהם נשלחים ל-CloudWatch Logs או S3 אפשר לשאול אותם ב-Logs Insights או Athena כדי למצוא כתובות מקור שנדחו.",
+  "n": [
+   "נכון: ב-flow logs יש srcaddr ו-action=REJECT, וניתן לשאול אותם ב-Logs Insights או Athena.",
+   "אירועי ניהול של CloudTrail מתעדים קריאות API של AWS, לא חבילות רשת או כתובות מקור שנדחו.",
+   "AWS Config עוקב אחרי שינויי תצורה של משאבים, לא אחרי תעבורה.",
+   "X-Ray עוקב אחרי בקשות אפליקציה ולא מתעד דחיות ברמת הרשת."
+  ],
+  "src": "https://docs.aws.amazon.com/vpc/latest/userguide/flow-log-records.html"
+ },
+ {
+  "id": "dop-d4-014",
+  "d": "d4",
+  "s": [
+   "CloudTrail",
+   "Organizations"
+  ],
+  "q": "A company with an AWS Organization wants all API activity from every current and future account logged centrally and protected from account-level deletion.\nWhat should they use?",
+  "o": [
+   "An organization trail created from the management (or delegated administrator) account, delivering to a central S3 bucket",
+   "A separate trail created manually in each account",
+   "CloudWatch dashboards",
+   "VPC Flow Logs"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Organization trail, שנוצר מחשבון הניהול או ממנהל מואצל (delegated administrator), מתעד את כל החשבונות בארגון ל-S3 bucket מרכזי. חשבונות חדשים נוספים אוטומטית וחשבונות חברים לא יכולים לשנות, לכבות או למחוק אותו.",
+  "n": [
+   "נכון: organization trail אחד מכסה חשבונות קיימים ועתידיים ומוגן משינויים מצד חשבונות חברים.",
+   "trails נפרדים לכל חשבון דורשים הקמה ידנית לכל חשבון חדש, ומנהל בחשבון חבר יכול לעצור או למחוק אותם.",
+   "לוחות מחוונים של CloudWatch מציגים מטריקות; הם לא מתעדים פעילות API.",
+   "VPC Flow Logs לוכדים תעבורת רשת, לא קריאות API."
+  ],
+  "src": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/creating-trail-organization.html"
+ },
+ {
+  "id": "dop-d4-015",
+  "d": "d4",
+  "s": [
+   "CloudWatch",
+   "Lambda"
+  ],
+  "q": "A Lambda function should publish custom business metrics from its logs without making synchronous API calls to CloudWatch.\nWhat should the developer use?",
+  "o": [
+   "CloudWatch embedded metric format (EMF) log entries",
+   "PutMetricData in the function on every request",
+   "A metric filter on S3",
+   "AWS Config"
+  ],
+  "a": [
+   0
+  ],
+  "e": "עם EMF הפונקציה כותבת שורת לוג JSON מובנית ל-stdout, ו-CloudWatch Logs מחלץ מטריקות מותאמות באופן אסינכרוני, כך שאין צורך בקריאת PutMetricData סינכרונית ונדרשת רק ההרשאה logs:PutLogEvents.",
+  "n": [
+   "נכון: EMF מפרסם מטריקות באופן אסינכרוני דרך לוגים מובנים; אין קריאת API סינכרונית בנתיב הבקשה.",
+   "PutMetricData בכל בקשה היא קריאת API סינכרונית שמוסיפה latency, עלות וסיכון ל-throttling, מה שהשאלה שוללת.",
+   "Metric filter על S3 לא קיים: metric filters פועלים על log groups של CloudWatch Logs ולא על S3.",
+   "AWS Config מתעד תצורת משאבים ולא יוצר מטריקות עסקיות של אפליקציה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Embedded_Metric_Format.html"
+ }
 ]

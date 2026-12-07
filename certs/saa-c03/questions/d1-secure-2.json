@@ -1,14 +1,316 @@
 [
-{"id": "saa-d1-019", "d": "d1", "s": ["CloudTrail", "S3", "Organizations"], "q": "A company must keep audit logs of all API activity across its AWS Organization and be able to prove that log files were not modified or deleted after delivery.\nWhat should a solutions architect do?", "o": ["Create an organization trail in CloudTrail with log file integrity validation enabled, delivering to an S3 bucket in a dedicated log archive account", "Enable S3 Versioning on the logging bucket and nothing else", "Stream the logs to CloudWatch Logs and set a one-year retention period", "Enable AWS Config in every account"], "a": [0], "e": "log file integrity validation יוצר קבצי digest חתומים, ואפשר לוודא איתם שקובץ לוג לא שונה ולא נמחק. Organization trail אוסף את כל החשבונות, ושמירה בחשבון ארכיון נפרד מקשה על מחיקה.", "n": ["נכון.", "Versioning עוזר להתאושש ממחיקה, אבל לא מוכיח שקובץ לא שונה.", "Retention לא מוכיח שלמות של הקבצים.", "Config מתעד הגדרות, לא פעילות API."]},
-{"id": "saa-d1-020", "d": "d1", "s": ["VPC", "EC2"], "q": "A web application in a public subnet is receiving malicious traffic from a small set of known IP addresses. The company wants to block those addresses at the subnet level.\nWhat should a solutions architect do?", "o": ["Add deny rules for the IP addresses to the instance security group", "Add deny rules for the IP addresses to the network ACL of the subnet", "Remove the internet gateway from the VPC", "Attach an IAM policy that denies the IP addresses to the instance role"], "a": [1], "e": "ל-Network ACL יש כללי Deny מפורשים והוא חל על כל ה-subnet. ב-Security Group יש רק כללי Allow.", "n": ["ב-Security Group אין כללי deny, רק allow.", "נכון: NACL תומך בכללי deny.", "חוסם גם את התעבורה הלגיטימית, לא רק את הזדונית.", "IAM שולט בקריאות API, לא בתעבורת רשת."]},
-{"id": "saa-d1-021", "d": "d1", "s": ["RDS", "KMS"], "q": "A company needs to share an encrypted Amazon RDS snapshot with another AWS account. The snapshot is encrypted with the default AWS managed key (aws/rds).\nWhat should the company do?", "o": ["Share the snapshot directly; the other account can decrypt it automatically", "Copy the snapshot and re-encrypt it with a customer managed KMS key, then share the snapshot and grant the other account access to the key", "Make the snapshot public", "Export the snapshot to an unencrypted S3 bucket"], "a": [1], "e": "אי אפשר לשתף snapshot שמוצפן ב-AWS managed key, כי אי אפשר לערוך את ה-key policy שלו. מעתיקים אותו עם customer managed key, נותנים לחשבון השני הרשאה למפתח ומשתפים.", "n": ["בלי גישה למפתח החשבון השני לא יכול לפענח, ולמפתח AWS managed אי אפשר לתת גישה בין חשבונות.", "נכון.", "חושף את הנתונים לכולם, ואי אפשר לפרסם snapshot מוצפן.", "מוריד את ההצפנה ומפר את הדרישה."]},
-{"id": "saa-d1-022", "d": "d1", "s": ["S3", "Organizations"], "q": "A security team wants to guarantee that no S3 bucket in any account of the organization can be made public, even if a developer changes a bucket policy or ACL by mistake.\nWhat is the MOST effective approach?", "o": ["Enable S3 Block Public Access at the account level, and use an SCP to prevent the setting from being changed", "Ask developers to review bucket policies every week", "Enable S3 Versioning on all buckets", "Enable S3 server access logging"], "a": [0], "e": "Block Public Access ברמת החשבון דורס כל policy או ACL שמנסים לפתוח גישה ציבורית. כדי שאף אחד לא יכבה אותו, חוסמים את הפעולה ב-SCP.", "n": ["נכון.", "תהליך ידני, לא אכיפה.", "Versioning לא קשור לגישה ציבורית.", "לוגים מזהים אחרי מעשה ולא מונעים."]},
-{"id": "saa-d1-023", "d": "d1", "s": ["IAM"], "q": "A company wants developers to create IAM roles for their applications, without being able to grant permissions beyond what the developers themselves are allowed to use.\nWhat should a solutions architect implement?", "o": ["Attach AdministratorAccess to the developers and monitor with CloudTrail", "Use IAM permissions boundaries, and require that every role the developers create has an approved boundary policy attached", "Create each role manually for every developer request", "Use S3 bucket policies to limit the roles"], "a": [1], "e": "Permissions boundary מגדיר תקרה למה ש-role יכול לקבל, גם אם ה-policy שמצורף אליו רחב יותר. כך אפשר להאציל יצירת roles בלי privilege escalation.", "n": ["הרשאות מלאות מאפשרות הסלמה, ו-CloudTrail רק מתעד.", "נכון.", "לא מתרחב ויוצר צוואר בקבוק.", "Bucket policy לא שולט ביצירת roles."]},
-{"id": "saa-d1-024", "d": "d1", "s": ["Shield", "CloudFront", "ELB"], "q": "A company runs a public-facing application behind Amazon CloudFront and an Application Load Balancer. The company needs advanced protection against large DDoS attacks, access to the AWS DDoS Response Team, and protection against DDoS-related scaling charges.\nWhat should the company use?", "o": ["AWS Shield Standard", "AWS Shield Advanced", "Network ACLs", "Amazon GuardDuty"], "a": [1], "e": "Shield Standard כלול בחינם לכולם. Shield Advanced מוסיף הגנה מורחבת, גישה לצוות DRT, והגנה על עלויות שנגרמו מהתקפה.", "n": ["Standard בסיסי, בלי DRT ובלי הגנת עלויות.", "נכון.", "NACL לא מתמודד עם DDoS בקנה מידה גדול.", "GuardDuty מזהה איומים, לא מגן מפני DDoS."]},
-{"id": "saa-d1-025", "d": "d1", "s": ["Inspector", "EC2"], "q": "A company wants to continuously scan its EC2 instances and the container images in Amazon ECR for known software vulnerabilities (CVEs).\nWhich service should the company use?", "o": ["Amazon Macie", "Amazon Inspector", "Amazon GuardDuty", "Amazon Detective"], "a": [1], "e": "Inspector סורק באופן רציף מכונות EC2, תמונות ב-ECR ופונקציות Lambda לחולשות תוכנה ידועות (CVEs).", "n": ["Macie מחפש מידע רגיש ב-S3.", "נכון.", "GuardDuty מזהה פעילות חשודה, לא סורק חולשות תוכנה.", "Detective עוזר לחקור אירועי אבטחה."]},
-{"id": "saa-d1-026", "d": "d1", "s": ["VPC", "S3"], "q": "Instances in a private subnet access Amazon S3 through a gateway VPC endpoint. The security team wants to allow access only to one specific company bucket and block access to any other bucket, including buckets in other accounts.\nWhat should be done?", "o": ["Attach an endpoint policy to the gateway endpoint that allows only the specific bucket", "Change the security group of the instances", "Replace the endpoint with a NAT gateway", "Enable S3 Versioning on the bucket"], "a": [0], "e": "ל-VPC endpoint יש endpoint policy משלו, שמגביל לאילו משאבים אפשר לגשת דרכו. כך חוסמים גם buckets של חשבונות אחרים (מניעת data exfiltration).", "n": ["נכון.", "Security Group מסנן לפי כתובות ופורטים, לא לפי bucket.", "NAT מוציא את התעבורה דרך האינטרנט ולא מגביל.", "לא קשור."]},
-{"id": "saa-d1-027", "d": "d1", "s": ["S3", "IAM"], "q": "A company wants to let a customer download a single private object from an S3 bucket during the next 15 minutes, without creating an IAM user for the customer.\nWhat should the company do?", "o": ["Make the bucket public for 15 minutes", "Generate a presigned URL with a 15-minute expiration", "Create an IAM user and share its access keys", "Enable S3 Transfer Acceleration"], "a": [1], "e": "Presigned URL נותן גישה זמנית לאובייקט ספציפי, לפי התוקף שנקבע, ובהרשאות של מי שיצר אותו.", "n": ["חושף את כל ה-bucket לכולם.", "נכון.", "מפתחות קבועים הם anti-pattern.", "לא קשור לגישה."]},
-{"id": "saa-d1-028", "d": "d1", "s": ["RDS"], "q": "A company requires that all connections from applications to its Amazon RDS for PostgreSQL database use TLS.\nHow can a solutions architect enforce this?", "o": ["Set the rds.force_ssl parameter to 1 in the DB parameter group", "Enable Multi-AZ on the DB instance", "Encrypt the DB instance with a KMS key", "Place the database in a private subnet"], "a": [0], "e": "הצפנה במנוחה (KMS) ו-TLS בתעבורה הן שתי הגדרות נפרדות. ב-PostgreSQL מפעילים rds.force_ssl=1 ב-parameter group, וחיבור בלי SSL נדחה.", "n": ["נכון.", "Multi-AZ הוא לזמינות.", "KMS מצפין נתונים במנוחה, לא מכריח TLS בתעבורה.", "Private subnet לא מכריח הצפנה."]},
-{"id": "saa-d1-029", "d": "d1", "s": ["Site-to-Site VPN", "Direct Connect", "VPC"], "q": "A company needs an encrypted connection between its on-premises data center and its VPC. The connection must be ready within a few days and cost as little as possible.\nWhat should the company use?", "o": ["AWS Direct Connect", "AWS Site-to-Site VPN", "AWS Snowball Edge", "VPC peering"], "a": [1], "e": "Site-to-Site VPN מצפין (IPsec) מעל האינטרנט ומוקם תוך דקות עד שעות. Direct Connect לוקח שבועות עד חודשים להקמה ואינו מוצפן כברירת מחדל.", "n": ["לוקח הרבה זמן להקים, יקר, ולא מוצפן כברירת מחדל.", "נכון.", "מכשיר להעברת נתונים, לא חיבור רשת.", "Peering מחבר בין VPCs, לא רשת מקומית."]},
-{"id": "saa-d1-030", "d": "d1", "s": ["EC2", "IAM", "S3"], "q": "An application on an EC2 instance needs to read objects from an S3 bucket.\nWhich approach follows AWS security best practices?", "o": ["Store an IAM user's access keys in a file on the instance", "Attach an IAM role to the instance through an instance profile, with a policy for the bucket", "Hardcode access keys in the application source code", "Make the bucket public"], "a": [1], "e": "IAM role דרך instance profile נותן credentials זמניים שמתחדשים אוטומטית, ואין מפתחות לנהל.", "n": ["מפתחות קבועים על הדיסק הם סיכון.", "נכון.", "מפתחות בקוד נחשפים ב-repository.", "חושף את הנתונים לכולם."]}
+ {
+  "id": "saa-d1-019",
+  "d": "d1",
+  "s": [
+   "CloudTrail",
+   "S3",
+   "Organizations"
+  ],
+  "q": "A company must keep audit logs of all API activity across its AWS Organization and be able to prove that log files were not modified or deleted after delivery.\nWhat should a solutions architect do?",
+  "o": [
+   "Create an organization trail in CloudTrail with log file integrity validation enabled, delivering to an S3 bucket in a dedicated log archive account",
+   "Enable S3 Versioning on the logging bucket and nothing else",
+   "Stream the logs to CloudWatch Logs and set a one-year retention period",
+   "Enable AWS Config in every account"
+  ],
+  "a": [
+   0
+  ],
+  "e": "log file integrity validation יוצר קבצי digest חתומים, ואפשר לוודא איתם שקובץ לוג לא שונה ולא נמחק. Organization trail אוסף את כל החשבונות, ושמירה בחשבון ארכיון נפרד מקשה על מחיקה.",
+  "n": [
+   "נכון.",
+   "Versioning עוזר להתאושש ממחיקה, אבל לא מוכיח שקובץ לא שונה.",
+   "Retention לא מוכיח שלמות של הקבצים.",
+   "Config מתעד הגדרות, לא פעילות API."
+  ],
+  "src": "https://docs.aws.amazon.com/awscloudtrail/latest/userguide/cloudtrail-log-file-validation-intro.html"
+ },
+ {
+  "id": "saa-d1-020",
+  "d": "d1",
+  "s": [
+   "VPC",
+   "EC2"
+  ],
+  "q": "A web application in a public subnet is receiving malicious traffic from a small set of known IP addresses. The company wants to block those addresses at the subnet level.\nWhat should a solutions architect do?",
+  "o": [
+   "Add deny rules for the IP addresses to the instance security group",
+   "Add deny rules for the IP addresses to the network ACL of the subnet",
+   "Remove the internet gateway from the VPC",
+   "Attach an IAM policy that denies the IP addresses to the instance role"
+  ],
+  "a": [
+   1
+  ],
+  "e": "ל-Network ACL יש כללי Deny מפורשים והוא חל על כל ה-subnet. ב-Security Group יש רק כללי Allow.",
+  "n": [
+   "ב-Security Group אין כללי deny, רק allow.",
+   "נכון: NACL תומך בכללי deny.",
+   "חוסם גם את התעבורה הלגיטימית, לא רק את הזדונית.",
+   "IAM שולט בקריאות API, לא בתעבורת רשת."
+  ],
+  "src": "https://docs.aws.amazon.com/vpc/latest/userguide/vpc-network-acls.html"
+ },
+ {
+  "id": "saa-d1-021",
+  "d": "d1",
+  "s": [
+   "RDS",
+   "KMS"
+  ],
+  "q": "A company needs to share an encrypted Amazon RDS snapshot with another AWS account. The snapshot is encrypted with the default AWS managed key (aws/rds).\nWhat should the company do?",
+  "o": [
+   "Share the snapshot directly; the other account can decrypt it automatically",
+   "Copy the snapshot and re-encrypt it with a customer managed KMS key, then share the snapshot and grant the other account access to the key",
+   "Make the snapshot public",
+   "Export the snapshot to an unencrypted S3 bucket"
+  ],
+  "a": [
+   1
+  ],
+  "e": "אי אפשר לשתף snapshot שמוצפן ב-AWS managed key, כי אי אפשר לערוך את ה-key policy שלו. מעתיקים אותו עם customer managed key, נותנים לחשבון השני הרשאה למפתח ומשתפים.",
+  "n": [
+   "בלי גישה למפתח החשבון השני לא יכול לפענח, ולמפתח AWS managed אי אפשר לתת גישה בין חשבונות.",
+   "נכון.",
+   "חושף את הנתונים לכולם, ואי אפשר לפרסם snapshot מוצפן.",
+   "מוריד את ההצפנה ומפר את הדרישה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/share-encrypted-snapshot.html"
+ },
+ {
+  "id": "saa-d1-022",
+  "d": "d1",
+  "s": [
+   "S3",
+   "Organizations"
+  ],
+  "q": "A security team wants to guarantee that no S3 bucket in any account of the organization can be made public, even if a developer changes a bucket policy or ACL by mistake.\nWhat is the MOST effective approach?",
+  "o": [
+   "Enable S3 Block Public Access at the account level, and use an SCP to prevent the setting from being changed",
+   "Ask developers to review bucket policies every week",
+   "Enable S3 Versioning on all buckets",
+   "Enable S3 server access logging"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Block Public Access ברמת החשבון דורס כל policy או ACL שמנסים לפתוח גישה ציבורית. כדי שאף אחד לא יכבה אותו, חוסמים את הפעולה ב-SCP.",
+  "n": [
+   "נכון.",
+   "תהליך ידני, לא אכיפה.",
+   "Versioning לא קשור לגישה ציבורית.",
+   "לוגים מזהים אחרי מעשה ולא מונעים."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-control-block-public-access.html"
+ },
+ {
+  "id": "saa-d1-023",
+  "d": "d1",
+  "s": [
+   "IAM"
+  ],
+  "q": "A company wants developers to create IAM roles for their applications, without being able to grant permissions beyond what the developers themselves are allowed to use.\nWhat should a solutions architect implement?",
+  "o": [
+   "Attach AdministratorAccess to the developers and monitor with CloudTrail",
+   "Use IAM permissions boundaries, and require that every role the developers create has an approved boundary policy attached",
+   "Create each role manually for every developer request",
+   "Use S3 bucket policies to limit the roles"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Permissions boundary מגדיר תקרה למה ש-role יכול לקבל, גם אם ה-policy שמצורף אליו רחב יותר. כך אפשר להאציל יצירת roles בלי privilege escalation.",
+  "n": [
+   "הרשאות מלאות מאפשרות הסלמה, ו-CloudTrail רק מתעד.",
+   "נכון.",
+   "לא מתרחב ויוצר צוואר בקבוק.",
+   "Bucket policy לא שולט ביצירת roles."
+  ],
+  "src": "https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html"
+ },
+ {
+  "id": "saa-d1-024",
+  "d": "d1",
+  "s": [
+   "Shield",
+   "CloudFront",
+   "ELB"
+  ],
+  "q": "A company runs a public-facing application behind Amazon CloudFront and an Application Load Balancer. The company needs advanced protection against large DDoS attacks, access to the AWS Shield Response Team (SRT), and protection against DDoS-related scaling charges.\nWhat should the company use?",
+  "o": [
+   "AWS Shield Standard",
+   "AWS Shield Advanced",
+   "Network ACLs",
+   "Amazon GuardDuty"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Shield Standard כלול בחינם לכולם. Shield Advanced מוסיף הגנה מורחבת, גישה ל-Shield Response Team (SRT, בעבר DRT) והגנה על עלויות (service credits) שנגרמות מהתקפה. גישה ל-SRT דורשת גם תוכנית Business או Enterprise Support.",
+  "n": [
+   "Standard בסיסי וחינמי: אין גישה ל-SRT ואין הגנה על עלויות.",
+   "נכון: מספק הגנה מורחבת, גישה ל-SRT והגנה על קפיצות בחשבון (service credits) בגלל DDoS.",
+   "NACL חסום לפי כתובת/פורט ברמת ה-subnet ואינו מתמודד עם DDoS בקנה מידה גדול.",
+   "GuardDuty מזהה איומים, אך אינו מגן מפני DDoS ואין לו SRT או הגנת עלויות."
+  ],
+  "src": "https://docs.aws.amazon.com/waf/latest/developerguide/ddos-advanced-summary-capabilities.html"
+ },
+ {
+  "id": "saa-d1-025",
+  "d": "d1",
+  "s": [
+   "Inspector",
+   "EC2"
+  ],
+  "q": "A company wants to continuously scan its EC2 instances and the container images in Amazon ECR for known software vulnerabilities (CVEs).\nWhich service should the company use?",
+  "o": [
+   "Amazon Macie",
+   "Amazon Inspector",
+   "Amazon GuardDuty",
+   "Amazon Detective"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Inspector סורק באופן רציף מכונות EC2, תמונות ב-ECR ופונקציות Lambda לחולשות תוכנה ידועות (CVEs).",
+  "n": [
+   "Macie מחפש מידע רגיש ב-S3.",
+   "נכון.",
+   "GuardDuty מזהה פעילות חשודה, לא סורק חולשות תוכנה.",
+   "Detective עוזר לחקור אירועי אבטחה."
+  ],
+  "src": "https://docs.aws.amazon.com/inspector/latest/user/what-is-inspector.html"
+ },
+ {
+  "id": "saa-d1-026",
+  "d": "d1",
+  "s": [
+   "VPC",
+   "S3"
+  ],
+  "q": "Instances in a private subnet access Amazon S3 through a gateway VPC endpoint. The security team wants to allow access only to one specific company bucket and block access to any other bucket, including buckets in other accounts.\nWhat should be done?",
+  "o": [
+   "Attach an endpoint policy to the gateway endpoint that allows only the specific bucket",
+   "Change the security group of the instances",
+   "Replace the endpoint with a NAT gateway",
+   "Enable S3 Versioning on the bucket"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ל-VPC endpoint יש endpoint policy משלו, שמגביל לאילו משאבים אפשר לגשת דרכו. כך חוסמים גם buckets של חשבונות אחרים (מניעת data exfiltration).",
+  "n": [
+   "נכון.",
+   "Security Group מסנן לפי כתובות ופורטים, לא לפי bucket.",
+   "NAT מוציא את התעבורה דרך האינטרנט ולא מגביל.",
+   "לא קשור."
+  ],
+  "src": "https://docs.aws.amazon.com/vpc/latest/privatelink/vpc-endpoints-s3.html"
+ },
+ {
+  "id": "saa-d1-027",
+  "d": "d1",
+  "s": [
+   "S3",
+   "IAM"
+  ],
+  "q": "A company wants to let a customer download a single private object from an S3 bucket during the next 15 minutes, without creating an IAM user for the customer.\nWhat should the company do?",
+  "o": [
+   "Make the bucket public for 15 minutes",
+   "Generate a presigned URL with a 15-minute expiration",
+   "Create an IAM user and share its access keys",
+   "Enable S3 Transfer Acceleration"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Presigned URL נותן גישה זמנית לאובייקט ספציפי, לפי התוקף שנקבע, ובהרשאות של מי שיצר אותו.",
+  "n": [
+   "חושף את כל ה-bucket לכולם.",
+   "נכון.",
+   "מפתחות קבועים הם anti-pattern.",
+   "לא קשור לגישה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonS3/latest/userguide/ShareObjectPreSignedURL.html"
+ },
+ {
+  "id": "saa-d1-028",
+  "d": "d1",
+  "s": [
+   "RDS"
+  ],
+  "q": "A company requires that all connections from applications to its Amazon RDS for PostgreSQL database use TLS.\nHow can a solutions architect enforce this?",
+  "o": [
+   "Set the rds.force_ssl parameter to 1 in the DB parameter group",
+   "Enable Multi-AZ on the DB instance",
+   "Encrypt the DB instance with a KMS key",
+   "Place the database in a private subnet"
+  ],
+  "a": [
+   0
+  ],
+  "e": "הצפנה במנוחה (KMS) ו-TLS בתעבורה הן שתי הגדרות נפרדות. ב-PostgreSQL מפעילים rds.force_ssl=1 ב-parameter group, וחיבור בלי SSL נדחה.",
+  "n": [
+   "נכון.",
+   "Multi-AZ הוא לזמינות.",
+   "KMS מצפין נתונים במנוחה, לא מכריח TLS בתעבורה.",
+   "Private subnet לא מכריח הצפנה."
+  ],
+  "src": "https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/PostgreSQL.Concepts.General.SSL.html"
+ },
+ {
+  "id": "saa-d1-029",
+  "d": "d1",
+  "s": [
+   "Site-to-Site VPN",
+   "Direct Connect",
+   "VPC"
+  ],
+  "q": "A company needs an encrypted connection between its on-premises data center and its VPC. The connection must be ready within a few days and cost as little as possible.\nWhat should the company use?",
+  "o": [
+   "AWS Direct Connect",
+   "AWS Site-to-Site VPN",
+   "AWS Snowball Edge",
+   "VPC peering"
+  ],
+  "a": [
+   1
+  ],
+  "e": "Site-to-Site VPN מצפין (IPsec) מעל האינטרנט ומוקם תוך דקות עד שעות. Direct Connect לוקח שבועות עד חודשים להקמה ואינו מוצפן כברירת מחדל.",
+  "n": [
+   "לוקח הרבה זמן להקים, יקר, ולא מוצפן כברירת מחדל.",
+   "נכון.",
+   "מכשיר להעברת נתונים, לא חיבור רשת.",
+   "Peering מחבר בין VPCs, לא רשת מקומית."
+  ],
+  "src": "https://docs.aws.amazon.com/whitepapers/latest/aws-vpc-connectivity-options/aws-direct-connect.html"
+ },
+ {
+  "id": "saa-d1-030",
+  "d": "d1",
+  "s": [
+   "EC2",
+   "IAM",
+   "S3"
+  ],
+  "q": "An application on an EC2 instance needs to read objects from an S3 bucket.\nWhich approach follows AWS security best practices?",
+  "o": [
+   "Store an IAM user's access keys in a file on the instance",
+   "Attach an IAM role to the instance through an instance profile, with a policy for the bucket",
+   "Hardcode access keys in the application source code",
+   "Make the bucket public"
+  ],
+  "a": [
+   1
+  ],
+  "e": "IAM role דרך instance profile נותן credentials זמניים שמתחדשים אוטומטית, ואין מפתחות לנהל.",
+  "n": [
+   "מפתחות קבועים על הדיסק הם סיכון.",
+   "נכון.",
+   "מפתחות בקוד נחשפים ב-repository.",
+   "חושף את הנתונים לכולם."
+  ],
+  "src": "https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_use_switch-role-ec2.html"
+ }
 ]
