@@ -1,0 +1,333 @@
+[
+ {
+  "id": "tf-t2-010",
+  "d": "t7",
+  "s": [
+   "Terraform CLI",
+   "State"
+  ],
+  "q": "Which command prints a human-readable view of the current state or of a saved plan file?",
+  "o": [
+   "terraform show",
+   "terraform fmt",
+   "terraform init",
+   "terraform providers lock"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform show מציג את ה-state הנוכחי או קובץ plan שנשמר, ויכול להפיק JSON עם -json.",
+  "n": [
+   "נכון: מציג state נוכחי או קובץ plan שמור בפורמט קריא, ועם -json פלט JSON.",
+   "שגוי: fmt מעצב קבצי קונפיגורציה ולא מציג state.",
+   "שגוי: init מאתחל את תיקיית העבודה.",
+   "שגוי: providers lock כותב checksums של providers לקובץ הנעילה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/show"
+ },
+ {
+  "id": "tf-t2-014",
+  "d": "t7",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "How do you enable detailed debug logging for Terraform?",
+  "o": [
+   "Set the TF_LOG environment variable (for example TF_LOG=DEBUG)",
+   "Add debug = true to a resource",
+   "Run terraform fmt",
+   "Use a provider alias"
+  ],
+  "a": [
+   0
+  ],
+  "e": "משתנה הסביבה TF_LOG מפעיל לוגים ברמות כמו TRACE ו-DEBUG, ו-TF_LOG_PATH שומר אותם לקובץ.",
+  "n": [
+   "נכון: TF_LOG מפעיל לוגים ברמות TRACE/DEBUG/INFO/WARN/ERROR; TF_LOG_PATH שומר לקובץ (דורש גם TF_LOG).",
+   "שגוי: אין ארגומנט debug במשאב.",
+   "שגוי: fmt רק מעצב קוד.",
+   "שגוי: provider alias משמש לתצורות provider מרובות, לא ללוגים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/internals/debugging"
+ },
+ {
+  "id": "tf-t3-017",
+  "d": "t7",
+  "s": [
+   "State",
+   "Resources"
+  ],
+  "q": "You renamed a resource block in your configuration but want Terraform to keep managing the existing infrastructure instead of destroying and recreating it. What should you add?",
+  "o": [
+   "A moved block that maps the old address to the new address",
+   "A lifecycle ignore_changes block",
+   "A new provider alias",
+   "A data block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "moved block מתעד שינוי כתובת (שינוי שם או העברה למודול) כך ש-Terraform מעדכן את ה-state במקום להשמיד וליצור מחדש.",
+  "n": [
+   "נכון: moved עם from ו-to ממפה את הכתובת הישנה לחדשה ושומר על התשתית הקיימת.",
+   "ignore_changes מתעלם משינויי תכונות ואינו קשור לכתובת המשאב; Terraform עדיין יתכנן מחיקה ויצירה.",
+   "provider alias בוחר קונפיגורציית provider ואינו משנה כתובות במצב.",
+   "data block קורא מידע ואינו מעביר משאבים ב-state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+ },
+ {
+  "id": "tf-t5-002",
+  "d": "t7",
+  "s": [
+   "State"
+  ],
+  "q": "What does terraform state rm do?",
+  "o": [
+   "Removes a resource from state without destroying the real infrastructure",
+   "Destroys the real resource",
+   "Deletes the backend",
+   "Imports a resource"
+  ],
+  "a": [
+   0
+  ],
+  "e": "הפקודה state rm מסירה משאב מה-state בלבד; המשאב האמיתי ממשיך להתקיים אך Terraform מפסיק לנהל אותו (plan הבא עשוי להציע ליצור אותו מחדש).",
+  "n": [
+   "נכון: הקשר ל-state מוסר והתשתית האמיתית נשארת.",
+   "destroy הוא שמוחק את המשאב האמיתי; state rm לא.",
+   "state rm לא נוגעת ב-backend, רק ברשומות המשאב ב-state.",
+   "import עושה את ההפך: מוסיף משאב קיים ל-state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/rm"
+ },
+ {
+  "id": "tf-t5-003",
+  "d": "t7",
+  "s": [
+   "Import"
+  ],
+  "q": "How do you bring an existing resource under Terraform management?",
+  "o": [
+   "Write the resource block and use terraform import (or an import block) with the resource address and ID",
+   "Run terraform refresh",
+   "Run terraform fmt",
+   "Run terraform destroy"
+  ],
+  "a": [
+   0
+  ],
+  "e": "import קושר משאב קיים לכתובת בקונפיגורציה וב-state. הפקודה terraform import וגם import block (מגרסה 1.5, עם plan/apply) דורשים כתובת ו-ID.",
+  "n": [
+   "נכון: כותבים בלוק resource ומייבאים עם כתובת ו-ID, באמצעות הפקודה או import block.",
+   "refresh רק מעדכן state של משאבים שכבר מנוהלים ולא מוסיף משאבים חדשים.",
+   "fmt רק מעצב קבצי קוד ולא משפיע על ניהול משאבים.",
+   "destroy מוחק משאבים מנוהלים ואינו מייבא."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/import"
+ },
+ {
+  "id": "tf-t5-005",
+  "d": "t7",
+  "s": [
+   "State"
+  ],
+  "q": "You renamed a resource address and want to update state without touching the real resource. Which command can do this?",
+  "o": [
+   "terraform state mv",
+   "terraform state rm",
+   "terraform taint",
+   "terraform init"
+  ],
+  "a": [
+   0
+  ],
+  "e": "state mv משנה כתובת משאב ב-state בלי לגעת במשאב האמיתי. אפשר גם להשתמש בבלוק moved בקוד (הדרך המומלצת).",
+  "n": [
+   "נכון: state mv מעביר את הרשומה לכתובת החדשה ולכן אין החלפת משאב.",
+   "state rm מפסיקה לנהל את המשאב ואינה משנה כתובת.",
+   "taint מסמנת משאב להחלפה (כיום מוחלף ע\"י plan -replace), ההפך ממה שנדרש.",
+   "init מאתחל את תיקיית העבודה ואינו משנה state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/mv"
+ },
+ {
+  "id": "tf-t5-006",
+  "d": "t7",
+  "s": [
+   "State"
+  ],
+  "q": "Which commands list the resources in state and show the attributes of one resource?",
+  "o": [
+   "terraform state list and terraform state show ADDRESS",
+   "terraform list and terraform get",
+   "terraform fmt and terraform validate",
+   "terraform graph and terraform console"
+  ],
+  "a": [
+   0
+  ],
+  "e": "state list מציגה את כתובות המשאבים ב-state, ו-state show ADDRESS מציגה את התכונות של משאב אחד.",
+  "n": [
+   "נכון: list לרשימת כתובות ו-show לתכונות משאב.",
+   "הפקודות terraform list ו-get אינן מציגות state (get מורידה מודולים).",
+   "fmt מעצבת קוד ו-validate בודקת תקינות, ואף אחת לא קוראת state.",
+   "graph מייצרת גרף תלויות ו-console היא מעטפת אינטראקטיבית."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/show"
+ },
+ {
+  "id": "tf-t5-013",
+  "d": "t7",
+  "s": [
+   "Import"
+  ],
+  "q": "What is an advantage of the import block (Terraform 1.5 and later) over the terraform import command?",
+  "o": [
+   "It is part of the configuration and its result can be previewed in a plan",
+   "It deletes the resource first",
+   "It only works in HCP Terraform",
+   "It changes the provider"
+  ],
+  "a": [
+   0
+  ],
+  "e": "import block הוא קוד, אפשר לבדוק אותו ב-plan ולעבור עליו בסקירה. הפקודה משנה את ה-state מיד.",
+  "n": [
+   "נכון.",
+   "לא נכון.",
+   "עובד בכל מקום.",
+   "לא קשור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/import/single-resource"
+ },
+ {
+  "id": "tf-t5-014",
+  "d": "t7",
+  "s": [
+   "State",
+   "Terraform CLI"
+  ],
+  "q": "Which command prints the raw state from the backend to standard output?",
+  "o": [
+   "terraform state pull",
+   "terraform state push",
+   "terraform show -refresh",
+   "terraform get"
+  ],
+  "a": [
+   0
+  ],
+  "e": "state pull מוריד את ה-state מה-backend ומדפיס אותו. state push מעלה state מקומי ודורש זהירות.",
+  "n": [
+   "נכון.",
+   "מעלה state.",
+   "לא קיים.",
+   "מוריד מודולים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/pull"
+ },
+ {
+  "id": "tf-t7-101",
+  "d": "t7",
+  "s": [
+   "Import",
+   "Resources"
+  ],
+  "q": "You added an import block for an existing cloud resource but have not written the matching resource block. Which command asks Terraform to draft the HCL for it?",
+  "o": [
+   "terraform init -generate-config-out=generated.tf",
+   "terraform import -generate-config-out=generated.tf",
+   "terraform plan -generate-config-out=generated.tf, where generated.tf does not already exist",
+   "terraform show -generate-config-out=generated.tf"
+  ],
+  "a": [
+   2
+  ],
+  "e": "הדגל -generate-config-out עובד עם terraform plan ו-import blocks; הקובץ חייב להיות חדש, אחרת Terraform נכשל. את הקוד שנוצר יש לסקור לפני apply.",
+  "n": [
+   "init אינו מקבל את הדגל הזה.",
+   "פקודת terraform import אינה הדרך ליצירת קונפיגורציה.",
+   "נכון. נוצר HCL כתבנית עם ניחוש ערכים, ויש לסקור אותו.",
+   "show אינו מייצר קונפיגורציה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/import/generating-configuration"
+ },
+ {
+  "id": "tf-t7-102",
+  "d": "t7",
+  "s": [
+   "Resources",
+   "State"
+  ],
+  "q": "You rename a resource block from aws_instance.web to aws_instance.app in a shared configuration and want Terraform to keep the existing instance instead of destroying and recreating it. Which declarative change does this?",
+  "o": [
+   "Add lifecycle { prevent_destroy = true } to the renamed resource",
+   "Add a moved block with from = aws_instance.web and to = aws_instance.app",
+   "Add a removed block for aws_instance.web and an import block for aws_instance.app",
+   "Run terraform apply -replace=aws_instance.app"
+  ],
+  "a": [
+   1
+  ],
+  "e": "block מסוג moved מעדכן את כתובת האובייקט ב-state לפני התכנון, כך שאין destroy. מומלץ להשאיר את ה-moved blocks כדי לשמור על נתיב השדרוג.",
+  "n": [
+   "prevent_destroy רק גורם לשגיאה בניסיון מחיקה ולא משנה כתובת.",
+   "נכון. moved עם from ו-to משנה את הכתובת ב-state ללא השמדה.",
+   "זה אפשרי טכנית אך מסובך; moved הוא הכלי המיועד לשינוי שם.",
+   "-replace מכריח השמדה ויצירה מחדש, ההפך מהמבוקש."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
+ },
+ {
+  "id": "tf-t7-103",
+  "d": "t7",
+  "s": [
+   "State"
+  ],
+  "q": "An engineer runs terraform state rm aws_instance.web but leaves the aws_instance.web resource block in the configuration. What happens on the next terraform plan?",
+  "o": [
+   "The EC2 instance was destroyed by the command, so the plan shows no changes",
+   "The plan proposes to create a new aws_instance.web, while the original instance keeps running untracked",
+   "The plan fails because the resource is missing from state",
+   "Terraform automatically re-imports the instance by its tags"
+  ],
+  "a": [
+   1
+  ],
+  "e": "state rm מסיר רק את הקישור ב-state ואינו משמיד את האובייקט האמיתי. כל עוד ה-resource block קיים, plan יציע ליצור אותו מחדש (עלול להיכשל בהתנגשות שמות). חלופה בטוחה יותר: removed block.",
+  "n": [
+   "הפקודה לא מוחקת תשתית אמיתית.",
+   "נכון. האובייקט נשאר, וה-plan רואה משאב שאין לו state ולכן יציע יצירה.",
+   "plan אינו נכשל; הוא פשוט מתכנן יצירה.",
+   "אין import אוטומטי לפי tags."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/rm"
+ },
+ {
+  "id": "tf-t7-104",
+  "d": "t7",
+  "s": [
+   "Providers",
+   "State"
+  ],
+  "q": "A provider call is failing with an unclear error and you want a full trace saved to a file for a support ticket, without flooding the terminal. Which setup is correct?",
+  "o": [
+   "Set TF_LOG_PATH=terraform.log only; the path variable enables logging by itself",
+   "Set TF_LOG=TRACE and TF_LOG_PATH=terraform.log",
+   "Set TF_LOG=VERBOSE and TF_LOG_PATH=terraform.log",
+   "Run terraform plan -log=trace -out=terraform.log"
+  ],
+  "a": [
+   1
+  ],
+  "e": "TF_LOG מפעיל לוגים (TRACE הכי מפורט; בלי TF_LOG_PATH הם נכתבים ל-stderr), ו-TF_LOG_PATH מוסיף את הלוגים לקובץ.",
+  "n": [
+   "בלי TF_LOG לא נוצר לוג, גם אם הוגדר TF_LOG_PATH.",
+   "נכון. TRACE הוא הרמה המפורטת ביותר ו-TF_LOG_PATH שומר לקובץ.",
+   "VERBOSE אינו רמה תקפה; הרמות הן TRACE, DEBUG, INFO, WARN, ERROR.",
+   "אין דגל -log, ו--out שומר plan file ולא לוגים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/internals/debugging"
+ }
+]

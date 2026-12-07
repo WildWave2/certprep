@@ -951,6 +951,509 @@
     "Wrong. Provisioners run actions on resources and do not manage variables.",
     "Wrong. Outputs export values and do not provide shared input variables."
    ]
+  },
+  "tf-t1-101": {
+   "e": "IaC lets you keep configuration in version control for team collaboration and deploy the same definitions repeatedly with consistent results.",
+   "n": [
+    "Wrong. Terraform relies on state to track changes to resources.",
+    "Correct. Configuration files live in version control and are reviewed like application code.",
+    "Wrong. Terraform supports many platforms, not just one.",
+    "Correct. The same definitions produce the same infrastructure on every deployment.",
+    "Wrong. IaC does not block manual changes outside the code; Terraform can only detect drift and correct it."
+   ]
+  },
+  "tf-t1-102": {
+   "e": "The problem is inconsistency between hand-built environments. IaC defines infrastructure in code that is deployed repeatedly with consistent results.",
+   "n": [
+    "Wrong. IaC has nothing to do with billing for unused resources.",
+    "Wrong. Downloading providers is a technical detail of init and does not fix inconsistency between environments.",
+    "Correct. One configuration produces identical environments.",
+    "Wrong. Terraform does not disable console access."
+   ]
+  },
+  "tf-t1-103": {
+   "e": "Terraform tracks managed resources through its state, which maps configuration to real objects across deployments.",
+   "n": [
+    "Wrong. Terraform does not use Git history to track resources.",
+    "Wrong. Terraform does not rely on cloud audit logs.",
+    "Wrong. The lock file records provider versions only.",
+    "Correct. State lets Terraform track resource changes across deployments."
+   ]
+  },
+  "tf-t2-101": {
+   "e": "A resource selects an aliased provider configuration with the provider meta-argument set to aws.west; resources without it use the default configuration.",
+   "n": [
+    "Correct. The provider meta-argument in <PROVIDER>.<ALIAS> form selects the configuration.",
+    "Wrong. The terraform block does not set provider regions.",
+    "Wrong. depends_on sets dependencies and does not select a provider configuration.",
+    "Wrong. File names have no effect on provider selection."
+   ]
+  },
+  "tf-t2-102": {
+   "e": "The lock file records the chosen provider versions and checksums, is created and updated by terraform init, and belongs in version control.",
+   "n": [
+    "Wrong. It tracks providers only, not modules, and it should be committed to Git.",
+    "Correct. It makes future runs select the same provider versions.",
+    "Wrong. State lives in the state file, not the lock file.",
+    "Wrong. Terraform creates and updates it during init."
+   ]
+  },
+  "tf-t2-103": {
+   "e": "The plugin cache directory must pre-exist and Terraform never deletes cached plugins; by default a cached package is used only if its checksum matches the lock file.",
+   "n": [
+    "Correct. Terraform does not create the cache directory.",
+    "Wrong. It is not created automatically.",
+    "Wrong. Terraform does not delete cached plugins.",
+    "Correct. Old versions accumulate until removed manually.",
+    "Wrong. By default a cached package is used only if its checksum matches an entry in the lock file."
+   ]
+  },
+  "tf-t2-104": {
+   "e": "A provider_installation block with filesystem_mirror reads providers from a local directory; removing direct stops downloads from the origin registry.",
+   "n": [
+    "Wrong. plugin_cache_dir is a cache, and direct stays available and tries the registry.",
+    "Correct. filesystem_mirror reads from a local directory, and removing direct blocks registry downloads.",
+    "Wrong. network_mirror expects an HTTPS server, not a local path.",
+    "Wrong. source in required_providers is a provider address, not a disk path."
+   ]
+  },
+  "tf-t3-101": {
+   "e": "Applying a saved plan runs its operations without prompting for confirmation, since passing the file counts as approval.",
+   "n": [
+    "Wrong. With a saved plan there is no prompt, and -auto-approve is not needed.",
+    "Wrong. The plan file contains input variable values, and no extra planning options can be given to apply.",
+    "Wrong. Terraform executes exactly the saved plan.",
+    "Correct. No further confirmation is requested."
+   ]
+  },
+  "tf-t3-102": {
+   "e": "-replace=ADDRESS plans to replace the given resource instance even if it would otherwise be unchanged.",
+   "n": [
+    "Wrong. refresh-only only updates state and changes no infrastructure.",
+    "Correct. -replace forces replacement of just that resource.",
+    "Wrong. -refresh=false only skips state refresh and replaces nothing.",
+    "Wrong. -destroy plans to remove all resources, not just the VM."
+   ]
+  },
+  "tf-t3-103": {
+   "e": "-refresh-only plans to update state and root outputs to match changes made outside Terraform, with no infrastructure changes.",
+   "n": [
+    "Wrong. -refresh=false skips the sync that detects external changes.",
+    "Wrong. -replace would destroy and recreate the resource.",
+    "Correct. Approving it updates only the state.",
+    "Wrong. -destroy plans to remove all resources."
+   ]
+  },
+  "tf-t3-104": {
+   "e": "-check verifies formatting without modifying files and exits non-zero if files are unformatted, while -recursive covers subdirectories.",
+   "n": [
+    "Wrong. -diff shows differences, but the command still rewrites files unless combined with -write=false or -check, and it skips subdirectories.",
+    "Wrong. -recursive rewrites files and does not fail on formatting.",
+    "Correct. It checks the whole tree without changing files and fails on unformatted files.",
+    "Wrong. validate checks syntax and consistency, not formatting."
+   ]
+  },
+  "tf-t3-105": {
+   "e": "validate checks syntax and internal consistency without remote services, while plan checks configuration in the context of a specific run.",
+   "n": [
+    "Correct. validate is safe for automation, and plan includes an implied validation.",
+    "Wrong. It is the reverse: plan compares against infrastructure and state.",
+    "Wrong. validate also needs an initialized directory with plugins and modules (init -backend=false works).",
+    "Wrong. validate does not check provider APIs."
+   ]
+  },
+  "tf-t4-101": {
+   "e": "With optional(type, default) an omitted attribute takes the default (8080); without a default it is null, not an empty map.",
+   "n": [
+    "Correct: the default applies to port and tags, with no default, is null.",
+    "Wrong: port gets its default, and tags is null rather than an empty map.",
+    "Wrong: attributes marked optional may be omitted without an error.",
+    "Wrong: Terraform does not invent 0 or {} as defaults."
+   ]
+  },
+  "tf-t4-102": {
+   "e": "A value with extra keys still matches an object type; the extra attributes are discarded during type conversion.",
+   "n": [
+    "Wrong: extra attributes do not cause rejection.",
+    "Correct: the extra attribute owner is dropped in the conversion.",
+    "Wrong: it is not kept, which is why map-to-object-to-map conversion can be lossy.",
+    "Wrong: any is not needed."
+   ]
+  },
+  "tf-t4-103": {
+   "e": "Converting to a set removes duplicates and loses ordering; a tuple type requires exactly the same number of elements; any is rarely the right constraint.",
+   "n": [
+    "Wrong: there is no padding; a list converts to a tuple only if the element count matches.",
+    "Correct: sets drop duplicates and have no order.",
+    "Wrong: the docs say any is very rarely the correct type constraint.",
+    "Correct: a tuple requires the same number of elements.",
+    "Wrong: a missing required attribute is an error; only optional() allows omission."
+   ]
+  },
+  "tf-t4-104": {
+   "e": "An attribute with a non-null default is never null in the receiving module, even if the caller explicitly sets null.",
+   "n": [
+    "Wrong: a non-null default replaces null.",
+    "Wrong: null is accepted and replaced by the default.",
+    "Wrong: there is no conversion to an empty string.",
+    "Correct: the default value is applied."
+   ]
+  },
+  "tf-t4-105": {
+   "e": "A postcondition in the lifecycle block is evaluated after the resource is created and can reference self.",
+   "n": [
+    "Wrong: validation exists only inside variable blocks.",
+    "Wrong: a precondition is evaluated at plan time before the resource exists.",
+    "Correct: a postcondition with self verifies the resulting resource.",
+    "Wrong: a check requires assert blocks and only warns."
+   ]
+  },
+  "tf-t4-106": {
+   "e": "A failing check assertion produces a warning; check blocks do not block operations.",
+   "n": [
+    "Wrong: that describes preconditions/postconditions (and there is no rollback).",
+    "Correct: check blocks do not block operations.",
+    "Wrong: nothing is tainted.",
+    "Wrong: no resources are skipped."
+   ]
+  },
+  "tf-t4-107": {
+   "e": "Preconditions are allowed in resource, data and output blocks.",
+   "n": [
+    "Wrong: variables use the validation block.",
+    "Correct: inside a resource's lifecycle block.",
+    "Wrong: locals have no precondition.",
+    "Correct: output blocks support precondition.",
+    "Wrong: module blocks do not support precondition."
+   ]
+  },
+  "tf-t4-108": {
+   "e": "Input variable validations, preconditions, postconditions and checks all must include error_message, alongside condition.",
+   "n": [
+    "Wrong: error_message is required.",
+    "Correct.",
+    "Wrong: there is no severity argument.",
+    "Wrong: a scoped data block exists only in check blocks and is optional."
+   ]
+  },
+  "tf-t4-109": {
+   "e": "sensitive only hides values from CLI output and the UI; Terraform stores sensitive values in both state and plan files.",
+   "n": [
+    "Wrong: there is no automatic encryption.",
+    "Wrong: only ephemeral keeps values out of state.",
+    "Correct.",
+    "Wrong: it is stored in state as well."
+   ]
+  },
+  "tf-t4-110": {
+   "e": "The ephemeral argument on outputs can be set only in child modules (Terraform 1.10+), not the root module.",
+   "n": [
+    "Wrong: it is the opposite.",
+    "Correct.",
+    "Wrong: it is not allowed in the root module.",
+    "Wrong: it is an argument of output blocks, not of ephemeral blocks."
+   ]
+  },
+  "tf-t4-111": {
+   "e": "Ephemeral values passed to write-only arguments (1.11+) such as password_wo are not stored in state or plan files; the _wo_version argument controls updates.",
+   "n": [
+    "Wrong: a regular random_password is stored in state even if sensitive.",
+    "Correct: ephemeral plus write-only.",
+    "Wrong: .gitignore does not affect state.",
+    "Wrong: sensitive does not prevent storage in state."
+   ]
+  },
+  "tf-t4-112": {
+   "e": "The Vault provider docs state that secrets read or written are persisted in both state and plan files.",
+   "n": [
+    "Wrong: the secret is copied into state.",
+    "Correct.",
+    "Wrong: data sources are saved to state.",
+    "Wrong: the provider does not encrypt state."
+   ]
+  },
+  "tf-t4-113": {
+   "e": "The provider reads the address from VAULT_ADDR and the token from VAULT_TOKEN (or ~/.vault-token).",
+   "n": [
+    "Wrong: not a provider setting.",
+    "Correct: sets address.",
+    "Wrong: does not exist.",
+    "Correct: sets token.",
+    "Wrong: does not exist."
+   ]
+  },
+  "tf-t4-114": {
+   "e": "Ephemeral resources may be referenced only in allowed contexts (write-only arguments, locals, provider blocks, etc.); anywhere else is a planning error.",
+   "n": [
+    "Wrong: this is the intended use.",
+    "Wrong: locals are allowed.",
+    "Wrong: provider configuration is allowed.",
+    "Correct: a regular argument would be persisted to state, so it is forbidden."
+   ]
+  },
+  "tf-t4-115": {
+   "e": "depends_on is for dependencies Terraform cannot infer from references, such as a policy that must exist before an instance boots.",
+   "n": [
+    "Correct: an explicit dependency.",
+    "Wrong: count does not control ordering.",
+    "Wrong: a precondition does not create a dependency.",
+    "Wrong: order is inferred from references, not names."
+   ]
+  },
+  "tf-t4-116": {
+   "e": "Resources with for_each are maps of objects; splat works only on lists, sets and tuples, so use a for expression.",
+   "n": [
+    "Wrong: splat does not work on maps.",
+    "Wrong: legacy splat does not either.",
+    "Correct.",
+    "Wrong: you must pick a specific instance."
+   ]
+  },
+  "tf-t4-117": {
+   "e": "If iterator is omitted it defaults to the dynamic block's label, here ingress, exposing key and value.",
+   "n": [
+    "Wrong: each belongs to resource-level for_each.",
+    "Wrong: no such object exists.",
+    "Correct.",
+    "Wrong: item is not the default."
+   ]
+  },
+  "tf-t4-118": {
+   "e": "With merge, a key defined in several arguments takes the value from the later argument.",
+   "n": [
+    "Wrong: the later value wins.",
+    "Correct.",
+    "Wrong: there is no error.",
+    "Wrong: values are not combined into a list."
+   ]
+  },
+  "tf-t5-101": {
+   "e": "A child module is an encapsulated scope: only values exposed through output blocks are accessible to the caller, using module.<LABEL>.<OUTPUT>.",
+   "n": [
+    "You cannot reference resources inside a child module directly; only its outputs are accessible.",
+    "Correct. The output exposes the value and the caller reads it with module.<LABEL>.<OUTPUT>.",
+    "Variables pass values from parent to child, not the other way, and nothing is copied automatically.",
+    "There is no such data source."
+   ]
+  },
+  "tf-t5-102": {
+   "e": "The version argument only applies when source points to a registry module. Local modules share the caller's version, and Git sources pick versions with ref.",
+   "n": [
+    "A local module shares the version of the calling configuration and does not support version.",
+    "Git sources select a version with ?ref=, not with version.",
+    "Correct. A version constraint works only against a registry.",
+    "S3 is not a registry either, so version is not supported there."
+   ]
+  },
+  "tf-t5-103": {
+   "e": "For Git sources you add a ref query parameter to the URL; it accepts a branch, tag or SHA. Without ref, the default branch at HEAD is used.",
+   "n": [
+    "version is not supported for Git sources.",
+    "There is no tag parameter; the correct name is ref.",
+    "A # fragment is not the ref syntax in Terraform.",
+    "Correct. ?ref= accepts any value git checkout supports."
+   ]
+  },
+  "tf-t6-101": {
+   "e": "With no backend block the local backend is used, and it writes terraform.tfstate in the root module directory unless a path is set.",
+   "n": [
+    "Terraform does not automatically create a remote bucket.",
+    "HCP Terraform requires a cloud block to be configured.",
+    "Correct. This is the local backend default.",
+    ".terraform holds providers and backend configuration, not the state."
+   ]
+  },
+  "tf-t6-102": {
+   "e": "With partial configuration the backend block with its type must still be present (it can be empty), and the remaining values are supplied at terraform init with -backend-config as a file of top-level attributes or as KEY=VALUE.",
+   "n": [
+    "Correct. The type must be declared.",
+    "Wrong. A backend block cannot reference variables, locals or data sources.",
+    "Correct. The file holds top-level attributes only.",
+    "Wrong. Only one backend block is allowed per configuration.",
+    "Wrong. Terraform writes the backend configuration in plain text to .terraform and plan files."
+   ]
+  },
+  "tf-t6-103": {
+   "e": "When automatic unlocking failed, use terraform force-unlock with the lock ID, only after confirming the lock is yours and nobody else is writing.",
+   "n": [
+    "Deleting state loses tracking of your infrastructure and is not how locks are released.",
+    "Correct. force-unlock needs the lock ID that Terraform printed.",
+    "init does not clear locks.",
+    "state rm modifies state and is unrelated to locking."
+   ]
+  },
+  "tf-t6-104": {
+   "e": "terraform_remote_state exposes only root module outputs. To expose a value from a nested module, add a root-level output that passes it through.",
+   "n": [
+    "Nested module outputs are not accessible.",
+    "Correct. Only root-level outputs are available under .outputs.",
+    "Resource data is not accessible through this data source.",
+    "The data source uses the built-in terraform.io/builtin/terraform provider and needs no other provider."
+   ]
+  },
+  "tf-t7-101": {
+   "e": "-generate-config-out works with terraform plan and import blocks; the file must be new or Terraform errors. Review the generated code before applying.",
+   "n": [
+    "init does not accept this flag.",
+    "The terraform import command is not the way to generate configuration.",
+    "Correct. It writes a template HCL with best-guess values that you should review.",
+    "show does not generate configuration."
+   ]
+  },
+  "tf-t7-102": {
+   "e": "A moved block updates the object's address in state before planning, so nothing is destroyed. Keeping historical moved blocks preserves the upgrade path.",
+   "n": [
+    "prevent_destroy only makes a destroy fail; it does not change the address.",
+    "Correct. moved with from and to renames the address in state with no destroy.",
+    "Technically possible but convoluted; moved is the purpose-built tool for renames.",
+    "-replace forces destroy and recreate, the opposite of what is wanted."
+   ]
+  },
+  "tf-t7-103": {
+   "e": "state rm only removes the binding in state and does not destroy the real object. While the resource block remains, plan proposes creating a new one, which may conflict on names. A removed block is a reviewable alternative.",
+   "n": [
+    "The command does not delete real infrastructure.",
+    "Correct. The object remains, and plan sees a resource with no state and proposes creating it.",
+    "Plan does not fail; it simply plans a create.",
+    "There is no automatic import by tags."
+   ]
+  },
+  "tf-t7-104": {
+   "e": "TF_LOG enables logging (TRACE is the most verbose; without TF_LOG_PATH logs go to stderr), and TF_LOG_PATH appends the logs to a file.",
+   "n": [
+    "Without TF_LOG no logging occurs, even if TF_LOG_PATH is set.",
+    "Correct. TRACE is the most verbose level and TF_LOG_PATH writes to a file.",
+    "VERBOSE is not a valid level; the levels are TRACE, DEBUG, INFO, WARN, ERROR.",
+    "There is no -log flag, and -out saves a plan file, not logs."
+   ]
+  },
+  "tf-t8-101": {
+   "e": "An HCP Terraform workspace represents a collection of infrastructure in an organization and holds configuration, variables, state with prior versions, credentials as sensitive variables, and run history. A CLI workspace only isolates multiple state files in one working directory.",
+   "n": [
+    "Wrong. That describes a CLI workspace, not an HCP Terraform workspace.",
+    "Wrong. At least one workspace is required to manage resources in HCP Terraform, and it holds far more than state.",
+    "Correct. Variables, credentials, state versions and run history live in the workspace.",
+    "Wrong. Local .tfvars files belong to CLI workspaces; in HCP Terraform variables are stored in the workspace."
+   ]
+  },
+  "tf-t8-102": {
+   "e": "A run trigger queues a run in the downstream workspace whenever a run in a source workspace applies successfully. Triggered runs do not auto-apply unless the Auto-apply run triggers setting is enabled.",
+   "n": [
+    "Correct. Any run that applies successfully queues a run in the downstream workspace.",
+    "Wrong. The trigger fires on a successful apply, not on a speculative plan.",
+    "Wrong. A failed run does not apply successfully, so it does not fire the trigger.",
+    "Wrong. The trigger is not limited to VCS-started runs; any run that applies successfully fires it."
+   ]
+  },
+  "tf-t8-103": {
+   "e": "You cannot run remote applies in a workspace linked to a VCS repository because the repository is the source of truth; changes must be merged into the designated branch. Speculative plans are still allowed.",
+   "n": [
+    "Wrong. The repository is the source of truth, and CLI applies are not allowed.",
+    "Correct. Remote applies are blocked in a VCS-linked workspace, while speculative plans still work.",
+    "Wrong. With the cloud block runs are remote and state lives in the workspace, not a local file.",
+    "Wrong. Terraform does not create pull requests."
+   ]
+  },
+  "tf-t8-104": {
+   "e": "In the API-driven workflow you create a configuration version, then upload the .tar.gz to the returned URL; the upload automatically creates a run with a plan. Apply happens automatically only with auto-apply, otherwise via the Run Apply API.",
+   "n": [
+    "Wrong. The upload itself creates the run.",
+    "Correct. Uploading the archive automatically creates a run that starts with a plan.",
+    "Wrong. An API-driven workspace is not VCS-connected, and the workflow does not change that.",
+    "Wrong. There is always a plan; apply happens automatically only with auto-apply or by calling the apply API."
+   ]
+  },
+  "tf-t8-105": {
+   "e": "A workspace-specific variable can override a same-key variable set variable, and environment variables are the recommended way to pass credentials. Sensitive values are write-only, variable sets are not evaluated in local execution mode, and HCL only applies to Terraform variables.",
+   "n": [
+    "Correct. A workspace variable overrides a same-key variable set variable (unless the set is a priority set).",
+    "Wrong. Sensitive variables are write-only and cannot be read in the UI or API.",
+    "Wrong. HCP Terraform does not evaluate variable sets for workspaces in local execution mode.",
+    "Correct. Environment variables are the recommended way to pass credentials.",
+    "Wrong. HCL can be used only for Terraform variables, not environment variables."
+   ]
+  },
+  "tf-t8-106": {
+   "e": "Release tags must follow semantic versioning (x.y.z), optionally prefixed with v, e.g. v1.0.4; tags that do not match are ignored.",
+   "n": [
+    "Wrong. It does not follow semantic versioning, so it is ignored.",
+    "Correct. v1.0.4 is a semantic version with the optional v prefix.",
+    "Wrong. latest is not a semver version.",
+    "Wrong. It is not in x.y.z format."
+   ]
+  },
+  "tf-t8-107": {
+   "e": "Sentinel enforcement levels are advisory, soft mandatory and hard mandatory. Advisory policies never stop a run; they only report failures in the UI.",
+   "n": [
+    "Wrong. Hard mandatory stops the run and cannot be overridden unless the policy set allows policy level overrides.",
+    "Wrong. Soft mandatory stops the run until an authorized user overrides it.",
+    "Correct. Advisory only reports a warning and does not block the apply.",
+    "Wrong. No such enforcement level exists for Sentinel."
+   ]
+  },
+  "tf-t8-108": {
+   "e": "Policy checks (Sentinel) can access cost estimation data, while policy evaluations cannot; OPA policies can only run as policy evaluations.",
+   "n": [
+    "Wrong. OPA runs only as policy evaluations, which cannot access cost data.",
+    "Correct. Sentinel policy checks can access cost estimation data.",
+    "Wrong. A custom condition does not receive cost data from HCP Terraform.",
+    "Wrong. Policy evaluations cannot access cost data."
+   ]
+  },
+  "tf-t8-109": {
+   "e": "Cost estimation is disabled by default; an organization admin enables it in Settings > Cost Estimation, after which each run shows an estimate for AWS, GCP and Azure resources between plan and apply.",
+   "n": [
+    "Wrong. It is disabled by default.",
+    "Wrong. There is no such block; enabling is an organization setting.",
+    "Correct. An organization admin enables it in the organization settings.",
+    "Wrong. There is no such provider; it is an HCP Terraform feature."
+   ]
+  },
+  "tf-t8-110": {
+   "e": "Health assessments create a speculative plan to read the current state of infrastructure, and HCP Terraform does not modify infrastructure as part of an assessment. Drift can be fixed by a normal plan and apply or by updating the configuration.",
+   "n": [
+    "Correct. Each assessment creates a speculative plan and does not modify infrastructure.",
+    "Wrong. Assessments do not run apply or update state.",
+    "Wrong. Assessments only report; fixing drift needs a normal plan and apply.",
+    "Wrong. Assessments do not delete resources."
+   ]
+  },
+  "tf-t8-111": {
+   "e": "Health assessments require a workspace in remote or agent execution mode whose latest run succeeded and that has at least one successful apply. VCS connection and auto-apply are not requirements.",
+   "n": [
+    "Correct. Remote or agent execution mode is required.",
+    "Wrong. A VCS connection is not required.",
+    "Wrong. Auto-apply is not required.",
+    "Correct. The latest run must have succeeded and there must be at least one successful apply.",
+    "Wrong. Local execution mode is not supported for assessments."
+   ]
+  },
+  "tf-t8-112": {
+   "e": "The cloud block cannot be combined with a backend block, only one cloud block is allowed, and workspaces accepts tags, name and project, where tags and name cannot be set together.",
+   "n": [
+    "Wrong. cloud and backend cannot be used together.",
+    "Wrong. name and tags cannot be set together.",
+    "Correct. tags and project can be combined inside workspaces.",
+    "Wrong. Only one cloud block is allowed."
+   ]
+  },
+  "tf-t8-113": {
+   "e": "terraform login opens a browser on the same machine, so it works only interactively; unattended automation must configure credentials manually. By default the token is saved in plain text in credentials.tfrc.json.",
+   "n": [
+    "Wrong. It works with HCP Terraform at app.terraform.io by default.",
+    "Wrong. The token is saved in plain text in credentials.tfrc.json unless a credentials helper is configured.",
+    "Correct. It needs a browser, so CI must configure credentials manually.",
+    "Wrong. The command does not create an organization token."
+   ]
+  },
+  "tf-t8-114": {
+   "e": "No-code provisioning deploys a No-code Ready module from the private registry without writing configuration; it creates a new workspace and starts a run automatically, with auto apply as the default. It requires the Standard or Premium edition.",
+   "n": [
+    "Wrong. Deployment happens in HCP Terraform, not locally.",
+    "Correct. A new workspace is created and a run starts automatically.",
+    "Wrong. The point is to deploy without writing configuration.",
+    "Wrong. A new workspace is created."
+   ]
   }
  }
 }

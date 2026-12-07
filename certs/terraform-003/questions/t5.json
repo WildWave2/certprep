@@ -1,510 +1,457 @@
 [
  {
-  "id": "tf-t5-001",
+  "id": "tf-t4-001",
   "d": "t5",
   "s": [
-   "State",
-   "Backends"
+   "Modules",
+   "Outputs"
   ],
-  "q": "Why is a remote backend with state locking recommended for team use?",
+  "q": "How does a child module expose a value to the calling module?",
   "o": [
-   "It prevents concurrent changes and shares one state among the team",
-   "It speeds up apply",
-   "It encrypts providers",
-   "It replaces terraform init"
+   "With an output block in the child module",
+   "With a variable block in the child module",
+   "With a locals block only",
+   "With a provider block"
   ],
   "a": [
    0
   ],
-  "e": "backend מרוחק (למשל S3 עם נעילה או HCP Terraform) מאפשר לכל הצוות לשתף state אחד ונועל אותו בזמן פעולות, כך שלא יתבצעו שינויים במקביל.",
-  "n": [
-   "נכון: נעילת state מונעת הרצות מקבילות, וה-state המשותף נשמר במקום מרכזי.",
-   "הנעילה והשיתוף לא מזרזים את ה-apply; זו לא מטרתם.",
-   "providers אינם מוצפנים על ידי backend; ההצפנה (אם יש) היא של ה-state.",
-   "terraform init עדיין נדרש כדי לאתחל את ה-backend."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/state/remote"
- },
- {
-  "id": "tf-t5-002",
-  "d": "t5",
-  "s": [
-   "State"
-  ],
-  "q": "What does terraform state rm do?",
-  "o": [
-   "Removes a resource from state without destroying the real infrastructure",
-   "Destroys the real resource",
-   "Deletes the backend",
-   "Imports a resource"
-  ],
-  "a": [
-   0
-  ],
-  "e": "הפקודה state rm מסירה משאב מה-state בלבד; המשאב האמיתי ממשיך להתקיים אך Terraform מפסיק לנהל אותו (plan הבא עשוי להציע ליצור אותו מחדש).",
-  "n": [
-   "נכון: הקשר ל-state מוסר והתשתית האמיתית נשארת.",
-   "destroy הוא שמוחק את המשאב האמיתי; state rm לא.",
-   "state rm לא נוגעת ב-backend, רק ברשומות המשאב ב-state.",
-   "import עושה את ההפך: מוסיף משאב קיים ל-state."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/rm"
- },
- {
-  "id": "tf-t5-003",
-  "d": "t5",
-  "s": [
-   "Import"
-  ],
-  "q": "How do you bring an existing resource under Terraform management?",
-  "o": [
-   "Write the resource block and use terraform import (or an import block) with the resource address and ID",
-   "Run terraform refresh",
-   "Run terraform fmt",
-   "Run terraform destroy"
-  ],
-  "a": [
-   0
-  ],
-  "e": "import קושר משאב קיים לכתובת בקונפיגורציה וב-state. הפקודה terraform import וגם import block (מגרסה 1.5, עם plan/apply) דורשים כתובת ו-ID.",
-  "n": [
-   "נכון: כותבים בלוק resource ומייבאים עם כתובת ו-ID, באמצעות הפקודה או import block.",
-   "refresh רק מעדכן state של משאבים שכבר מנוהלים ולא מוסיף משאבים חדשים.",
-   "fmt רק מעצב קבצי קוד ולא משפיע על ניהול משאבים.",
-   "destroy מוחק משאבים מנוהלים ואינו מייבא."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/import"
- },
- {
-  "id": "tf-t5-004",
-  "d": "t5",
-  "s": [
-   "Workspaces"
-  ],
-  "q": "What do CLI workspaces provide?",
-  "o": [
-   "Multiple separate state files for the same configuration and backend",
-   "Multiple providers",
-   "Multiple .tf files",
-   "State encryption"
-  ],
-  "a": [
-   0
-  ],
-  "e": "לכל workspace יש state נפרד (default הוא הראשון) עם אותה קונפיגורציה ואותו backend, מה שמאפשר סביבות דומות מאותו קוד.",
-  "n": [
-   "נכון: מספר קבצי state נפרדים לאותה קונפיגורציה וה-backend.",
-   "providers מוגדרים בקוד ואינם קשורים ל-workspaces.",
-   "מספר קבצי .tf הוא ארגון קוד ואין קשר ל-workspaces.",
-   "workspaces לא מצפינים state; ההצפנה נקבעת ב-backend."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
- },
- {
-  "id": "tf-t5-005",
-  "d": "t5",
-  "s": [
-   "State"
-  ],
-  "q": "You renamed a resource address and want to update state without touching the real resource. Which command can do this?",
-  "o": [
-   "terraform state mv",
-   "terraform state rm",
-   "terraform taint",
-   "terraform init"
-  ],
-  "a": [
-   0
-  ],
-  "e": "state mv משנה כתובת משאב ב-state בלי לגעת במשאב האמיתי. אפשר גם להשתמש בבלוק moved בקוד (הדרך המומלצת).",
-  "n": [
-   "נכון: state mv מעביר את הרשומה לכתובת החדשה ולכן אין החלפת משאב.",
-   "state rm מפסיקה לנהל את המשאב ואינה משנה כתובת.",
-   "taint מסמנת משאב להחלפה (כיום מוחלף ע\"י plan -replace), ההפך ממה שנדרש.",
-   "init מאתחל את תיקיית העבודה ואינו משנה state."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/mv"
- },
- {
-  "id": "tf-t5-006",
-  "d": "t5",
-  "s": [
-   "State"
-  ],
-  "q": "Which commands list the resources in state and show the attributes of one resource?",
-  "o": [
-   "terraform state list and terraform state show ADDRESS",
-   "terraform list and terraform get",
-   "terraform fmt and terraform validate",
-   "terraform graph and terraform console"
-  ],
-  "a": [
-   0
-  ],
-  "e": "state list מציגה את כתובות המשאבים ב-state, ו-state show ADDRESS מציגה את התכונות של משאב אחד.",
-  "n": [
-   "נכון: list לרשימת כתובות ו-show לתכונות משאב.",
-   "הפקודות terraform list ו-get אינן מציגות state (get מורידה מודולים).",
-   "fmt מעצבת קוד ו-validate בודקת תקינות, ואף אחת לא קוראת state.",
-   "graph מייצרת גרף תלויות ו-console היא מעטפת אינטראקטיבית."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/show"
- },
- {
-  "id": "tf-t5-007",
-  "d": "t5",
-  "s": [
-   "State"
-  ],
-  "q": "A configuration creates a database with a generated password. What is true about the password in state?",
-  "o": [
-   "It is stored in plain text in the state, even if marked sensitive",
-   "It is always encrypted by Terraform",
-   "It is never stored",
-   "It is stored only in the provider"
-  ],
-  "a": [
-   0
-  ],
-  "e": "ה-state עלול להכיל סודות בטקסט גלוי גם אם סומנו sensitive (הסימון רק מסתיר מהפלט). לכן יש להצפין את ה-state במנוחה ולהגביל גישה.",
-  "n": [
-   "נכון: הערך נשמר ב-state ב-plaintext; sensitive רק מסתיר אותו בפלט.",
-   "Terraform עצמו לא מצפין את ה-state; ההצפנה היא של ה-backend (למשל S3 עם encrypt).",
-   "הערך כן נשמר ב-state, אחרת Terraform לא יכול היה לעקוב אחריו.",
-   "ה-state הוא שמחזיק את הערך ולא רק ה-provider."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/manage-sensitive-data"
- },
- {
-  "id": "tf-t5-008",
-  "d": "t5",
-  "s": [
-   "Backends",
-   "State"
-  ],
-  "q": "An S3 backend is used by a team. What should be configured to prevent two people from applying at the same time?",
-  "o": [
-   "State locking (for example a DynamoDB table or the S3 lockfile option)",
-   "Versioning on providers",
-   "A larger bucket",
-   "Workspaces only"
-  ],
-  "a": [
-   0
-  ],
-  "e": "ל-backend של S3 יש נעילת state שמונעת הרצות מקבילות: use_lockfile (מומלץ בגרסאות חדשות) או טבלת DynamoDB (הוצאה משימוש). הנעילה כבויה כברירת מחדל.",
-  "n": [
-   "נכון: נעילת state (use_lockfile או DynamoDB) מונעת apply מקביל.",
-   "versioning על providers לא קיים ולא קשור לנעילה.",
-   "גודל ה-bucket אינו משפיע על נעילה.",
-   "workspaces מפרידים state אך אינם נועלים."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/backend/s3"
- },
- {
-  "id": "tf-t5-009",
-  "d": "t5",
-  "s": [
-   "State",
-   "Terraform CLI"
-  ],
-  "q": "A run crashed and left the state locked. After confirming nobody else is running Terraform, which command releases the lock?",
-  "o": [
-   "terraform force-unlock LOCK_ID",
-   "terraform state rm",
-   "terraform init -reset",
-   "terraform refresh"
-  ],
-  "a": [
-   0
-  ],
-  "e": "force-unlock משחררת נעילה תקועה וצריך לספק LOCK_ID. יש להשתמש בזהירות רק אחרי שמוודאים שאף הרצה אחרת לא פעילה.",
-  "n": [
-   "נכון: force-unlock LOCK_ID משחרר את הנעילה.",
-   "state rm מסירה משאב מה-state ואינה משחררת נעילה.",
-   "init -reset אינה אפשרות קיימת.",
-   "refresh מעדכן state מהתשתית ולא משחרר נעילה."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/force-unlock"
- },
- {
-  "id": "tf-t5-010",
-  "d": "t5",
-  "s": [
-   "State"
-  ],
-  "q": "A configuration needs output values from another configuration's state. Which data source can read them?",
-  "o": [
-   "terraform_remote_state",
-   "terraform_data",
-   "aws_state",
-   "local_state"
-  ],
-  "a": [
-   0
-  ],
-  "e": "terraform_remote_state קורא outputs של ה-root module ממצב של קונפיגורציה אחרת. הוא דורש גישה ל-state המלא, ולכן לעיתים מועדפים data sources או parameter store.",
-  "n": [
-   "נכון: זה ה-data source שקורא outputs מ-state אחר.",
-   "terraform_data הוא resource לאחסון ערכים ולהפעלת החלפה, לא לקריאת state אחר.",
-   "aws_state אינו קיים.",
-   "local_state אינו קיים (ה-backend local קיים, אך אין data source כזה)."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/state/remote-state-data"
- },
- {
-  "id": "tf-t5-011",
-  "d": "t5",
-  "s": [
-   "Backends"
-  ],
-  "q": "You want to keep secrets such as bucket names or credentials out of the backend block in code. How can you supply them?",
-  "o": [
-   "Use partial configuration with terraform init -backend-config",
-   "Hard-code them in the block",
-   "Put them in outputs",
-   "Commit them to Git"
-  ],
-  "a": [
-   0
-  ],
-  "e": "partial configuration מאפשר להשאיר חלק מהגדרות ה-backend מחוץ לקוד ולספק אותן ב-terraform init באמצעות -backend-config (קובץ או key=value). שימו לב: הקונפיגורציה הממוזגת נשמרת בטקסט גלוי בתיקיית .terraform, ו-key=value בשורת פקודה נשמר בהיסטוריית ה-shell, ולכן לסודות מועדפים קובץ ממקור מאובטח או משתני סביבה.",
-  "n": [
-   "נכון. partial configuration מאפשר לספק ערכים ב-init ולא בבלוק ה-backend בקוד.",
-   "שגוי. הכנסה קשיחה חושפת את הערכים בקוד המקור.",
-   "שגוי. outputs מציגים ערכים אחרי apply ואינם מגדירים את ה-backend.",
-   "שגוי. שמירה ב-Git חושפת את הסודות לכל מי שיש לו גישה למאגר."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/backend#partial-configuration"
- },
- {
-  "id": "tf-t5-012",
-  "d": "t5",
-  "s": [
-   "State"
-  ],
-  "q": "Which is a recommended practice for the state file?",
-  "o": [
-   "Store it in a remote backend with encryption and access control, and do not edit it by hand",
-   "Commit terraform.tfstate to Git",
-   "Edit it manually when convenient",
-   "Share it by email"
-  ],
-  "a": [
-   0
-  ],
-  "e": "אין לערוך state ידנית. משתמשים בפקודות state וב-backend מאובטח.",
+  "e": "ה-outputs של מודול נגישים כ-module.<name>.<output>. variables משמשים להעברת קלט פנימה.",
   "n": [
    "נכון.",
-   "עלול לחשוף סודות.",
-   "מסוכן.",
-   "לא מאובטח."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/state/sensitive-data"
- },
- {
-  "id": "tf-t5-013",
-  "d": "t5",
-  "s": [
-   "Import"
-  ],
-  "q": "What is an advantage of the import block (Terraform 1.5 and later) over the terraform import command?",
-  "o": [
-   "It is part of the configuration and its result can be previewed in a plan",
-   "It deletes the resource first",
-   "It only works in HCP Terraform",
-   "It changes the provider"
-  ],
-  "a": [
-   0
-  ],
-  "e": "import block הוא קוד, אפשר לבדוק אותו ב-plan ולעבור עליו בסקירה. הפקודה משנה את ה-state מיד.",
-  "n": [
-   "נכון.",
-   "לא נכון.",
-   "עובד בכל מקום.",
+   "variables מקבלים ערכים פנימה.",
+   "פנימי למודול.",
    "לא קשור."
   ],
-  "src": "https://developer.hashicorp.com/terraform/language/import/single-resource"
+  "src": "https://developer.hashicorp.com/terraform/language/block/output"
  },
  {
-  "id": "tf-t5-014",
+  "id": "tf-t4-002",
   "d": "t5",
   "s": [
-   "State",
+   "Modules"
+  ],
+  "q": "Which sources can a module block use?",
+  "o": [
+   "The Terraform Registry, Git, other VCS, local paths and more",
+   "Only local paths",
+   "Only HCP Terraform",
+   "Only S3"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מודולים יכולים להגיע מ-registry ציבורי או פרטי, Git, Mercurial, HTTP, S3, GCS או נתיב מקומי.",
+  "n": [
+   "נכון.",
+   "יש עוד מקורות.",
+   "יש עוד מקורות.",
+   "יש עוד מקורות."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/sources"
+ },
+ {
+  "id": "tf-t4-003",
+  "d": "t5",
+  "s": [
+   "Modules"
+  ],
+  "q": "How do you pin a module from the Terraform Registry to a version range?",
+  "o": [
+   "Use the version argument in the module block, for example version = \"~> 5.0\"",
+   "Add it to the state file",
+   "Run terraform fmt",
+   "Add it to an output block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "הארגומנט version מוגבל למודולים ממקור registry. למקורות Git משתמשים ב-ref.",
+  "n": [
+   "נכון.",
+   "לא קשור.",
+   "פורמט בלבד.",
+   "לא קשור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/module"
+ },
+ {
+  "id": "tf-t4-004",
+  "d": "t5",
+  "s": [
+   "Modules"
+  ],
+  "q": "When is a local module source such as ./modules/network appropriate?",
+  "o": [
+   "To split a configuration into reusable components within the same repository",
+   "Only with HCP Terraform",
+   "Only for providers",
+   "It does not exist"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מקור מקומי מאפשר לארגן קוד לרכיבים בתוך אותו repository בלי לפרסם אותם.",
+  "n": [
+   "נכון.",
+   "אינו תלוי ב-HCP.",
+   "מיועד למודולים.",
+   "קיים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop"
+ },
+ {
+  "id": "tf-t4-005",
+  "d": "t5",
+  "s": [
+   "Modules",
+   "Variables"
+  ],
+  "q": "A child module declares a variable without a default value. What happens if the module block does not set it?",
+  "o": [
+   "Terraform reports an error for the missing required argument",
+   "Terraform uses null silently",
+   "Terraform asks nothing and skips the module",
+   "Terraform picks a random value"
+  ],
+  "a": [
+   0
+  ],
+  "e": "משתנה ללא default הוא חובה. בקריאה למודול חייבים להעביר אותו, אחרת plan נכשל.",
+  "n": [
+   "נכון.",
+   "לא קורה.",
+   "לא קורה.",
+   "לא קורה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/variable"
+ },
+ {
+  "id": "tf-t4-006",
+  "d": "t5",
+  "s": [
+   "Modules"
+  ],
+  "q": "What is the root module?",
+  "o": [
+   "The set of .tf files in the working directory where Terraform commands are run",
+   "The first module published to the registry",
+   "A module with no resources",
+   "The module that stores state"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ה-root module הוא הקונפיגורציה בתיקיית העבודה, והוא קורא למודולי הילד.",
+  "n": [
+   "נכון.",
+   "לא קשור.",
+   "לא קשור.",
+   "State אינו שייך למודול ספציפי."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules"
+ },
+ {
+  "id": "tf-t4-007",
+  "d": "t5",
+  "s": [
+   "Modules",
    "Terraform CLI"
   ],
-  "q": "Which command prints the raw state from the backend to standard output?",
+  "q": "After adding a new module block, which command downloads the module source?",
   "o": [
-   "terraform state pull",
-   "terraform state push",
-   "terraform show -refresh",
-   "terraform get"
+   "terraform init (or terraform get)",
+   "terraform validate",
+   "terraform fmt",
+   "terraform output"
   ],
   "a": [
    0
   ],
-  "e": "state pull מוריד את ה-state מה-backend ומדפיס אותו. state push מעלה state מקומי ודורש זהירות.",
+  "e": "init מוריד מודולים ל-.terraform/modules. terraform get מוריד רק מודולים.",
   "n": [
    "נכון.",
-   "מעלה state.",
-   "לא קיים.",
-   "מוריד מודולים."
+   "בודק בלבד.",
+   "פורמט.",
+   "מציג outputs."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/state/pull"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
  },
  {
-  "id": "tf-t5-015",
+  "id": "tf-t4-008",
   "d": "t5",
   "s": [
-   "Terraform CLI",
-   "State"
+   "Modules"
   ],
-  "q": "Another run holds the state lock. How can you make Terraform wait instead of failing immediately?",
+  "q": "You want to create the same module several times from a map of configurations. What can you use on the module block?",
   "o": [
-   "Use -lock-timeout, for example -lock-timeout=5m",
-   "Use -lock=true",
-   "Use -no-state",
-   "Use -wait"
+   "for_each (or count)",
+   "dynamic",
+   "moved",
+   "lifecycle"
   ],
   "a": [
    0
   ],
-  "e": "-lock-timeout גורם ל-Terraform לחכות עד פרק הזמן שהוגדר לשחרור הנעילה.",
+  "e": "מגרסה 0.13 אפשר להשתמש ב-count וב-for_each גם על module blocks.",
   "n": [
    "נכון.",
-   "ברירת המחדל, לא ממתין.",
-   "flag לא קיים.",
-   "flag לא קיים."
+   "משמש בתוך resource.",
+   "מתעד שינוי כתובת.",
+   "בלוק של resource."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/for_each"
  },
  {
-  "id": "tf-t5-016",
+  "id": "tf-t4-009",
   "d": "t5",
   "s": [
-   "Terraform CLI",
-   "State"
+   "Modules",
+   "Providers"
   ],
-  "q": "You want terraform plan to run faster by not querying real infrastructure to refresh the state. Which option does this?",
+  "q": "How does a root module pass a non-default provider configuration to a child module?",
   "o": [
-   "-refresh=false",
-   "-lock=false",
-   "-target=all",
-   "-parallelism=0"
+   "With the providers argument in the module block",
+   "With the provider alias inside the child only",
+   "It cannot",
+   "With an output"
   ],
   "a": [
    0
   ],
-  "e": "-refresh=false מדלג על רענון המצב מול התשתית. זה מאיץ, אבל עלול להסתיר סטיות.",
+  "e": "ארגומנט providers במודול מעביר הגדרות provider (למשל alias) למודול הילד.",
   "n": [
    "נכון.",
-   "מבטל נעילה, לא רענון.",
-   "ערך לא תקין.",
-   "ערך לא תקין."
+   "הילד לא רואה alias של האב.",
+   "אפשרי.",
+   "outputs לא מעבירים providers."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/providers"
  },
  {
-  "id": "tf-t5-017",
+  "id": "tf-t4-010",
   "d": "t5",
   "s": [
-   "State",
-   "Backends"
+   "Modules"
   ],
-  "q": "Where is state stored by default when no backend is configured?",
+  "q": "What is the correct source address format for a public registry module?",
   "o": [
-   "In a local file named terraform.tfstate in the working directory",
-   "In HCP Terraform",
-   "In S3",
-   "In memory only"
+   "<NAMESPACE>/<NAME>/<PROVIDER>, for example terraform-aws-modules/vpc/aws",
+   "<PROVIDER>:<NAME>",
+   "registry://<NAME>",
+   "https://<NAME>.tf"
   ],
   "a": [
    0
   ],
-  "e": "ברירת המחדל היא local backend וקובץ terraform.tfstate. לצוות מעבירים ל-backend מרוחק.",
+  "e": "כתובת מודול ב-registry היא namespace/name/provider.",
   "n": [
    "נכון.",
-   "דורש הגדרה.",
-   "דורש הגדרה.",
-   "נשמר לקובץ."
+   "פורמט לא תקין.",
+   "פורמט לא תקין.",
+   "פורמט לא תקין."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
+  "src": "https://developer.hashicorp.com/terraform/language/modules/sources"
  },
  {
-  "id": "tf-t5-018",
+  "id": "tf-t4-011",
   "d": "t5",
   "s": [
-   "Workspaces",
-   "Expressions"
+   "Modules"
   ],
-  "q": "How can configuration use the name of the current CLI workspace, for example to name resources?",
+  "q": "A child module needs the ID of a resource created in the root module. How should it get it?",
   "o": [
-   "terraform.workspace",
-   "var.workspace",
-   "path.workspace",
-   "local.workspace"
+   "Through an input variable passed from the root module",
+   "By referencing the resource directly by address",
+   "By reading the parent's state file",
+   "It happens automatically"
   ],
   "a": [
    0
   ],
-  "e": "terraform.workspace מחזיר את שם ה-workspace הנוכחי.",
+  "e": "מודול ילד לא רואה ישירות משאבים של הקורא. כל מידע עובר דרך input variables.",
   "n": [
    "נכון.",
-   "לא מוגדר אוטומטית.",
-   "לא קיים.",
-   "לא קיים."
+   "אינו אפשרי.",
+   "אינו מומלץ ואינו נתמך.",
+   "לא קורה אוטומטית."
   ],
-  "src": "https://developer.hashicorp.com/terraform/language/expressions/references#terraform-workspace"
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/composition"
  },
  {
-  "id": "tf-t5-019",
+  "id": "tf-t4-012",
   "d": "t5",
   "s": [
-   "Workspaces"
+   "Modules"
   ],
-  "q": "Why are CLI workspaces not a strong isolation method for production and development?",
+  "q": "To publish a module to the public Terraform Registry from GitHub, what naming convention must the repository follow?",
   "o": [
-   "They share the same backend and credentials, so access control is not separated",
-   "They cannot hold state",
-   "They do not support variables",
-   "They delete state at the end of the day"
+   "terraform-<PROVIDER>-<NAME>, with semantic version tags such as v1.2.0",
+   "<NAME>-module",
+   "any name, with no tags",
+   "module-<PROVIDER>"
   ],
   "a": [
    0
   ],
-  "e": "CLI workspaces חולקים אותה קונפיגורציה, אותו backend ואותו אימות. לבידוד אמיתי משתמשים בנפרד ב-backends או חשבונות או ב-workspaces של HCP Terraform.",
+  "e": "ה-registry דורש repository בשם terraform-<PROVIDER>-<NAME> ותגיות גרסה בפורמט semver.",
   "n": [
    "נכון.",
-   "יש להם state.",
-   "תומכים.",
-   "לא נכון."
+   "שם לא תקין.",
+   "חסרות תגיות.",
+   "שם לא תקין."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
+  "src": "https://developer.hashicorp.com/terraform/registry/modules/publish"
  },
  {
-  "id": "tf-t5-020",
+  "id": "tf-t4-013",
   "d": "t5",
   "s": [
-   "State"
+   "Modules"
   ],
-  "q": "What is the terraform.tfstate.backup file?",
+  "q": "How do you pin a module sourced from Git to a specific release?",
   "o": [
-   "A backup of the previous local state created by Terraform before a state-changing operation",
-   "A copy of the configuration",
-   "A list of providers",
-   "A log of errors"
+   "Append ?ref=v1.2.0 to the Git source URL",
+   "Use the version argument",
+   "Rename the directory",
+   "Use depends_on"
   ],
   "a": [
    0
   ],
-  "e": "Terraform יוצר גיבוי של ה-state הקודם בפעולות שמשנות state מקומי.",
+  "e": "במקורות Git מציינים ref (תג, branch או commit) בכתובת ה-source. version עובד רק ל-registry.",
   "n": [
    "נכון.",
+   "לא נתמך ל-Git.",
+   "לא קשור.",
+   "לא קשור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/sources"
+ },
+ {
+  "id": "tf-t4-014",
+  "d": "t5",
+  "s": [
+   "Modules",
+   "Providers"
+  ],
+  "q": "What is the recommended practice for provider configuration in reusable child modules?",
+  "o": [
+   "Declare required_providers but let the root module configure the providers",
+   "Hard-code credentials in each module",
+   "Define provider blocks with credentials in every module",
+   "Avoid providers entirely"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מודולים לשימוש חוזר מצהירים על required_providers אך לא על הגדרות provider, כדי שהקורא יקבע הגדרות כמו Region ואימות.",
+  "n": [
+   "נכון.",
+   "סודות בקוד.",
+   "מקשה על שימוש חוזר.",
+   "מודולים צריכים providers."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/providers"
+ },
+ {
+  "id": "tf-t4-015",
+  "d": "t5",
+  "s": [
+   "Modules"
+  ],
+  "q": "Which is a benefit of using modules?",
+  "o": [
+   "Reuse, consistency and encapsulation of configuration",
+   "They remove the need for state",
+   "They make all resources free",
+   "They avoid planning"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מודולים מאפשרים שימוש חוזר, סטנדרטיזציה והסתרת פרטים מאחורי interface של variables ו-outputs.",
+  "n": [
+   "נכון.",
+   "עדיין צריך state.",
    "לא נכון.",
-   "לא נכון.",
-   "לא נכון."
+   "עדיין יש plan."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
+  "src": "https://developer.hashicorp.com/terraform/language/modules"
+ },
+ {
+  "id": "tf-t5-101",
+  "d": "t5",
+  "s": [
+   "Modules"
+  ],
+  "q": "A root module calls a child module as module \"network\". The root configuration needs the ID of a security group that is created inside the child module. What is the correct way to get it?",
+  "o": [
+   "Reference module.network.aws_security_group.web.id directly from the root module",
+   "Declare an output in the child module that exposes the ID, then reference module.network.<output_name> in the root module",
+   "Declare a variable with the same name in the root module; Terraform copies it from the child automatically",
+   "Use a data block of type terraform_module to read the child's resources"
+  ],
+  "a": [
+   1
+  ],
+  "e": "מודול הילד הוא scope סגור: רק ערכים שחשופים דרך output blocks נגישים להורה, בתחביר module.<LABEL>.<OUTPUT>.",
+  "n": [
+   "אי אפשר להפנות ישירות למשאבים בתוך מודול ילד; רק outputs נגישים.",
+   "נכון. ה-output חושף את הערך וההורה ניגש אליו עם module.<LABEL>.<OUTPUT>.",
+   "משתנים מעבירים ערכים להורה->ילד, לא להפך, ואין העתקה אוטומטית.",
+   "אין data source כזה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/module"
+ },
+ {
+  "id": "tf-t5-102",
+  "d": "t5",
+  "s": [
+   "Modules"
+  ],
+  "q": "Which type of module source supports the version argument in a module block?",
+  "o": [
+   "A local path such as ./modules/vpc",
+   "A Git repository URL with the git:: prefix",
+   "A module published in a registry such as the public Terraform Registry or the HCP Terraform private registry",
+   "An archive stored in an S3 bucket with the s3:: prefix"
+  ],
+  "a": [
+   2
+  ],
+  "e": "הארגומנט version תקף רק כש-source מצביע על מודול ב-registry. מודולים מקומיים חולקים את גרסת הקונפיגורציה הקוראת, ו-Git משתמש ב-ref.",
+  "n": [
+   "מודול מקומי חולק את הגרסה של הקונפיגורציה שקוראת לו ולא תומך ב-version.",
+   "ב-Git בוחרים גרסה עם ?ref=, לא עם version.",
+   "נכון. version עם version constraint עובד רק מול registry.",
+   "גם S3 אינו registry ולכן version אינו נתמך שם."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/module"
+ },
+ {
+  "id": "tf-t5-103",
+  "d": "t5",
+  "s": [
+   "Modules"
+  ],
+  "q": "A team wants to pin a module hosted in a private Git repository to the tag v1.2.0. Which source value does this correctly?",
+  "o": [
+   "source = \"git::https://example.com/vpc.git\" with version = \"v1.2.0\"",
+   "source = \"git::https://example.com/vpc.git?tag=v1.2.0\"",
+   "source = \"git::https://example.com/vpc.git#v1.2.0\"",
+   "source = \"git::https://example.com/vpc.git?ref=v1.2.0\""
+  ],
+  "a": [
+   3
+  ],
+  "e": "במקורות Git מוסיפים את הפרמטר ref ב-URL; הוא מקבל branch, tag או SHA. בלי ref נלקח ה-default branch (HEAD).",
+  "n": [
+   "version לא נתמך עבור מקורות Git.",
+   "הפרמטר tag אינו קיים; השם הנכון הוא ref.",
+   "סימון # אינו תחביר ל-ref ב-Terraform.",
+   "נכון. ?ref= מקבל כל ערך ש-git checkout תומך בו."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/modules/sources"
  }
 ]

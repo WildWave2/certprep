@@ -1,25 +1,29 @@
 [
-  {
-    "id": "saa-c03",
-    "name": "AWS Solutions Architect – Associate (SAA-C03)",
-    "desc": "תכנון ארכיטקטורות מאובטחות, עמידות, בעלות ביצועים גבוהים ומותאמות עלות ב-AWS",
-    "descEn": "Designing secure, resilient, high-performing and cost-optimized architectures on AWS",
-    "path": "certs/saa-c03/",
-    "stats": "65 שאלות · 130 דקות · ציון עובר 720",
-    "statsEn": "65 questions · 130 minutes · passing score 720"
-  },
-  {
-    "id": "dop-c02",
-    "name": "AWS Certified DevOps Engineer – Professional",
-    "desc": "מבחן מתקדם ל-CI/CD, IaC, ניטור, תגובה לאירועים ואבטחה אוטומטית ב-AWS",
-    "descEn": "Advanced exam on CI/CD, IaC, monitoring, incident response and automated security on AWS",
-    "path": "certs/dop-c02/"
-  },
-  {
-    "id": "terraform-003",
-    "name": "HashiCorp Certified: Terraform Associate (003)",
-    "desc": "מבחן Associate של HashiCorp: IaC, workflow, state, מודולים ו-HCP Terraform",
-    "descEn": "HashiCorp Associate exam: IaC, workflow, state, modules and HCP Terraform",
-    "path": "certs/terraform-003/"
-  }
+ {
+  "id": "saa-c03",
+  "name": "AWS Solutions Architect – Associate (SAA-C03)",
+  "desc": "תכנון ארכיטקטורות מאובטחות, עמידות, בעלות ביצועים גבוהים ומותאמות עלות ב-AWS",
+  "descEn": "Designing secure, resilient, high-performing and cost-optimized architectures on AWS",
+  "path": "certs/saa-c03/",
+  "stats": "65 שאלות · 130 דקות · ציון עובר 720",
+  "statsEn": "65 questions · 130 minutes · passing score 720"
+ },
+ {
+  "id": "dop-c02",
+  "name": "AWS Certified DevOps Engineer – Professional",
+  "desc": "מבחן מתקדם ל-CI/CD, IaC, ניטור, תגובה לאירועים ואבטחה אוטומטית ב-AWS",
+  "descEn": "Advanced exam on CI/CD, IaC, monitoring, incident response and automated security on AWS",
+  "path": "certs/dop-c02/",
+  "stats": "75 שאלות · 180 דקות · ציון עובר 750",
+  "statsEn": "75 questions · 180 minutes · passing score 750"
+ },
+ {
+  "id": "terraform-003",
+  "name": "HashiCorp Certified: Terraform Associate (004)",
+  "desc": "מבחן Associate של HashiCorp על Terraform 1.12: IaC, workflow, state, מודולים ו-HCP Terraform",
+  "descEn": "HashiCorp Associate exam on Terraform 1.12: IaC, workflow, state, modules and HCP Terraform",
+  "path": "certs/terraform-003/",
+  "stats": "כשעה · מספר השאלות וציון העובר לא מתפרסמים רשמית",
+  "statsEn": "About 1 hour · question count and passing score are not published"
+ }
 ]

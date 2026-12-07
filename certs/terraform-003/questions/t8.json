@@ -1,0 +1,603 @@
+[
+ {
+  "id": "tf-t6-001",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Sentinel"
+  ],
+  "q": "How can an organization enforce policies on plans in HCP Terraform before apply?",
+  "o": [
+   "Policy as code with Sentinel or OPA",
+   "terraform fmt",
+   "Local workspaces",
+   "Each user reviews manually"
+  ],
+  "a": [
+   0
+  ],
+  "e": "HCP Terraform תומך ב-Sentinel וב-OPA לבדיקת plans לפני apply, ויכול לחסום את הריצה או לדרוש אישור/override לפי רמת האכיפה.",
+  "n": [
+   "נכון. policy sets של Sentinel או OPA נבדקים מול ה-plan בכל ריצה ויכולים לעצור אותה.",
+   "שגוי. terraform fmt רק מעצב קוד ואינו אוכף מדיניות.",
+   "שגוי. workspaces מקומיים של ה-CLI אינם מספקים אכיפת מדיניות מרכזית.",
+   "שגוי. בדיקה ידנית אינה אכיפה אוטומטית ואינה ניתנת להרחבה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement"
+ },
+ {
+  "id": "tf-t6-002",
+  "d": "t8",
+  "s": [
+   "HCP Terraform"
+  ],
+  "q": "What is a benefit of remote runs in HCP Terraform?",
+  "o": [
+   "Managed state with locking, access control, run history and a consistent execution environment",
+   "They replace providers",
+   "They allow only plan",
+   "There is no benefit"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ריצה מרחוק מריצה Terraform על מכונות של HCP Terraform ונותנת state מנוהל, נעילה/תור ריצות, הרשאות, היסטוריית ריצות וסביבת הרצה אחידה.",
+  "n": [
+   "נכון. זה היתרון המרכזי של הרצה מרחוק.",
+   "שגוי. providers עדיין נדרשים; הרצה מרחוק רק משנה היכן Terraform רץ.",
+   "שגוי. אפשר גם apply, עם אישור כברירת מחדל או auto-apply.",
+   "שגוי. יש יתרונות ברורים: עקביות, שיתוף פעולה ותור ריצות."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/run/remote-operations"
+ },
+ {
+  "id": "tf-t6-003",
+  "d": "t8",
+  "s": [
+   "HCP Terraform"
+  ],
+  "q": "How should cloud credentials be handled in HCP Terraform workspaces?",
+  "o": [
+   "Store them as sensitive variables or use dynamic provider credentials (OIDC)",
+   "Commit tfvars to Git",
+   "Hard-code them",
+   "Put them in a comment"
+  ],
+  "a": [
+   0
+  ],
+  "e": "משתנים רגישים נשמרים מוצפנים ואינם מוצגים, ו-dynamic credentials עם OIDC מנפיקים אישורים קצרי טווח לכל ריצה ומונעים מפתחות ארוכי טווח.",
+  "n": [
+   "נכון. sensitive variables או dynamic credentials (עדיף) מגנים על הסודות.",
+   "שגוי. קובץ tfvars ב-Git חושף סודות בהיסטוריית הקוד.",
+   "שגוי. קוד קשיח חושף סודות לכל מי שניגש לקוד.",
+   "שגוי. הערה בקוד היא עדיין טקסט גלוי ב-repository."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/dynamic-provider-credentials"
+ },
+ {
+  "id": "tf-t6-004",
+  "d": "t8",
+  "s": [
+   "HCP Terraform"
+  ],
+  "q": "Which HCP Terraform workflow starts a plan automatically when code changes in a connected Git repository?",
+  "o": [
+   "The VCS-driven workflow",
+   "The CLI-driven workflow only",
+   "The API-driven workflow only",
+   "No workflow does this"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ב-VCS-driven workflow ה-workspace מחובר ל-repository, ו-push או pull request מפעילים plan אוטומטית (pull request מפעיל plan ספקולטיבי).",
+  "n": [
+   "נכון. החיבור ל-VCS מפעיל ריצות אוטומטית.",
+   "שגוי. ב-CLI-driven ההרצה מתחילה ידנית מהמחשב של המשתמש.",
+   "שגוי. ב-API-driven הריצות מופעלות בקריאות API מכלי חיצוני.",
+   "שגוי. ה-VCS-driven workflow עושה בדיוק את זה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/run/ui"
+ },
+ {
+  "id": "tf-t6-005",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Modules"
+  ],
+  "q": "Which HCP Terraform feature lets an organization share approved modules and providers internally?",
+  "o": [
+   "The private registry",
+   "Workspaces",
+   "Run tasks",
+   "terraform graph"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ה-private registry מאפשר לפרסם ולהפיץ מודולים ו-providers בתוך הארגון עם ניהול גרסאות וקטלוג.",
+  "n": [
+   "נכון. מארח מודולים ו-providers פרטיים ומאושרים עם גרסאות.",
+   "שגוי. workspaces מארחים state והרצות, לא ספריית מודולים משותפת.",
+   "שגוי. run tasks משלבים בדיקות של שירותים חיצוניים בריצה.",
+   "שגוי. terraform graph רק מציג גרף תלויות מקומי."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/registry"
+ },
+ {
+  "id": "tf-t6-006",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Workspaces"
+  ],
+  "q": "How does an HCP Terraform workspace differ from a CLI workspace?",
+  "o": [
+   "An HCP workspace holds its own configuration, variables, state, permissions and run history, like a separate project",
+   "They are identical",
+   "An HCP workspace has no state",
+   "A CLI workspace has permissions"
+  ],
+  "a": [
+   0
+  ],
+  "e": "workspace ב-HCP Terraform הוא יחידת עבודה שלמה (קונפיגורציה, משתנים, state, הרשאות והיסטוריית ריצות), ולא רק state נוסף כמו ב-CLI.",
+  "n": [
+   "נכון. זו יחידת עבודה מלאה, בסיס להרשאות מבוססות תפקיד.",
+   "שגוי. יש הבדל משמעותי; CLI workspace רק מפריד קובצי state.",
+   "שגוי. לכל workspace ב-HCP Terraform יש state משלו.",
+   "שגוי. CLI workspaces אינם מספקים הרשאות; זה ב-HCP Terraform."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces"
+ },
+ {
+  "id": "tf-t6-007",
+  "d": "t8",
+  "s": [
+   "HCP Terraform"
+  ],
+  "q": "One workspace builds a network and another must run automatically after it applies successfully. What should you use?",
+  "o": [
+   "Run triggers",
+   "A moved block",
+   "terraform graph",
+   "A dynamic block"
+  ],
+  "a": [
+   0
+  ],
+  "e": "run triggers מפעילים ריצה (plan) ב-workspace תלוי כשה-workspace המקור מסיים apply בהצלחה. apply אוטומטי דורש הגדרה נפרדת.",
+  "n": [
+   "נכון. מחברים את ה-workspace התלוי ל-workspace המקור.",
+   "שגוי. moved block רק משנה כתובת משאב ב-state.",
+   "שגוי. terraform graph רק מציג גרף תלויות.",
+   "שגוי. dynamic block מייצר בלוקים מקוננים בקוד, לא קשור לריצות."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings/run-triggers"
+ },
+ {
+  "id": "tf-t6-008",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Terraform CLI"
+  ],
+  "q": "How do you configure the Terraform CLI to run plans and applies in an HCP Terraform workspace?",
+  "o": [
+   "Add a cloud block inside the terraform block with the organization and workspace",
+   "Add a provider block named cloud",
+   "Set an output named cloud",
+   "Run terraform cloud init"
+  ],
+  "a": [
+   0
+  ],
+  "e": "בלוק cloud בתוך terraform מגדיר organization ו-workspace (בבלוק workspaces פנימי), ואחרי terraform login ו-terraform init הפקודות רצות ב-HCP Terraform.",
+  "n": [
+   "נכון. זו הדרך הנתמכת לחבר את ה-CLI ל-HCP Terraform.",
+   "שגוי. cloud אינו provider; providers מגדירים API של פלטפורמות.",
+   "שגוי. output רק מייצא ערכים ואינו מגדיר הרצה.",
+   "שגוי. אין פקודה terraform cloud init; משתמשים ב-terraform init."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/cloud/settings"
+ },
+ {
+  "id": "tf-t6-009",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Variables"
+  ],
+  "q": "Several workspaces need the same cloud region and credentials. What can you use to avoid repeating them?",
+  "o": [
+   "Variable sets",
+   "Local values in each workspace",
+   "Provisioners",
+   "Output blocks"
+  ],
+  "a": [
+   0
+  ],
+  "e": "variable sets מגדירים משתנים פעם אחת ומשייכים אותם לכמה workspaces או לפרויקט (או גלובלית בארגון).",
+  "n": [
+   "נכון. הגדרה אחת משותפת לכמה workspaces.",
+   "שגוי. locals בכל workspace דורשים לחזור על אותם ערכים ולא משותפים.",
+   "שגוי. provisioners מריצים פעולות על משאבים ואינם מנהלים משתנים.",
+   "שגוי. output מייצא ערכים ממודול/workspace ואינו מספק משתני קלט משותפים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/variables/managing-variables"
+ },
+ {
+  "id": "tf-t8-101",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Workspaces"
+  ],
+  "q": "A team moves from using local CLI workspaces to HCP Terraform. Which statement correctly describes how an HCP Terraform workspace differs from a Terraform CLI workspace?",
+  "o": [
+   "An HCP Terraform workspace only isolates state files inside a single working directory",
+   "An HCP Terraform workspace is optional and holds only the state file",
+   "An HCP Terraform workspace stores its own variables, credentials, state versions and run history",
+   "An HCP Terraform workspace keeps variables in local .tfvars files on each engineer's machine"
+  ],
+  "a": [
+   2
+  ],
+  "e": "ב-HCP Terraform ה-workspace הוא אוסף תשתית בארגון, והוא מאחסן בתוכו קונפיגורציה, משתנים, state עם גיבויים, סודות והיסטוריית runs. CLI workspace רק מבודד קבצי state בתיקיית עבודה אחת.",
+  "n": [
+   "שגוי. זה תיאור של CLI workspace, ולא של workspace ב-HCP Terraform.",
+   "שגוי. צריך לפחות workspace אחד כדי לנהל משאבים ב-HCP Terraform, והוא מחזיק הרבה יותר מ-state.",
+   "נכון. המשתנים, ה-credentials, גרסאות ה-state והיסטוריית ה-runs נשמרים ב-workspace.",
+   "שגוי. קבצי .tfvars מקומיים שייכים ל-CLI workspaces; ב-HCP Terraform המשתנים נשמרים ב-workspace."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces"
+ },
+ {
+  "id": "tf-t8-102",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Run Triggers"
+  ],
+  "q": "A networking workspace feeds an application workspace through a run trigger. Which run in the networking (source) workspace causes a run to be queued in the application workspace?",
+  "o": [
+   "Any run that applies successfully",
+   "Any speculative plan that finishes without errors",
+   "Any run that is started manually from the UI, even if it fails",
+   "Only runs that were started by a VCS commit"
+  ],
+  "a": [
+   0
+  ],
+  "e": "run trigger מוסיף ל-queue ריצה ב-workspace המחובר כל פעם שריצה ב-source workspace עושה apply בהצלחה. ריצה שהופעלה על ידי טריגר לא תבצע auto-apply אלא אם הופעלה ההגדרה Auto-apply run triggers.",
+  "n": [
+   "נכון. כל ריצה שמסתיימת ב-apply מוצלח מפעילה ריצה חדשה ב-workspace המחובר.",
+   "שגוי. הטריגר מופעל על apply מוצלח, לא על תוכנית ספקולטיבית.",
+   "שגוי. ריצה שנכשלה לא מסתיימת ב-apply מוצלח ולכן לא מפעילה טריגר.",
+   "שגוי. אין הגבלה לריצות שהתחילו ב-VCS; ריצה בכל אופן שהיא שמסתיימת ב-apply מוצלח מפעילה טריגר."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings/run-triggers"
+ },
+ {
+  "id": "tf-t8-103",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Workflows"
+  ],
+  "q": "A workspace is connected to a Git repository (VCS-driven workflow). A developer with the cloud block configured runs terraform apply from their laptop against it. What is the expected behavior?",
+  "o": [
+   "The apply runs remotely and overwrites the VCS configuration",
+   "The apply is blocked; remote applies are not allowed in a VCS-linked workspace, though terraform plan can run as a speculative plan",
+   "The apply runs locally using the local state file",
+   "Terraform automatically creates a pull request containing the local changes"
+  ],
+  "a": [
+   1
+  ],
+  "e": "בworkspace המקושר ל-VCS הריפוזיטורי הוא מקור האמת, ולכן אי אפשר להריץ apply מרחוק מה-CLI. כדי להחיל שינויים ממזגים ל-branch המיועד. תוכניות ספקולטיביות (terraform plan) עדיין מותרות.",
+  "n": [
+   "שגוי. הריפוזיטורי הוא מקור האמת ו-apply מה-CLI לא מורשה.",
+   "נכון. apply מרחוק נחסם ב-workspace מקושר ל-VCS, ו-plan ספקולטיבי עדיין עובד.",
+   "שגוי. עם cloud block הריצה היא מרחוק והמצב נשמר ב-workspace, לא בקובץ מקומי.",
+   "שגוי. Terraform לא יוצר pull requests."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/run/cli"
+ },
+ {
+  "id": "tf-t8-104",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Workflows"
+  ],
+  "q": "In an API-driven workflow, a CI system packages the configuration as a .tar.gz and creates a configuration version through the HCP Terraform API. What happens when the archive is uploaded to the configuration version's upload URL?",
+  "o": [
+   "Nothing, a separate request to a webhook endpoint must start the run",
+   "The upload automatically creates a run that begins with a plan",
+   "The workspace is converted to the VCS-driven workflow",
+   "HCP Terraform applies the configuration immediately, skipping the plan"
+  ],
+  "a": [
+   1
+  ],
+  "e": "בזרימת API-driven מתקבל upload URL מיצירת configuration version. העלאת ה-tar.gz אליו יוצרת אוטומטית run שמתחיל ב-plan. אם ל-workspace יש auto-apply והטוקן מורשה, ה-apply יתבצע אוטומטית.",
+  "n": [
+   "שגוי. ההעלאה עצמה יוצרת את ה-run.",
+   "נכון. העלאת הארכיון יוצרת run עם plan באופן אוטומטי.",
+   "שגוי. workspace שמופעל דרך API אינו מחובר ל-VCS והזרימה לא משנה אותו.",
+   "שגוי. תמיד יש plan, וה-apply מתבצע אוטומטית רק עם auto-apply או בהפעלה ידנית."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/run/api"
+ },
+ {
+  "id": "tf-t8-105",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Variables"
+  ],
+  "q": "Which TWO statements about HCP Terraform variables and variable sets are correct? (Choose 2.)",
+  "o": [
+   "A workspace-specific variable can override a variable set variable with the same key",
+   "Sensitive variable values can be read back through the Variables API by workspace admins",
+   "Variable sets are evaluated for workspaces that use local execution mode",
+   "Environment variables are the recommended way to pass cloud provider credentials",
+   "HCL syntax can be used for environment variables"
+  ],
+  "a": [
+   0,
+   3
+  ],
+  "e": "משתנה ספציפי ל-workspace יכול לדרוס משתנה ב-variable set עם אותו key. credentials מומלץ להעביר כ-environment variables. משתנה sensitive הוא write-only, variable sets לא נבדקים ב-local execution, ו-HCL זמין רק למשתני Terraform.",
+  "n": [
+   "נכון. משתנה workspace גובר על משתנה variable set עם אותו key (כל עוד ה-variable set לא priority).",
+   "שגוי. משתנה sensitive הוא write-only ואי אפשר לקרוא אותו ב-UI או ב-API.",
+   "שגוי. HCP Terraform לא מעריך variable sets ל-workspaces ב-local execution mode.",
+   "נכון. environment variables הם הדרך המומלצת להעברת credentials.",
+   "שגוי. HCL נתמך רק עבור Terraform variables ולא עבור environment variables."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/variables/managing-variables"
+ },
+ {
+  "id": "tf-t8-106",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Private Registry"
+  ],
+  "q": "A team publishes a module from a VCS repository to the HCP Terraform private registry. Which Git tag will the registry recognize as a module version?",
+  "o": [
+   "release-2024",
+   "v1.0.4",
+   "latest",
+   "stable-1.0"
+  ],
+  "a": [
+   1
+  ],
+  "e": "ה-private registry מזהה tags שעוקבים אחרי semantic versioning (x.y.z) עם קידומת v אופציונלית. tags שלא תואמים מתעלמים מהם, ונדרש לפחות release tag אחד.",
+  "n": [
+   "שגוי. התגית לא עוקבת אחרי semantic versioning ותתעלם.",
+   "נכון. v1.0.4 הוא semantic version עם קידומת v אופציונלית.",
+   "שגוי. latest אינה גרסת semver.",
+   "שגוי. התגית אינה בפורמט x.y.z."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/registry/publish-modules"
+ },
+ {
+  "id": "tf-t8-107",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Sentinel"
+  ],
+  "q": "A Sentinel policy in an HCP Terraform policy set fails during a run. Which enforcement level only reports the failure in the UI without stopping the run?",
+  "o": [
+   "Hard mandatory",
+   "Soft mandatory",
+   "Advisory",
+   "Required"
+  ],
+  "a": [
+   2
+  ],
+  "e": "ב-Sentinel יש שלוש רמות אכיפה: advisory, soft mandatory ו-hard mandatory. advisory לעולם לא עוצר ריצה ורק מדווח על הכשל ב-UI.",
+  "n": [
+   "שגוי. hard mandatory עוצר את הריצה ואי אפשר לעקוף אלא אם policy set מאפשר overrides.",
+   "שגוי. soft mandatory עוצר את הריצה עד שמורשה מבצע override.",
+   "נכון. advisory רק מציג אזהרה ולא מונע apply.",
+   "שגוי. אין רמת אכיפה בשם זה ב-Sentinel."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets"
+ },
+ {
+  "id": "tf-t8-108",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Sentinel",
+   "OPA"
+  ],
+  "q": "A policy author needs a policy to check the estimated monthly cost of a run using the tfrun import. Which approach supports this in HCP Terraform?",
+  "o": [
+   "An OPA policy running as a policy evaluation",
+   "A Sentinel policy running as a policy check",
+   "A terraform validate custom condition",
+   "A Sentinel policy running as a policy evaluation"
+  ],
+  "a": [
+   1
+  ],
+  "e": "גישה לנתוני cost estimation קיימת רק ב-Sentinel policy checks (מצב Legacy). OPA פועל רק כ-policy evaluations, ו-policy evaluations אינם יכולים לגשת לנתוני עלות.",
+  "n": [
+   "שגוי. OPA רץ רק כ-policy evaluation, ושם אין גישה לנתוני עלות.",
+   "נכון. Sentinel policy checks יכולים לגשת לנתוני cost estimation.",
+   "שגוי. custom condition לא מקבל נתוני עלות מ-HCP Terraform.",
+   "שגוי. policy evaluations אינם יכולים לגשת לנתוני עלות."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets"
+ },
+ {
+  "id": "tf-t8-109",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Cost Estimation"
+  ],
+  "q": "An organization owner wants every run to show estimated cost for AWS, Azure and GCP resources between the plan and apply phases. What must be done?",
+  "o": [
+   "Nothing, cost estimation is enabled by default for all organizations",
+   "Add a cost_estimation block to every configuration",
+   "An organization admin enables cost estimation under Settings > Cost Estimation for all workspaces",
+   "Install the cost estimation provider in each workspace"
+  ],
+  "a": [
+   2
+  ],
+  "e": "cost estimation כבוי כברירת מחדל. מנהל ארגון מפעיל אותו ב-Settings > Cost Estimation, ואז מוצגת הערכת עלות כשלב נוסף בין plan ל-apply עבור משאבי AWS, GCP ו-Azure.",
+  "n": [
+   "שגוי. הכלי כבוי כברירת מחדל.",
+   "שגוי. אין בלוק כזה בקונפיגורציה; ההפעלה היא בהגדרות הארגון.",
+   "נכון. admin מפעיל את האפשרות בהגדרות הארגון.",
+   "שגוי. אין provider כזה, זו יכולת של HCP Terraform."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/cost-estimation"
+ },
+ {
+  "id": "tf-t8-110",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Drift Detection"
+  ],
+  "q": "A security officer worries that enabling health assessments in HCP Terraform could modify production resources. What is the accurate statement about how assessments work?",
+  "o": [
+   "Each assessment creates a speculative plan and does not modify infrastructure",
+   "Assessments run terraform apply -refresh-only automatically and update the state",
+   "Assessments auto-apply any detected drift to restore the configuration",
+   "Assessments delete resources that are not in the configuration"
+  ],
+  "a": [
+   0
+  ],
+  "e": "health assessments בודקים אם התשתית תואמת לקונפיגורציה בעזרת speculative plan. HCP Terraform לא משנה את התשתית כחלק מהערכה. drift detection מזהה configuration drift ו-continuous validation בודק conditions.",
+  "n": [
+   "נכון. כל הערכה יוצרת speculative plan ולא משנה תשתית.",
+   "שגוי. הערכה לא מעדכנת state ולא מריצה apply.",
+   "שגוי. הערכה רק מדווחת; תיקון drift נעשה ב-plan ו-apply רגילים.",
+   "שגוי. הערכה לא מוחקת משאבים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health"
+ },
+ {
+  "id": "tf-t8-111",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Drift Detection"
+  ],
+  "q": "Which TWO conditions must a workspace meet to use health assessments (drift detection)? (Choose 2.)",
+  "o": [
+   "It must use remote or agent execution mode",
+   "It must be connected to a VCS repository",
+   "It must have auto-apply enabled",
+   "Its latest run must have succeeded and it must have at least one successful apply",
+   "It must use the local execution mode"
+  ],
+  "a": [
+   0,
+   3
+  ],
+  "e": "health assessments דורשים execution mode של remote או agent, וגם שהריצה האחרונה הצליחה ושיש לפחות apply מוצלח אחד. אין דרישה ל-VCS או ל-auto-apply, ו-local execution לא נתמך.",
+  "n": [
+   "נכון. נדרש remote או agent execution mode.",
+   "שגוי. אין דרישה לחיבור VCS.",
+   "שגוי. auto-apply אינו דרישה.",
+   "נכון. נדרשים הצלחת הריצה האחרונה ולפחות apply מוצלח אחד.",
+   "שגוי. local execution לא נתמך להערכות."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health"
+ },
+ {
+  "id": "tf-t8-112",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "Cloud Block"
+  ],
+  "q": "A configuration contains a cloud block with organization = \"acme\". Which additional change is valid in the same terraform block?",
+  "o": [
+   "Add a backend \"s3\" block to also store state in S3",
+   "Set both workspaces { name = \"app\" } and workspaces { tags = [\"app\"] }",
+   "Set workspaces { tags = [\"app\"], project = \"web\" } to select matching workspaces in a project",
+   "Add a second cloud block for a different organization"
+  ],
+  "a": [
+   2
+  ],
+  "e": "בלוק cloud מקבל organization ו-workspaces, שמכיל name או tags (לא שניהם) ואופציונלית project. אי אפשר להשתמש ב-cloud יחד עם backend, ומותר רק בלוק cloud אחד.",
+  "n": [
+   "שגוי. cloud ו-backend אינם יכולים לדור יחד.",
+   "שגוי. name ו-tags לא יכולים להיות מוגדרים יחד.",
+   "נכון. tags ו-project יכולים להיות מוגדרים יחד ב-workspaces.",
+   "שגוי. מותר רק בלוק cloud אחד."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/block/terraform"
+ },
+ {
+  "id": "tf-t8-113",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "CLI"
+  ],
+  "q": "A CI pipeline needs to run Terraform against HCP Terraform without human interaction. Why is terraform login unsuitable here?",
+  "o": [
+   "It only works with Terraform Enterprise, not HCP Terraform",
+   "It stores the token in an encrypted vault that CI cannot read",
+   "It launches a web browser on the machine, so it only works in interactive sessions",
+   "It creates organization tokens that cannot start runs"
+  ],
+  "a": [
+   2
+  ],
+  "e": "terraform login מפעיל דפדפן באותו מחשב שבו Terraform רץ ולכן מתאים רק לסשן אינטראקטיבי. באוטומציה יש להגדיר credentials ידנית בקובץ ההגדרות של ה-CLI. ברירת המחדל שומרת טוקן בטקסט גלוי ב-credentials.tfrc.json.",
+  "n": [
+   "שגוי. הפקודה עובדת מול HCP Terraform ב-app.terraform.io כברירת מחדל.",
+   "שגוי. הטוקן נשמר כטקסט גלוי ב-credentials.tfrc.json אלא אם מוגדר credentials helper.",
+   "נכון. נדרש דפדפן, ולכן יש להגדיר credentials ידנית ל-CI.",
+   "שגוי. הפקודה לא יוצרת organization token."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/login"
+ },
+ {
+  "id": "tf-t8-114",
+  "d": "t8",
+  "s": [
+   "HCP Terraform",
+   "No-Code Provisioning"
+  ],
+  "q": "A platform team wants application developers, who do not write Terraform, to deploy a standard database. What happens when a permitted user provisions a No-code Ready module from the private registry?",
+  "o": [
+   "The module is deployed from the user's laptop with their local state",
+   "HCP Terraform creates a new workspace and starts a run automatically",
+   "The user must first write a root module that calls the registry module",
+   "An existing workspace is updated in place with no new workspace"
+  ],
+  "a": [
+   1
+  ],
+  "e": "ב-no-code provisioning משתמש מורשה בוחר גרסת מודול עם התג No-code Ready, ו-HCP Terraform יוצר workspace חדש ומתחיל run אוטומטית (ברירת מחדל auto apply). נדרש מהדורת Standard או Premium.",
+  "n": [
+   "שגוי. הפריסה מתבצעת ב-HCP Terraform ולא מקומית.",
+   "נכון. נוצר workspace חדש וה-run מתחיל אוטומטית.",
+   "שגוי. כל הרעיון הוא פריסה בלי לכתוב קונפיגורציה.",
+   "שגוי. נוצר workspace חדש."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cloud-docs/no-code-provisioning/provisioning"
+ }
+]

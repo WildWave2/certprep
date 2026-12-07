@@ -1,232 +1,466 @@
 [
  {
-  "id": "tf-t6-001",
+  "id": "tf-t2-006",
   "d": "t6",
   "s": [
-   "HCP Terraform",
-   "Sentinel"
+   "Terraform CLI",
+   "State"
   ],
-  "q": "How can an organization enforce policies on plans in HCP Terraform before apply?",
+  "q": "Someone changed a resource manually outside Terraform. You want to update the state to reflect real infrastructure without changing any resource. Which command is recommended?",
   "o": [
-   "Policy as code with Sentinel or OPA",
-   "terraform fmt",
-   "Local workspaces",
-   "Each user reviews manually"
+   "terraform apply -refresh-only",
+   "terraform destroy",
+   "terraform taint",
+   "terraform init -upgrade"
   ],
   "a": [
    0
   ],
-  "e": "HCP Terraform תומך ב-Sentinel וב-OPA לבדיקת plans לפני apply, ויכול לחסום את הריצה או לדרוש אישור/override לפי רמת האכיפה.",
+  "e": "plan/apply -refresh-only מעדכן את ה-state כך שיתאים לתשתית האמיתית בלי לשנות משאבים, ומציג את השינויים לאישור. הפקודה הישנה terraform refresh deprecated ומעדכנת state ללא אישור.",
   "n": [
-   "נכון. policy sets של Sentinel או OPA נבדקים מול ה-plan בכל ריצה ויכולים לעצור אותה.",
-   "שגוי. terraform fmt רק מעצב קוד ואינו אוכף מדיניות.",
-   "שגוי. workspaces מקומיים של ה-CLI אינם מספקים אכיפת מדיניות מרכזית.",
-   "שגוי. בדיקה ידנית אינה אכיפה אוטומטית ואינה ניתנת להרחבה."
+   "נכון. -refresh-only מעדכן רק את ה-state ואת ה-outputs, מציג את הסטייה ומבקש אישור, בלי לשנות תשתית.",
+   "לא נכון. destroy מוחק את כל המשאבים ולא רק מסנכרן state.",
+   "לא נכון. taint deprecated (מחליף אותו -replace) ומסמן משאב להחלפה בהרצה הבאה, כלומר מוביל לשינוי תשתית ולא לסנכרון state.",
+   "לא נכון. init -upgrade רק מעדכן גרסאות providers ואינו מסנכרן את ה-state עם התשתית."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/refresh"
  },
  {
-  "id": "tf-t6-002",
+  "id": "tf-t2-015",
   "d": "t6",
   "s": [
-   "HCP Terraform"
+   "Terraform CLI",
+   "Backends"
   ],
-  "q": "What is a benefit of remote runs in HCP Terraform?",
+  "q": "You changed the backend configuration from local to a remote backend and want to copy the existing state to it. Which command do you run?",
   "o": [
-   "Managed state with locking, access control, run history and a consistent execution environment",
-   "They replace providers",
-   "They allow only plan",
-   "There is no benefit"
+   "terraform init -migrate-state",
+   "terraform apply -migrate",
+   "terraform refresh -backend",
+   "terraform fmt -migrate"
   ],
   "a": [
    0
   ],
-  "e": "ריצה מרחוק מריצה Terraform על מכונות של HCP Terraform ונותנת state מנוהל, נעילה/תור ריצות, הרשאות, היסטוריית ריצות וסביבת הרצה אחידה.",
+  "e": "אחרי שינוי backend מריצים terraform init (עם -migrate-state כדי להעתיק state קיים, או -reconfigure כדי להתעלם מהקודם).",
   "n": [
-   "נכון. זה היתרון המרכזי של הרצה מרחוק.",
-   "שגוי. providers עדיין נדרשים; הרצה מרחוק רק משנה היכן Terraform רץ.",
-   "שגוי. אפשר גם apply, עם אישור כברירת מחדל או auto-apply.",
-   "שגוי. יש יתרונות ברורים: עקביות, שיתוף פעולה ותור ריצות."
+   "נכון: terraform init -migrate-state מעתיק את ה-state הקיים ל-backend החדש; -reconfigure מתעלם מהישן בלי להעתיק.",
+   "שגוי: ל-apply אין דגל -migrate; ההגירה נעשית ב-init.",
+   "שגוי: refresh אינו מקבל -backend ואינו מעביר state.",
+   "שגוי: fmt אינו קשור ל-backend ואין לו -migrate."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/run/remote-operations"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
  },
  {
-  "id": "tf-t6-003",
+  "id": "tf-t5-001",
   "d": "t6",
   "s": [
-   "HCP Terraform"
+   "State",
+   "Backends"
   ],
-  "q": "How should cloud credentials be handled in HCP Terraform workspaces?",
+  "q": "Why is a remote backend with state locking recommended for team use?",
   "o": [
-   "Store them as sensitive variables or use dynamic provider credentials (OIDC)",
-   "Commit tfvars to Git",
-   "Hard-code them",
-   "Put them in a comment"
+   "It prevents concurrent changes and shares one state among the team",
+   "It speeds up apply",
+   "It encrypts providers",
+   "It replaces terraform init"
   ],
   "a": [
    0
   ],
-  "e": "משתנים רגישים נשמרים מוצפנים ואינם מוצגים, ו-dynamic credentials עם OIDC מנפיקים אישורים קצרי טווח לכל ריצה ומונעים מפתחות ארוכי טווח.",
+  "e": "backend מרוחק (למשל S3 עם נעילה או HCP Terraform) מאפשר לכל הצוות לשתף state אחד ונועל אותו בזמן פעולות, כך שלא יתבצעו שינויים במקביל.",
   "n": [
-   "נכון. sensitive variables או dynamic credentials (עדיף) מגנים על הסודות.",
-   "שגוי. קובץ tfvars ב-Git חושף סודות בהיסטוריית הקוד.",
-   "שגוי. קוד קשיח חושף סודות לכל מי שניגש לקוד.",
-   "שגוי. הערה בקוד היא עדיין טקסט גלוי ב-repository."
+   "נכון: נעילת state מונעת הרצות מקבילות, וה-state המשותף נשמר במקום מרכזי.",
+   "הנעילה והשיתוף לא מזרזים את ה-apply; זו לא מטרתם.",
+   "providers אינם מוצפנים על ידי backend; ההצפנה (אם יש) היא של ה-state.",
+   "terraform init עדיין נדרש כדי לאתחל את ה-backend."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/dynamic-provider-credentials"
+  "src": "https://developer.hashicorp.com/terraform/language/state/remote"
  },
  {
-  "id": "tf-t6-004",
+  "id": "tf-t5-004",
   "d": "t6",
   "s": [
-   "HCP Terraform"
-  ],
-  "q": "Which HCP Terraform workflow starts a plan automatically when code changes in a connected Git repository?",
-  "o": [
-   "The VCS-driven workflow",
-   "The CLI-driven workflow only",
-   "The API-driven workflow only",
-   "No workflow does this"
-  ],
-  "a": [
-   0
-  ],
-  "e": "ב-VCS-driven workflow ה-workspace מחובר ל-repository, ו-push או pull request מפעילים plan אוטומטית (pull request מפעיל plan ספקולטיבי).",
-  "n": [
-   "נכון. החיבור ל-VCS מפעיל ריצות אוטומטית.",
-   "שגוי. ב-CLI-driven ההרצה מתחילה ידנית מהמחשב של המשתמש.",
-   "שגוי. ב-API-driven הריצות מופעלות בקריאות API מכלי חיצוני.",
-   "שגוי. ה-VCS-driven workflow עושה בדיוק את זה."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/run/ui"
- },
- {
-  "id": "tf-t6-005",
-  "d": "t6",
-  "s": [
-   "HCP Terraform",
-   "Modules"
-  ],
-  "q": "Which HCP Terraform feature lets an organization share approved modules and providers internally?",
-  "o": [
-   "The private registry",
-   "Workspaces",
-   "Run tasks",
-   "terraform graph"
-  ],
-  "a": [
-   0
-  ],
-  "e": "ה-private registry מאפשר לפרסם ולהפיץ מודולים ו-providers בתוך הארגון עם ניהול גרסאות וקטלוג.",
-  "n": [
-   "נכון. מארח מודולים ו-providers פרטיים ומאושרים עם גרסאות.",
-   "שגוי. workspaces מארחים state והרצות, לא ספריית מודולים משותפת.",
-   "שגוי. run tasks משלבים בדיקות של שירותים חיצוניים בריצה.",
-   "שגוי. terraform graph רק מציג גרף תלויות מקומי."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/registry"
- },
- {
-  "id": "tf-t6-006",
-  "d": "t6",
-  "s": [
-   "HCP Terraform",
    "Workspaces"
   ],
-  "q": "How does an HCP Terraform workspace differ from a CLI workspace?",
+  "q": "What do CLI workspaces provide?",
   "o": [
-   "An HCP workspace holds its own configuration, variables, state, permissions and run history, like a separate project",
-   "They are identical",
-   "An HCP workspace has no state",
-   "A CLI workspace has permissions"
+   "Multiple separate state files for the same configuration and backend",
+   "Multiple providers",
+   "Multiple .tf files",
+   "State encryption"
   ],
   "a": [
    0
   ],
-  "e": "workspace ב-HCP Terraform הוא יחידת עבודה שלמה (קונפיגורציה, משתנים, state, הרשאות והיסטוריית ריצות), ולא רק state נוסף כמו ב-CLI.",
+  "e": "לכל workspace יש state נפרד (default הוא הראשון) עם אותה קונפיגורציה ואותו backend, מה שמאפשר סביבות דומות מאותו קוד.",
   "n": [
-   "נכון. זו יחידת עבודה מלאה, בסיס להרשאות מבוססות תפקיד.",
-   "שגוי. יש הבדל משמעותי; CLI workspace רק מפריד קובצי state.",
-   "שגוי. לכל workspace ב-HCP Terraform יש state משלו.",
-   "שגוי. CLI workspaces אינם מספקים הרשאות; זה ב-HCP Terraform."
+   "נכון: מספר קבצי state נפרדים לאותה קונפיגורציה וה-backend.",
+   "providers מוגדרים בקוד ואינם קשורים ל-workspaces.",
+   "מספר קבצי .tf הוא ארגון קוד ואין קשר ל-workspaces.",
+   "workspaces לא מצפינים state; ההצפנה נקבעת ב-backend."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces"
+  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
  },
  {
-  "id": "tf-t6-007",
+  "id": "tf-t5-008",
   "d": "t6",
   "s": [
-   "HCP Terraform"
+   "Backends",
+   "State"
   ],
-  "q": "One workspace builds a network and another must run automatically after it applies successfully. What should you use?",
+  "q": "An S3 backend is used by a team. What should be configured to prevent two people from applying at the same time?",
   "o": [
-   "Run triggers",
-   "A moved block",
-   "terraform graph",
-   "A dynamic block"
+   "State locking (for example a DynamoDB table or the S3 lockfile option)",
+   "Versioning on providers",
+   "A larger bucket",
+   "Workspaces only"
   ],
   "a": [
    0
   ],
-  "e": "run triggers מפעילים ריצה (plan) ב-workspace תלוי כשה-workspace המקור מסיים apply בהצלחה. apply אוטומטי דורש הגדרה נפרדת.",
+  "e": "ל-backend של S3 יש נעילת state שמונעת הרצות מקבילות: use_lockfile (מומלץ בגרסאות חדשות) או טבלת DynamoDB (הוצאה משימוש). הנעילה כבויה כברירת מחדל.",
   "n": [
-   "נכון. מחברים את ה-workspace התלוי ל-workspace המקור.",
-   "שגוי. moved block רק משנה כתובת משאב ב-state.",
-   "שגוי. terraform graph רק מציג גרף תלויות.",
-   "שגוי. dynamic block מייצר בלוקים מקוננים בקוד, לא קשור לריצות."
+   "נכון: נעילת state (use_lockfile או DynamoDB) מונעת apply מקביל.",
+   "versioning על providers לא קיים ולא קשור לנעילה.",
+   "גודל ה-bucket אינו משפיע על נעילה.",
+   "workspaces מפרידים state אך אינם נועלים."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings/run-triggers"
+  "src": "https://developer.hashicorp.com/terraform/language/backend/s3"
  },
  {
-  "id": "tf-t6-008",
+  "id": "tf-t5-009",
   "d": "t6",
   "s": [
-   "HCP Terraform",
+   "State",
    "Terraform CLI"
   ],
-  "q": "How do you configure the Terraform CLI to run plans and applies in an HCP Terraform workspace?",
+  "q": "A run crashed and left the state locked. After confirming nobody else is running Terraform, which command releases the lock?",
   "o": [
-   "Add a cloud block inside the terraform block with the organization and workspace",
-   "Add a provider block named cloud",
-   "Set an output named cloud",
-   "Run terraform cloud init"
+   "terraform force-unlock LOCK_ID",
+   "terraform state rm",
+   "terraform init -reset",
+   "terraform refresh"
   ],
   "a": [
    0
   ],
-  "e": "בלוק cloud בתוך terraform מגדיר organization ו-workspace (בבלוק workspaces פנימי), ואחרי terraform login ו-terraform init הפקודות רצות ב-HCP Terraform.",
+  "e": "force-unlock משחררת נעילה תקועה וצריך לספק LOCK_ID. יש להשתמש בזהירות רק אחרי שמוודאים שאף הרצה אחרת לא פעילה.",
   "n": [
-   "נכון. זו הדרך הנתמכת לחבר את ה-CLI ל-HCP Terraform.",
-   "שגוי. cloud אינו provider; providers מגדירים API של פלטפורמות.",
-   "שגוי. output רק מייצא ערכים ואינו מגדיר הרצה.",
-   "שגוי. אין פקודה terraform cloud init; משתמשים ב-terraform init."
+   "נכון: force-unlock LOCK_ID משחרר את הנעילה.",
+   "state rm מסירה משאב מה-state ואינה משחררת נעילה.",
+   "init -reset אינה אפשרות קיימת.",
+   "refresh מעדכן state מהתשתית ולא משחרר נעילה."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/cloud/settings"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/force-unlock"
  },
  {
-  "id": "tf-t6-009",
+  "id": "tf-t5-010",
   "d": "t6",
   "s": [
-   "HCP Terraform",
-   "Variables"
+   "State"
   ],
-  "q": "Several workspaces need the same cloud region and credentials. What can you use to avoid repeating them?",
+  "q": "A configuration needs output values from another configuration's state. Which data source can read them?",
   "o": [
-   "Variable sets",
-   "Local values in each workspace",
-   "Provisioners",
-   "Output blocks"
+   "terraform_remote_state",
+   "terraform_data",
+   "aws_state",
+   "local_state"
   ],
   "a": [
    0
   ],
-  "e": "variable sets מגדירים משתנים פעם אחת ומשייכים אותם לכמה workspaces או לפרויקט (או גלובלית בארגון).",
+  "e": "terraform_remote_state קורא outputs של ה-root module ממצב של קונפיגורציה אחרת. הוא דורש גישה ל-state המלא, ולכן לעיתים מועדפים data sources או parameter store.",
   "n": [
-   "נכון. הגדרה אחת משותפת לכמה workspaces.",
-   "שגוי. locals בכל workspace דורשים לחזור על אותם ערכים ולא משותפים.",
-   "שגוי. provisioners מריצים פעולות על משאבים ואינם מנהלים משתנים.",
-   "שגוי. output מייצא ערכים ממודול/workspace ואינו מספק משתני קלט משותפים."
+   "נכון: זה ה-data source שקורא outputs מ-state אחר.",
+   "terraform_data הוא resource לאחסון ערכים ולהפעלת החלפה, לא לקריאת state אחר.",
+   "aws_state אינו קיים.",
+   "local_state אינו קיים (ה-backend local קיים, אך אין data source כזה)."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/variables/managing-variables"
+  "src": "https://developer.hashicorp.com/terraform/language/state/remote-state-data"
+ },
+ {
+  "id": "tf-t5-011",
+  "d": "t6",
+  "s": [
+   "Backends"
+  ],
+  "q": "You want to keep secrets such as bucket names or credentials out of the backend block in code. How can you supply them?",
+  "o": [
+   "Use partial configuration with terraform init -backend-config",
+   "Hard-code them in the block",
+   "Put them in outputs",
+   "Commit them to Git"
+  ],
+  "a": [
+   0
+  ],
+  "e": "partial configuration מאפשר להשאיר חלק מהגדרות ה-backend מחוץ לקוד ולספק אותן ב-terraform init באמצעות -backend-config (קובץ או key=value). שימו לב: הקונפיגורציה הממוזגת נשמרת בטקסט גלוי בתיקיית .terraform, ו-key=value בשורת פקודה נשמר בהיסטוריית ה-shell, ולכן לסודות מועדפים קובץ ממקור מאובטח או משתני סביבה.",
+  "n": [
+   "נכון. partial configuration מאפשר לספק ערכים ב-init ולא בבלוק ה-backend בקוד.",
+   "שגוי. הכנסה קשיחה חושפת את הערכים בקוד המקור.",
+   "שגוי. outputs מציגים ערכים אחרי apply ואינם מגדירים את ה-backend.",
+   "שגוי. שמירה ב-Git חושפת את הסודות לכל מי שיש לו גישה למאגר."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/backend#partial-configuration"
+ },
+ {
+  "id": "tf-t5-012",
+  "d": "t6",
+  "s": [
+   "State"
+  ],
+  "q": "Which is a recommended practice for the state file?",
+  "o": [
+   "Store it in a remote backend with encryption and access control, and do not edit it by hand",
+   "Commit terraform.tfstate to Git",
+   "Edit it manually when convenient",
+   "Share it by email"
+  ],
+  "a": [
+   0
+  ],
+  "e": "אין לערוך state ידנית. משתמשים בפקודות state וב-backend מאובטח.",
+  "n": [
+   "נכון.",
+   "עלול לחשוף סודות.",
+   "מסוכן.",
+   "לא מאובטח."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/state/sensitive-data"
+ },
+ {
+  "id": "tf-t5-015",
+  "d": "t6",
+  "s": [
+   "Terraform CLI",
+   "State"
+  ],
+  "q": "Another run holds the state lock. How can you make Terraform wait instead of failing immediately?",
+  "o": [
+   "Use -lock-timeout, for example -lock-timeout=5m",
+   "Use -lock=true",
+   "Use -no-state",
+   "Use -wait"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-lock-timeout גורם ל-Terraform לחכות עד פרק הזמן שהוגדר לשחרור הנעילה.",
+  "n": [
+   "נכון.",
+   "ברירת המחדל, לא ממתין.",
+   "flag לא קיים.",
+   "flag לא קיים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t5-017",
+  "d": "t6",
+  "s": [
+   "State",
+   "Backends"
+  ],
+  "q": "Where is state stored by default when no backend is configured?",
+  "o": [
+   "In a local file named terraform.tfstate in the working directory",
+   "In HCP Terraform",
+   "In S3",
+   "In memory only"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ברירת המחדל היא local backend וקובץ terraform.tfstate. לצוות מעבירים ל-backend מרוחק.",
+  "n": [
+   "נכון.",
+   "דורש הגדרה.",
+   "דורש הגדרה.",
+   "נשמר לקובץ."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
+ },
+ {
+  "id": "tf-t5-018",
+  "d": "t6",
+  "s": [
+   "Workspaces",
+   "Expressions"
+  ],
+  "q": "How can configuration use the name of the current CLI workspace, for example to name resources?",
+  "o": [
+   "terraform.workspace",
+   "var.workspace",
+   "path.workspace",
+   "local.workspace"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform.workspace מחזיר את שם ה-workspace הנוכחי.",
+  "n": [
+   "נכון.",
+   "לא מוגדר אוטומטית.",
+   "לא קיים.",
+   "לא קיים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/expressions/references#terraform-workspace"
+ },
+ {
+  "id": "tf-t5-019",
+  "d": "t6",
+  "s": [
+   "Workspaces"
+  ],
+  "q": "Why are CLI workspaces not a strong isolation method for production and development?",
+  "o": [
+   "They share the same backend and credentials, so access control is not separated",
+   "They cannot hold state",
+   "They do not support variables",
+   "They delete state at the end of the day"
+  ],
+  "a": [
+   0
+  ],
+  "e": "CLI workspaces חולקים אותה קונפיגורציה, אותו backend ואותו אימות. לבידוד אמיתי משתמשים בנפרד ב-backends או חשבונות או ב-workspaces של HCP Terraform.",
+  "n": [
+   "נכון.",
+   "יש להם state.",
+   "תומכים.",
+   "לא נכון."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
+ },
+ {
+  "id": "tf-t5-020",
+  "d": "t6",
+  "s": [
+   "State"
+  ],
+  "q": "What is the terraform.tfstate.backup file?",
+  "o": [
+   "A backup of the previous local state created by Terraform before a state-changing operation",
+   "A copy of the configuration",
+   "A list of providers",
+   "A log of errors"
+  ],
+  "a": [
+   0
+  ],
+  "e": "Terraform יוצר גיבוי של ה-state הקודם בפעולות שמשנות state מקומי.",
+  "n": [
+   "נכון.",
+   "לא נכון.",
+   "לא נכון.",
+   "לא נכון."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/workspaces"
+ },
+ {
+  "id": "tf-t6-101",
+  "d": "t6",
+  "s": [
+   "Backends",
+   "State"
+  ],
+  "q": "A configuration declares no backend block. After terraform apply, where does Terraform store the state?",
+  "o": [
+   "In a remote S3 bucket created automatically",
+   "In HCP Terraform, in a workspace named after the directory",
+   "In a file named terraform.tfstate in the root module's working directory, using the local backend",
+   "In the .terraform directory as state.json"
+  ],
+  "a": [
+   2
+  ],
+  "e": "ללא backend block משתמשים ב-local backend, והוא כותב את terraform.tfstate בתיקיית ה-root module (אלא אם הוגדר path).",
+  "n": [
+   "Terraform לא יוצר bucket מרוחק אוטומטית.",
+   "HCP Terraform דורש הגדרת cloud block.",
+   "נכון. זה ברירת המחדל של ה-local backend.",
+   "בתיקיית .terraform נשמרים providers והגדרת backend, לא ה-state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/backend/local"
+ },
+ {
+  "id": "tf-t6-102",
+  "d": "t6",
+  "s": [
+   "Backends"
+  ],
+  "q": "You want to keep environment-specific values and credentials out of the backend block in version control and supply them at init time. Which TWO statements about partial backend configuration are correct? (Choose 2.)",
+  "o": [
+   "The configuration must still contain a backend block with the backend type, which can be empty, such as backend \"s3\" {}",
+   "The backend block can read its values from input variables, for example bucket = var.bucket",
+   "A file passed with -backend-config=PATH contains top-level attributes, not a wrapped backend block",
+   "Partial configuration lets you declare several backend blocks and pick one at init",
+   "Values passed with -backend-config are never written to the .terraform directory"
+  ],
+  "a": [
+   0,
+   2
+  ],
+  "e": "בקונפיגורציה חלקית עדיין חייב להופיע backend block עם הסוג (גם ריק), והערכים נמסרים ב-terraform init עם -backend-config כקובץ של attributes עליונים או כ-KEY=VALUE.",
+  "n": [
+   "נכון. הסוג חייב להיות מוצהר.",
+   "שגוי. backend block לא יכול להשתמש ב-variables, locals או data sources.",
+   "נכון. הקובץ מכיל attributes ברמה העליונה בלבד.",
+   "שגוי. מותר backend block אחד בלבד לכל קונפיגורציה.",
+   "שגוי. Terraform כותב את הגדרת ה-backend ב-plain text ל-.terraform ולקבצי plan."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/backend"
+ },
+ {
+  "id": "tf-t6-103",
+  "d": "t6",
+  "s": [
+   "State",
+   "Backends"
+  ],
+  "q": "A CI job crashed during terraform apply, and now every run fails with \"Error acquiring the state lock\" showing a lock ID. You have confirmed that no other run is active. What is the appropriate action?",
+  "o": [
+   "Delete the remote state file so the lock disappears",
+   "Run terraform force-unlock with the lock ID",
+   "Run terraform init -reconfigure to clear locks",
+   "Run terraform state rm on every resource to release the lock"
+  ],
+  "a": [
+   1
+  ],
+  "e": "כשהשחרור האוטומטי נכשל, משתמשים ב-terraform force-unlock <LOCK_ID>, רק אחרי שמוודאים שהנעילה שלכם ושאף אחד אחר לא כותב.",
+  "n": [
+   "מחיקת ה-state תאבד את המעקב אחר התשתית ואינה משחררת נעילה כראוי.",
+   "נכון. force-unlock דורש את ה-lock ID ש-Terraform הדפיס.",
+   "init אינו מנקה נעילות.",
+   "state rm משנה את ה-state ולא קשור לנעילה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/state/locking"
+ },
+ {
+  "id": "tf-t6-104",
+  "d": "t6",
+  "s": [
+   "State",
+   "Backends"
+  ],
+  "q": "Team A's configuration creates a subnet inside module \"net\". Team B uses the terraform_remote_state data source to read Team A's state and needs the subnet ID. Which approach works?",
+  "o": [
+   "Team B references data.terraform_remote_state.a.outputs.module.net.subnet_id",
+   "Team A adds a root-level output that passes through module.net's subnet ID, and Team B reads data.terraform_remote_state.a.outputs.<output_name>",
+   "Team B references the subnet resource attributes directly through data.terraform_remote_state.a.resources",
+   "Team B must configure the aws provider, because terraform_remote_state needs it to read state"
+  ],
+  "a": [
+   1
+  ],
+  "e": "terraform_remote_state חושף רק root module outputs. כדי לחשוף ערך ממודול מקונן צריך output ברמת ה-root שמעביר אותו.",
+  "n": [
+   "outputs של מודולים מקוננים לא נגישים.",
+   "נכון. רק outputs ברמת ה-root זמינים תחת .outputs.",
+   "נתוני משאבים אינם נגישים דרך ה-data source.",
+   "ה-data source משתמש ב-provider מובנה (terraform.io/builtin/terraform) ואינו דורש provider אחר."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/state/remote-state-data"
  }
 ]

@@ -1,30 +1,5 @@
 [
  {
-  "id": "tf-t1-001",
-  "d": "t1",
-  "s": [
-   "Providers"
-  ],
-  "q": "What is the role of a provider in Terraform?",
-  "o": [
-   "It stores the state file",
-   "It is a plugin that lets Terraform manage resources through a platform's API",
-   "It manages module versions",
-   "It runs plans remotely in the cloud"
-  ],
-  "a": [
-   1
-  ],
-  "e": "Provider הוא plugin שמממש resources ו-data sources מול ה-API של פלטפורמה כמו AWS, Azure או Kubernetes.",
-  "n": [
-   "State מנוהל ב-backend, לא ב-provider.",
-   "נכון.",
-   "זה תפקיד ה-registry וה-version constraints.",
-   "זה HCP Terraform."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/providers"
- },
- {
   "id": "tf-t1-002",
   "d": "t1",
   "s": [
@@ -50,31 +25,6 @@
   "src": "https://developer.hashicorp.com/terraform/intro"
  },
  {
-  "id": "tf-t1-003",
-  "d": "t1",
-  "s": [
-   "Providers"
-  ],
-  "q": "Where do you pin the provider source and acceptable versions so that runs are repeatable?",
-  "o": [
-   "In the required_providers block, with the exact selections recorded in .terraform.lock.hcl",
-   "In terraform.tfstate",
-   "Only in an environment variable",
-   "In an output block"
-  ],
-  "a": [
-   0
-  ],
-  "e": "required_providers מגדיר מקור וטווח גרסאות, וקובץ ה-lock נועל את הגרסאות המדויקות ואת ה-checksums.",
-  "n": [
-   "נכון.",
-   "State אינו מגדיר גרסאות של providers.",
-   "לא מבטיח עקביות.",
-   "Outputs מחזירים ערכים."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
- },
- {
   "id": "tf-t1-004",
   "d": "t1",
   "s": [
@@ -98,156 +48,6 @@
    "Terraform מציג plan לפני apply."
   ],
   "src": "https://developer.hashicorp.com/terraform/intro"
- },
- {
-  "id": "tf-t1-005",
-  "d": "t1",
-  "s": [
-   "State"
-  ],
-  "q": "What is one purpose of the Terraform state?",
-  "o": [
-   "To map resources in the configuration to real infrastructure objects and track metadata",
-   "To store the provider binaries",
-   "To format configuration files",
-   "To validate syntax"
-  ],
-  "a": [
-   0
-  ],
-  "e": "ה-state מקשר בין כתובות משאבים בקונפיגורציה לבין אובייקטים אמיתיים, ושומר metadata כמו תלויות וערכי attributes.",
-  "n": [
-   "נכון.",
-   "providers נשמרים ב-.terraform.",
-   "זה terraform fmt.",
-   "זה terraform validate."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/state/purpose"
- },
- {
-  "id": "tf-t1-006",
-  "d": "t1",
-  "s": [
-   "Providers"
-  ],
-  "q": "From where does terraform init download providers by default when no custom source is given?",
-  "o": [
-   "The public Terraform Registry (registry.terraform.io)",
-   "The local state file",
-   "The cloud provider's CLI",
-   "A Git repository in the working directory"
-  ],
-  "a": [
-   0
-  ],
-  "e": "ברירת המחדל היא ה-Terraform Registry הציבורי, למשל hashicorp/aws.",
-  "n": [
-   "נכון.",
-   "State אינו מקור providers.",
-   "לא קשור.",
-   "לא ברירת מחדל."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/providers/requirements"
- },
- {
-  "id": "tf-t1-007",
-  "d": "t1",
-  "s": [
-   "Providers"
-  ],
-  "q": "How do you manage resources in two AWS Regions from the same configuration?",
-  "o": [
-   "Define two provider blocks for aws, one with an alias, and select it in resources with the provider argument",
-   "Use two state files in one directory",
-   "Duplicate the resource with different names and hope the region changes",
-   "It is not possible"
-  ],
-  "a": [
-   0
-  ],
-  "e": "provider alias מאפשר כמה הגדרות של אותו provider, ואז בוחרים אחת ב-resource עם provider = aws.<alias>.",
-  "n": [
-   "נכון.",
-   "לא פותר בחירת Region.",
-   "שם אינו משנה Region.",
-   "אפשרי עם alias."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/providers/configuration"
- },
- {
-  "id": "tf-t1-008",
-  "d": "t1",
-  "s": [
-   "Providers"
-  ],
-  "q": "Should the .terraform.lock.hcl file be committed to version control?",
-  "o": [
-   "Yes, so everyone uses the same provider versions",
-   "No, it contains secrets",
-   "No, it is regenerated every time",
-   "Only in production"
-  ],
-  "a": [
-   0
-  ],
-  "e": "מומלץ לשמור את קובץ ה-lock ב-Git כדי שכל הצוות וה-CI ישתמשו באותן גרסאות providers. הוא אינו מכיל סודות.",
-  "n": [
-   "נכון.",
-   "אינו מכיל סודות.",
-   "הוא נשמר בין הרצות.",
-   "נדרש בכל סביבה."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
- },
- {
-  "id": "tf-t1-009",
-  "d": "t1",
-  "s": [
-   "Providers"
-  ],
-  "q": "What does the version constraint ~> 5.0 allow for a provider?",
-  "o": [
-   "Any 5.x version that is at least 5.0, but not 6.0",
-   "Only exactly 5.0",
-   "Any version greater than 5.0, including 6.x",
-   "Only 5.0.x patch releases"
-  ],
-  "a": [
-   0
-  ],
-  "e": "האופרטור ~> מאפשר עדכון של הספרה הימנית ביותר שצוינה. ~> 5.0 הוא >= 5.0 ו-< 6.0, ואילו ~> 5.0.1 מאפשר רק patch.",
-  "n": [
-   "נכון.",
-   "זה = 5.0.",
-   "זה >= 5.0.",
-   "זה ~> 5.0.0."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/providers/requirements"
- },
- {
-  "id": "tf-t1-010",
-  "d": "t1",
-  "s": [
-   "Terraform CLI"
-  ],
-  "q": "How do you restrict which Terraform CLI versions can run a configuration?",
-  "o": [
-   "Set required_version in the terraform block",
-   "Rename the state file",
-   "Use a provider alias",
-   "Add an output"
-  ],
-  "a": [
-   0
-  ],
-  "e": "required_version בבלוק terraform קובע אילו גרסאות של Terraform CLI מותרות להריץ את הקונפיגורציה.",
-  "n": [
-   "נכון.",
-   "לא קשור.",
-   "מיועד ל-providers.",
-   "מחזיר ערכים."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/terraform"
  },
  {
   "id": "tf-t1-011",
@@ -300,57 +100,6 @@
   "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
  },
  {
-  "id": "tf-t1-013",
-  "d": "t1",
-  "s": [
-   "Providers",
-   "Terraform CLI"
-  ],
-  "q": "You want to move to the newest provider versions allowed by your constraints. Which command do you run?",
-  "o": [
-   "terraform init -upgrade",
-   "terraform refresh",
-   "terraform fmt",
-   "terraform validate"
-  ],
-  "a": [
-   0
-  ],
-  "e": "terraform init -upgrade מוריד את הגרסאות החדשות ביותר שעומדות באילוצים ומעדכן את קובץ ה-lock.",
-  "n": [
-   "נכון.",
-   "מעדכן state, לא providers.",
-   "פורמט.",
-   "בדיקת תחביר."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
- },
- {
-  "id": "tf-t1-014",
-  "d": "t1",
-  "s": [
-   "Terraform CLI"
-  ],
-  "q": "Which directory does terraform init create in the working directory to cache downloaded providers and modules?",
-  "o": [
-   ".terraform",
-   "providers",
-   "modules",
-   "No directory is created"
-  ],
-  "a": [
-   0
-  ],
-  "e": "terraform init éåöø àú äúé÷ééä äîåñúøú .terraform áúé÷ééú äòáåãä. äéà îðåäìú àåèåîèéú òì éãé Terraform åîëéìä providers åîåãåìéí ùäåøãå, àú ä-workspace äôòéì åàú úöåøú ä-backend äàçøåðä.",
-  "n": [
-   "ðëåï: .terraform äéà úé÷ééú äîèîåï ùðåöøú á-init.",
-   "àéï úé÷ééä áùí äæä ùðåöøú á-init.",
-   "àéï úé÷ééä áùí äæä ùðåöøú á-init; îåãåìéí ðùîøéí áúåê .terraform.",
-   "init ëï éåöø àú .terraform."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/init"
- },
- {
   "id": "tf-t1-015",
   "d": "t1",
   "s": [
@@ -374,5 +123,83 @@
    "providers נדרשים."
   ],
   "src": "https://developer.hashicorp.com/terraform/intro"
+ },
+ {
+  "id": "tf-t1-101",
+  "d": "t1",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Which TWO of the following are advantages of managing infrastructure with infrastructure as code? (Choose 2.)",
+  "o": [
+   "It removes the need to track the state of deployed resources",
+   "Configurations can be kept in version control and reviewed like application code",
+   "It limits you to a single cloud platform, which simplifies management",
+   "The same definitions can be deployed repeatedly with consistent results",
+   "It prevents anyone from ever changing resources outside of the code"
+  ],
+  "a": [
+   1,
+   3
+  ],
+  "e": "IaC מאפשר לשמור קונפיגורציה ב-version control ולעבוד עליה בצוות, ולפרוס את אותן הגדרות שוב ושוב בצורה עקבית וחוזרת.",
+  "n": [
+   "לא נכון. Terraform דווקא משתמש ב-state כדי לעקוב אחר שינויים במשאבים.",
+   "נכון. קבצי הקונפיגורציה נשמרים ב-version control ועוברים review כמו קוד אפליקציה.",
+   "לא נכון. Terraform תומך בריבוי פלטפורמות ענן.",
+   "נכון. אותן הגדרות מייצרות את אותה תשתית בכל פריסה.",
+   "לא נכון. IaC לא חוסם שינויים ידניים מחוץ לקוד; Terraform רק מזהה drift ומתקן אותו."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started/infrastructure-as-code"
+ },
+ {
+  "id": "tf-t1-102",
+  "d": "t1",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "A team builds its dev, test and prod environments by clicking through a cloud console, and the environments keep drifting apart. Which IaC advantage most directly solves this problem?",
+  "o": [
+   "Environments are never charged for unused resources",
+   "Provider plugins are downloaded automatically from the registry",
+   "The same configuration can be applied repeatedly to produce consistent, repeatable infrastructure",
+   "Console access is permanently disabled once Terraform is installed"
+  ],
+  "a": [
+   2
+  ],
+  "e": "הבעיה היא חוסר עקביות בין סביבות שנבנו ידנית. IaC מאפשר להגדיר את התשתית בקוד ולפרוס אותו שוב ושוב עם תוצאה עקבית וחוזרת.",
+  "n": [
+   "לא נכון. IaC לא קשור לחיוב על משאבים לא בשימוש.",
+   "לא נכון. הורדת providers היא פרט טכני של init ואינה פותרת חוסר עקביות בין סביבות.",
+   "נכון. אותה קונפיגורציה מייצרת סביבות זהות.",
+   "לא נכון. Terraform לא חוסם גישה לקונסולה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started/infrastructure-as-code"
+ },
+ {
+  "id": "tf-t1-103",
+  "d": "t1",
+  "s": [
+   "State"
+  ],
+  "q": "How does Terraform keep track of the resources it manages across multiple deployments?",
+  "o": [
+   "By reading the version history of the Git repository",
+   "By querying the cloud provider's audit logs on every run",
+   "By recording them in the dependency lock file",
+   "By recording them in its state"
+  ],
+  "a": [
+   3
+  ],
+  "e": "Terraform עוקב אחר משאבים שהוא מנהל באמצעות ה-state, ובו נשמר המיפוי בין הקונפיגורציה למשאבים אמיתיים בין פריסות.",
+  "n": [
+   "לא נכון. Git לא משמש את Terraform למעקב אחר משאבים.",
+   "לא נכון. Terraform לא מסתמך על audit logs של הענן.",
+   "לא נכון. קובץ ה-lock מתעד גרסאות של providers בלבד.",
+   "נכון. ה-state מאפשר מעקב אחר שינויים במשאבים לאורך פריסות."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/tutorials/aws-get-started/infrastructure-as-code"
  }
 ]

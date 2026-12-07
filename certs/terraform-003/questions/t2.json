@@ -1,407 +1,331 @@
 [
  {
-  "id": "tf-t2-001",
+  "id": "tf-t1-001",
   "d": "t2",
   "s": [
-   "Terraform CLI"
+   "Providers"
   ],
-  "q": "What does terraform init do?",
+  "q": "What is the role of a provider in Terraform?",
   "o": [
-   "Applies the planned changes",
-   "Initializes the backend and downloads providers and modules",
-   "Deletes the state",
-   "Shows an execution plan"
+   "It stores the state file",
+   "It is a plugin that lets Terraform manage resources through a platform's API",
+   "It manages module versions",
+   "It runs plans remotely in the cloud"
   ],
   "a": [
    1
   ],
-  "e": "init מכין את תיקיית העבודה: מאתחל את ה-backend, מוריד providers ו-modules ורושם את גרסאות ה-providers בקובץ ה-lock.",
+  "e": "Provider הוא plugin שמממש resources ו-data sources מול ה-API של פלטפורמה כמו AWS, Azure או Kubernetes.",
   "n": [
-   "לא נכון. זו פעולת apply, ש-init לא מבצע: init לא משנה תשתית.",
-   "נכון. init מאתחל backend, מתקין providers ו-modules ויוצר/מעדכן את .terraform.lock.hcl.",
-   "לא נכון. מחיקת state נעשית ב-destroy (משאבים) או state rm (רשומות), לא ב-init.",
-   "לא נכון. תוכנית ביצוע מוצגת על ידי plan, ש-init לא מריץ."
+   "State מנוהל ב-backend, לא ב-provider.",
+   "נכון.",
+   "זה תפקיד ה-registry וה-version constraints.",
+   "זה HCP Terraform."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
+  "src": "https://developer.hashicorp.com/terraform/language/providers"
  },
  {
-  "id": "tf-t2-002",
+  "id": "tf-t1-003",
   "d": "t2",
   "s": [
-   "Terraform CLI"
+   "Providers"
   ],
-  "q": "How can you make sure apply performs exactly the changes that were reviewed in a plan?",
+  "q": "Where do you pin the provider source and acceptable versions so that runs are repeatable?",
   "o": [
-   "Run terraform plan -out=tfplan and then terraform apply tfplan",
-   "Run apply twice",
-   "Use -auto-approve",
-   "Delete the state before apply"
+   "In the required_providers block, with the exact selections recorded in .terraform.lock.hcl",
+   "In terraform.tfstate",
+   "Only in an environment variable",
+   "In an output block"
   ],
   "a": [
    0
   ],
-  "e": "שמירת ה-plan לקובץ (-out) והרצת apply על הקובץ מבצעת בדיוק את אותה תוכנית שנבדקה, בלי לחשב אותה מחדש. אם ה-state השתנה בינתיים, ה-apply ייכשל כי התוכנית התיישנה.",
+  "e": "required_providers מגדיר מקור וטווח גרסאות, וקובץ ה-lock נועל את הגרסאות המדויקות ואת ה-checksums.",
   "n": [
-   "נכון. apply על קובץ plan שמור מבצע בדיוק את השינויים שנסקרו ולא מחשב תוכנית חדשה.",
-   "לא נכון. כל apply מחשב plan חדש מול המצב הנוכחי, ולכן אין ערובה שהשינויים זהים לאלה שנסקרו.",
-   "לא נכון. -auto-approve רק מדלג על בקשת האישור ולא מקבע את התוכנית שנסקרה.",
-   "לא נכון. מחיקת state גורמת ל-Terraform לחשוב שכלום לא קיים ויכולה ליצור כפילויות; זה הרסני ולא קשור למימוש תוכנית שנסקרה."
+   "נכון.",
+   "State אינו מגדיר גרסאות של providers.",
+   "לא מבטיח עקביות.",
+   "Outputs מחזירים ערכים."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+  "src": "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
  },
  {
-  "id": "tf-t2-003",
+  "id": "tf-t1-005",
+  "d": "t2",
+  "s": [
+   "State"
+  ],
+  "q": "What is one purpose of the Terraform state?",
+  "o": [
+   "To map resources in the configuration to real infrastructure objects and track metadata",
+   "To store the provider binaries",
+   "To format configuration files",
+   "To validate syntax"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ה-state מקשר בין כתובות משאבים בקונפיגורציה לבין אובייקטים אמיתיים, ושומר metadata כמו תלויות וערכי attributes.",
+  "n": [
+   "נכון.",
+   "providers נשמרים ב-.terraform.",
+   "זה terraform fmt.",
+   "זה terraform validate."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/state/purpose"
+ },
+ {
+  "id": "tf-t1-006",
+  "d": "t2",
+  "s": [
+   "Providers"
+  ],
+  "q": "From where does terraform init download providers by default when no custom source is given?",
+  "o": [
+   "The public Terraform Registry (registry.terraform.io)",
+   "The local state file",
+   "The cloud provider's CLI",
+   "A Git repository in the working directory"
+  ],
+  "a": [
+   0
+  ],
+  "e": "ברירת המחדל היא ה-Terraform Registry הציבורי, למשל hashicorp/aws.",
+  "n": [
+   "נכון.",
+   "State אינו מקור providers.",
+   "לא קשור.",
+   "לא ברירת מחדל."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/providers/requirements"
+ },
+ {
+  "id": "tf-t1-007",
+  "d": "t2",
+  "s": [
+   "Providers"
+  ],
+  "q": "How do you manage resources in two AWS Regions from the same configuration?",
+  "o": [
+   "Define two provider blocks for aws, one with an alias, and select it in resources with the provider argument",
+   "Use two state files in one directory",
+   "Duplicate the resource with different names and hope the region changes",
+   "It is not possible"
+  ],
+  "a": [
+   0
+  ],
+  "e": "provider alias מאפשר כמה הגדרות של אותו provider, ואז בוחרים אחת ב-resource עם provider = aws.<alias>.",
+  "n": [
+   "נכון.",
+   "לא פותר בחירת Region.",
+   "שם אינו משנה Region.",
+   "אפשרי עם alias."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/providers/configuration"
+ },
+ {
+  "id": "tf-t1-008",
+  "d": "t2",
+  "s": [
+   "Providers"
+  ],
+  "q": "Should the .terraform.lock.hcl file be committed to version control?",
+  "o": [
+   "Yes, so everyone uses the same provider versions",
+   "No, it contains secrets",
+   "No, it is regenerated every time",
+   "Only in production"
+  ],
+  "a": [
+   0
+  ],
+  "e": "מומלץ לשמור את קובץ ה-lock ב-Git כדי שכל הצוות וה-CI ישתמשו באותן גרסאות providers. הוא אינו מכיל סודות.",
+  "n": [
+   "נכון.",
+   "אינו מכיל סודות.",
+   "הוא נשמר בין הרצות.",
+   "נדרש בכל סביבה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
+ },
+ {
+  "id": "tf-t1-009",
+  "d": "t2",
+  "s": [
+   "Providers"
+  ],
+  "q": "What does the version constraint ~> 5.0 allow for a provider?",
+  "o": [
+   "Any 5.x version that is at least 5.0, but not 6.0",
+   "Only exactly 5.0",
+   "Any version greater than 5.0, including 6.x",
+   "Only 5.0.x patch releases"
+  ],
+  "a": [
+   0
+  ],
+  "e": "האופרטור ~> מאפשר עדכון של הספרה הימנית ביותר שצוינה. ~> 5.0 הוא >= 5.0 ו-< 6.0, ואילו ~> 5.0.1 מאפשר רק patch.",
+  "n": [
+   "נכון.",
+   "זה = 5.0.",
+   "זה >= 5.0.",
+   "זה ~> 5.0.0."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/providers/requirements"
+ },
+ {
+  "id": "tf-t1-010",
   "d": "t2",
   "s": [
    "Terraform CLI"
   ],
-  "q": "Which command checks the configuration for syntax and internal consistency without accessing remote services?",
+  "q": "How do you restrict which Terraform CLI versions can run a configuration?",
   "o": [
-   "terraform validate",
-   "terraform apply",
+   "Set required_version in the terraform block",
+   "Rename the state file",
+   "Use a provider alias",
+   "Add an output"
+  ],
+  "a": [
+   0
+  ],
+  "e": "required_version בבלוק terraform קובע אילו גרסאות של Terraform CLI מותרות להריץ את הקונפיגורציה.",
+  "n": [
+   "נכון.",
+   "לא קשור.",
+   "מיועד ל-providers.",
+   "מחזיר ערכים."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/language/terraform"
+ },
+ {
+  "id": "tf-t1-013",
+  "d": "t2",
+  "s": [
+   "Providers",
+   "Terraform CLI"
+  ],
+  "q": "You want to move to the newest provider versions allowed by your constraints. Which command do you run?",
+  "o": [
+   "terraform init -upgrade",
    "terraform refresh",
-   "terraform import"
-  ],
-  "a": [
-   0
-  ],
-  "e": "validate בודק מקומית את התצורה (תחביר, הפניות, טיפוסים) בלי לגשת ל-state מרוחק או ל-APIs של providers. יש להריץ init קודם (אפשר init -backend=false).",
-  "n": [
-   "נכון. validate בודק תחביר ועקביות פנימית ואינו ניגש לשירותים מרוחקים.",
-   "לא נכון. apply ניגש ל-providers, מחשב תוכנית ויוצר/משנה משאבים.",
-   "לא נכון. refresh קורא את המשאבים האמיתיים דרך ה-APIs של ה-providers כדי לעדכן state, ולכן ניגש לשירותים מרוחקים (וגם deprecated).",
-   "לא נכון. import ניגש ל-provider כדי לקשור משאב קיים ל-state."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/validate"
- },
- {
-  "id": "tf-t2-004",
-  "d": "t2",
-  "s": [
-   "Terraform CLI"
-  ],
-  "q": "Which command deletes all resources that are tracked by the current configuration and state?",
-  "o": [
-   "terraform destroy",
-   "terraform init -reset",
-   "terraform validate",
-   "terraform fmt"
-  ],
-  "a": [
-   0
-  ],
-  "e": "destroy מחשב תוכנית מחיקה לכל המשאבים המנוהלים ומבצע אותה לאחר אישור. הוא כינוי נוח ל-terraform apply -destroy; ו-terraform plan -destroy רק מציג תצוגה מקדימה של המחיקה בלי לבצעה.",
-  "n": [
-   "נכון. destroy מוחק את כל האובייקטים המנוהלים על ידי התצורה וה-state.",
-   "לא נכון. הדגל init -reset אינו קיים, ו-init לא מוחק משאבים.",
-   "לא נכון. validate בודק תחביר בלבד ואינו משנה דבר.",
-   "לא נכון. fmt רק מעצב קבצי תצורה ואינו נוגע בתשתית."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/destroy"
- },
- {
-  "id": "tf-t2-005",
-  "d": "t2",
-  "s": [
-   "Terraform CLI"
-  ],
-  "q": "A CI pipeline must fail if configuration files are not canonically formatted. Which command should it run?",
-  "o": [
-   "terraform fmt -check",
-   "terraform validate -fmt",
-   "terraform plan -check",
-   "terraform init -format"
-  ],
-  "a": [
-   0
-  ],
-  "e": "terraform fmt -check מחזיר קוד יציאה שאינו אפס אם קבצים אינם מעוצבים ומציג את שמותיהם, בלי לשנות אותם, ולכן מתאים ל-CI.",
-  "n": [
-   "נכון. fmt -check מחזיר exit code שונה מאפס כשהעיצוב לא קנוני ואינו משכתב קבצים.",
-   "לא נכון. ל-validate אין הדגל -fmt; הוא בודק תחביר ולא עיצוב.",
-   "לא נכון. ל-plan אין הדגל -check; plan מחשב שינויים ואינו בודק עיצוב.",
-   "לא נכון. ל-init אין הדגל -format; הוא רק מאתחל את סביבת העבודה."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/fmt"
- },
- {
-  "id": "tf-t2-006",
-  "d": "t2",
-  "s": [
-   "Terraform CLI",
-   "State"
-  ],
-  "q": "Someone changed a resource manually outside Terraform. You want to update the state to reflect real infrastructure without changing any resource. Which command is recommended?",
-  "o": [
-   "terraform apply -refresh-only",
-   "terraform destroy",
-   "terraform taint",
-   "terraform init -upgrade"
-  ],
-  "a": [
-   0
-  ],
-  "e": "plan/apply -refresh-only מעדכן את ה-state כך שיתאים לתשתית האמיתית בלי לשנות משאבים, ומציג את השינויים לאישור. הפקודה הישנה terraform refresh deprecated ומעדכנת state ללא אישור.",
-  "n": [
-   "נכון. -refresh-only מעדכן רק את ה-state ואת ה-outputs, מציג את הסטייה ומבקש אישור, בלי לשנות תשתית.",
-   "לא נכון. destroy מוחק את כל המשאבים ולא רק מסנכרן state.",
-   "לא נכון. taint deprecated (מחליף אותו -replace) ומסמן משאב להחלפה בהרצה הבאה, כלומר מוביל לשינוי תשתית ולא לסנכרון state.",
-   "לא נכון. init -upgrade רק מעדכן גרסאות providers ואינו מסנכרן את ה-state עם התשתית."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/refresh"
- },
- {
-  "id": "tf-t2-007",
-  "d": "t2",
-  "s": [
-   "Terraform CLI"
-  ],
-  "q": "What is the recommended way to force Terraform to recreate a single resource on the next apply?",
-  "o": [
-   "terraform apply -replace=ADDRESS",
-   "terraform state rm ADDRESS",
    "terraform fmt",
-   "terraform import ADDRESS"
-  ],
-  "a": [
-   0
-  ],
-  "e": "-replace=ADDRESS מסמן משאב להחלפה (destroy ואז create) ומופיע בתוכנית כך שאפשר לסקור אותו. הוא מחליף את terraform taint שהוא deprecated.",
-  "n": [
-   "נכון. apply -replace=ADDRESS מכריח יצירה מחדש של המשאב הספציפי, והשינוי נראה ב-plan.",
-   "לא נכון. state rm מפסיק לנהל את המשאב בלי למחוק אותו בתשתית, ולכן אינו יוצר אותו מחדש.",
-   "לא נכון. fmt רק מעצב קבצי תצורה.",
-   "לא נכון. import מקשר משאב קיים ל-state ואינו מחליף משאב."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
- },
- {
-  "id": "tf-t2-008",
-  "d": "t2",
-  "s": [
-   "Terraform CLI"
-  ],
-  "q": "Why should you use the -target option sparingly?",
-  "o": [
-   "It can leave infrastructure out of sync with the configuration because related resources are skipped",
-   "It deletes the state",
-   "It only works with local backends",
-   "It disables providers"
-  ],
-  "a": [
-   0
-  ],
-  "e": "-target מגביל את הפעולה למשאבים שנבחרו ולתלויות שלהם, ולכן חלקים אחרים עלולים להישאר לא מעודכנים (drift). התיעוד מגדיר אותו לשימוש בנסיבות חריגות בלבד.",
-  "n": [
-   "נכון. משאבים קשורים שלא נבחרו מדולגים, וכך התשתית עלולה לסטות מהתצורה בלי שיבחינו.",
-   "לא נכון. -target לא מוחק את ה-state; הוא רק מצמצם את היקף ה-plan/apply.",
-   "לא נכון. -target עובד עם כל סוגי ה-backend.",
-   "לא נכון. -target לא משבית providers; הם נטענים כרגיל."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
- },
- {
-  "id": "tf-t2-009",
-  "d": "t2",
-  "s": [
-   "Terraform CLI"
-  ],
-  "q": "What does the -auto-approve flag do with terraform apply?",
-  "o": [
-   "It skips the interactive approval prompt",
-   "It validates the configuration",
-   "It encrypts the state",
-   "It runs the plan twice"
-  ],
-  "a": [
-   0
-  ],
-  "e": "-auto-approve מדלג על שאלת האישור, ולכן מתאים לאוטומציה אך מסוכן ללא plan שנבדק.",
-  "n": [
-   "נכון: מדלג על בקשת האישור האינטראקטיבית (ומתעלם ממנה כשמעבירים plan שמור). מתאים לאוטומציה אך מסוכן ללא plan שנבדק.",
-   "שגוי: אימות הקונפיגורציה הוא terraform validate.",
-   "שגוי: ההצפנה של ה-state תלויה ב-backend ולא בדגל הזה.",
-   "שגוי: הדגל לא מריץ plan פעמיים; הוא רק מוותר על האישור."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/apply"
- },
- {
-  "id": "tf-t2-010",
-  "d": "t2",
-  "s": [
-   "Terraform CLI",
-   "State"
-  ],
-  "q": "Which command prints a human-readable view of the current state or of a saved plan file?",
-  "o": [
-   "terraform show",
-   "terraform fmt",
-   "terraform init",
-   "terraform providers lock"
-  ],
-  "a": [
-   0
-  ],
-  "e": "terraform show מציג את ה-state הנוכחי או קובץ plan שנשמר, ויכול להפיק JSON עם -json.",
-  "n": [
-   "נכון: מציג state נוכחי או קובץ plan שמור בפורמט קריא, ועם -json פלט JSON.",
-   "שגוי: fmt מעצב קבצי קונפיגורציה ולא מציג state.",
-   "שגוי: init מאתחל את תיקיית העבודה.",
-   "שגוי: providers lock כותב checksums של providers לקובץ הנעילה."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/show"
- },
- {
-  "id": "tf-t2-011",
-  "d": "t2",
-  "s": [
-   "Terraform CLI",
-   "Outputs"
-  ],
-  "q": "How do you read the value of a root module output after apply from the command line?",
-  "o": [
-   "terraform output NAME",
-   "terraform show NAME",
-   "terraform console NAME",
-   "terraform get NAME"
-  ],
-  "a": [
-   0
-  ],
-  "e": "terraform output מציג את ערכי ה-outputs מה-state, ועם שם מציג output אחד (ועם -raw ערך גולמי).",
-  "n": [
-   "נכון: קורא ערך output מה-state; עם שם מדפיס רק אותו (-raw למחרוזת גולמית).",
-   "שגוי: show מציג את כל ה-state/plan ואינו מקבל שם output.",
-   "שגוי: console פותח REPL אינטראקטיבי ואינו קורא כך ערך מהשורה.",
-   "שגוי: get מוריד modules ולא קורא outputs."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/output"
- },
- {
-  "id": "tf-t2-012",
-  "d": "t2",
-  "s": [
-   "Terraform CLI",
-   "Expressions"
-  ],
-  "q": "You want to experiment with expressions and functions against the current state interactively. Which command do you use?",
-  "o": [
-   "terraform console",
-   "terraform graph",
-   "terraform output",
    "terraform validate"
   ],
   "a": [
    0
   ],
-  "e": "terraform console פותח REPL שמעריך ביטויים ופונקציות מול הקונפיגורציה וה-state.",
+  "e": "terraform init -upgrade מוריד את הגרסאות החדשות ביותר שעומדות באילוצים ומעדכן את קובץ ה-lock.",
   "n": [
-   "נכון: REPL שמעריך ביטויים ופונקציות מול הקונפיגורציה וה-state.",
-   "שגוי: graph מפיק גרף תלויות בפורמט DOT.",
-   "שגוי: output מדפיס ערכי outputs ואינו אינטראקטיבי.",
-   "שגוי: validate בודק תקינות קונפיגורציה בלבד."
+   "נכון.",
+   "מעדכן state, לא providers.",
+   "פורמט.",
+   "בדיקת תחביר."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/console"
+  "src": "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
  },
  {
-  "id": "tf-t2-013",
+  "id": "tf-t2-101",
   "d": "t2",
   "s": [
-   "Terraform CLI"
+   "Providers"
   ],
-  "q": "Which command generates a visual representation of the dependency graph in DOT format?",
+  "q": "A configuration declares a default provider \"aws\" block for us-east-1 and a second one with alias = \"west\" for us-west-2. How do you make one resource be created in us-west-2?",
   "o": [
-   "terraform graph",
-   "terraform show",
-   "terraform providers",
-   "terraform output"
+   "Set provider = aws.west in that resource block",
+   "Set region = \"us-west-2\" in the terraform block",
+   "Add depends_on = [aws.west] to the resource",
+   "Declare the resource in a separate .tf file named west.tf"
   ],
   "a": [
    0
   ],
-  "e": "terraform graph מפיק את גרף התלויות בפורמט DOT שאפשר להמיר לתמונה עם Graphviz.",
+  "e": "כדי שמשאב ישתמש ב-provider configuration עם alias, מגדירים בו provider = aws.west. משאבים ללא ארגומנט זה משתמשים בקונפיגורציה ברירת המחדל.",
   "n": [
-   "נכון: מפיק גרף תלויות בפורמט DOT שניתן לרנדר עם Graphviz.",
-   "שגוי: show מציג state או plan, לא גרף.",
-   "שגוי: providers מציג את ה-providers הנדרשים בעץ.",
-   "שגוי: output מדפיס ערכי outputs."
+   "נכון. ה-meta-argument provider בפורמט <PROVIDER>.<ALIAS> בוחר את ה-configuration.",
+   "לא נכון. בלוק terraform לא מגדיר region של provider.",
+   "לא נכון. depends_on מגדיר תלות ולא בוחר provider configuration.",
+   "לא נכון. שם הקובץ לא משפיע על בחירת ה-provider."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/graph"
+  "src": "https://developer.hashicorp.com/terraform/language/block/provider"
  },
  {
-  "id": "tf-t2-014",
+  "id": "tf-t2-102",
   "d": "t2",
   "s": [
-   "Terraform CLI"
+   "Providers"
   ],
-  "q": "How do you enable detailed debug logging for Terraform?",
+  "q": "Which statement about the dependency lock file .terraform.lock.hcl is correct?",
   "o": [
-   "Set the TF_LOG environment variable (for example TF_LOG=DEBUG)",
-   "Add debug = true to a resource",
-   "Run terraform fmt",
-   "Use a provider alias"
+   "It records the exact module versions in use and should be added to .gitignore",
+   "It records the selected provider versions and checksums and should be committed to version control",
+   "It stores the current state of managed resources and is updated by terraform apply",
+   "It is created manually and Terraform never modifies it"
   ],
   "a": [
-   0
+   1
   ],
-  "e": "משתנה הסביבה TF_LOG מפעיל לוגים ברמות כמו TRACE ו-DEBUG, ו-TF_LOG_PATH שומר אותם לקובץ.",
+  "e": "קובץ ה-lock מתעד את גרסאות ה-providers שנבחרו ואת ה-hashes שלהן, נוצר ומתעדכן על ידי terraform init, וצריך להיכנס ל-version control.",
   "n": [
-   "נכון: TF_LOG מפעיל לוגים ברמות TRACE/DEBUG/INFO/WARN/ERROR; TF_LOG_PATH שומר לקובץ (דורש גם TF_LOG).",
-   "שגוי: אין ארגומנט debug במשאב.",
-   "שגוי: fmt רק מעצב קוד.",
-   "שגוי: provider alias משמש לתצורות provider מרובות, לא ללוגים."
+   "לא נכון. הקובץ מתעד providers בלבד, לא modules, ומומלץ להכניס אותו ל-Git.",
+   "נכון. הוא מבטיח שהרצות עתידיות יבחרו את אותן גרסאות provider.",
+   "לא נכון. ה-state נשמר ב-state file ולא בקובץ ה-lock.",
+   "לא נכון. Terraform יוצר ומעדכן אותו במהלך init."
   ],
-  "src": "https://developer.hashicorp.com/terraform/internals/debugging"
+  "src": "https://developer.hashicorp.com/terraform/language/files/dependency-lock"
  },
  {
-  "id": "tf-t2-015",
+  "id": "tf-t2-103",
   "d": "t2",
   "s": [
-   "Terraform CLI",
-   "Backends"
+   "Providers"
   ],
-  "q": "You changed the backend configuration from local to a remote backend and want to copy the existing state to it. Which command do you run?",
+  "q": "Which TWO statements about the provider plugin cache (plugin_cache_dir) are true? (Choose 2.)",
   "o": [
-   "terraform init -migrate-state",
-   "terraform apply -migrate",
-   "terraform refresh -backend",
-   "terraform fmt -migrate"
+   "The cache directory must already exist, because Terraform does not create it",
+   "Terraform creates the cache directory automatically on the first terraform init",
+   "Terraform automatically deletes old cached provider versions after each init",
+   "Terraform never deletes cached plugins, so old versions must be removed manually",
+   "By default Terraform uses a cached package even if its checksum is not in the lock file"
   ],
   "a": [
-   0
+   0,
+   3
   ],
-  "e": "אחרי שינוי backend מריצים terraform init (עם -migrate-state כדי להעתיק state קיים, או -reconfigure כדי להתעלם מהקודם).",
+  "e": "ב-plugin_cache_dir התיקייה חייבת להיות קיימת מראש, ו-Terraform לא מוחק plugins מה-cache, כך שגרסאות ישנות מצטברות ויש להסיר אותן ידנית.",
   "n": [
-   "נכון: terraform init -migrate-state מעתיק את ה-state הקיים ל-backend החדש; -reconfigure מתעלם מהישן בלי להעתיק.",
-   "שגוי: ל-apply אין דגל -migrate; ההגירה נעשית ב-init.",
-   "שגוי: refresh אינו מקבל -backend ואינו מעביר state.",
-   "שגוי: fmt אינו קשור ל-backend ואין לו -migrate."
+   "נכון. Terraform לא יוצר את תיקיית ה-cache.",
+   "לא נכון. התיקייה לא נוצרת אוטומטית.",
+   "לא נכון. Terraform לא מוחק plugins שבמטמון.",
+   "נכון. גרסאות ישנות נשארות עד שמסירים אותן ידנית.",
+   "לא נכון. כברירת מחדל נעשה שימוש בחבילה מה-cache רק אם ה-checksum שלה תואם רשומה בקובץ ה-lock."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
+  "src": "https://developer.hashicorp.com/terraform/cli/config/config-file"
  },
  {
-  "id": "tf-t2-016",
+  "id": "tf-t2-104",
   "d": "t2",
   "s": [
-   "Terraform CLI"
+   "Providers"
   ],
-  "q": "You want to preview what terraform destroy would remove, without deleting anything. What do you run?",
+  "q": "Servers in an air-gapped network cannot reach registry.terraform.io. The provider packages are copied to /opt/tf-providers. How should the CLI configuration be set so terraform init installs providers only from that directory?",
   "o": [
-   "terraform plan -destroy",
-   "terraform destroy -auto-approve",
-   "terraform validate -destroy",
-   "terraform fmt -destroy"
+   "Set plugin_cache_dir to /opt/tf-providers and keep the default installation methods",
+   "Add a provider_installation block with a filesystem_mirror pointing to the directory and remove the direct method",
+   "Add a network_mirror block with url = \"/opt/tf-providers\"",
+   "Set source = \"/opt/tf-providers\" inside required_providers"
   ],
   "a": [
-   0
+   1
   ],
-  "e": "plan -destroy מציג את התוכנית למחיקה בלי להחיל אותה.",
+  "e": "בבלוק provider_installation בקובץ ה-CLI configuration מגדירים filesystem_mirror עם path לתיקייה, ומסירים את direct כדי שה-registry לא יהיה מקור נוסף.",
   "n": [
-   "נכון: plan -destroy מציג מה יימחק בלי למחוק בפועל.",
-   "שגוי: destroy -auto-approve מוחק מיד ללא אישור.",
-   "שגוי: ל-validate אין דגל -destroy.",
-   "שגוי: ל-fmt אין דגל -destroy."
+   "לא נכון. plugin_cache_dir הוא מטמון, ו-direct נשאר זמין ומנסה להגיע ל-registry.",
+   "נכון. filesystem_mirror קורא providers מתיקייה מקומית, והסרת direct מונעת הורדה מה-registry.",
+   "לא נכון. network_mirror מצפה לשרת HTTPS ולא לנתיב מקומי.",
+   "לא נכון. source ב-required_providers הוא כתובת provider ולא נתיב בדיסק."
   ],
-  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+  "src": "https://developer.hashicorp.com/terraform/cli/config/config-file"
  }
 ]

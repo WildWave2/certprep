@@ -1,635 +1,428 @@
 [
  {
-  "id": "tf-t3-001",
+  "id": "tf-t1-014",
   "d": "t3",
   "s": [
-   "Variables"
+   "Terraform CLI"
   ],
-  "q": "How do you define an input variable so that its value is hidden in plan and apply output?",
+  "q": "Which directory does terraform init create in the working directory to cache downloaded providers and modules?",
   "o": [
-   "sensitive = true in the variable block",
-   "type = string",
-   "default = null",
-   "A validation block"
+   ".terraform",
+   "providers",
+   "modules",
+   "No directory is created"
   ],
   "a": [
    0
   ],
-  "e": "sensitive = true מסתיר את הערך בפלט ה-CLI של plan ו-apply, אך הערך עדיין נשמר ב-state כטקסט גלוי.",
+  "e": "terraform init éåöø àú äúé÷ééä äîåñúøú .terraform áúé÷ééú äòáåãä. äéà îðåäìú àåèåîèéú òì éãé Terraform åîëéìä providers åîåãåìéí ùäåøãå, àú ä-workspace äôòéì åàú úöåøú ä-backend äàçøåðä.",
   "n": [
-   "נכון: הארגומנט sensitive מונע הצגת הערך בפלט ה-CLI (ועדיין נשמר ב-state).",
-   "type רק מגדיר את סוג המשתנה ולא מסתיר דבר.",
-   "default מגדיר ערך ברירת מחדל; null לא מסתיר ערכים בפלט.",
-   "validation בודק תקינות ערך אך אינו משפיע על הצגתו."
+   "ðëåï: .terraform äéà úé÷ééú äîèîåï ùðåöøú á-init.",
+   "àéï úé÷ééä áùí äæä ùðåöøú á-init.",
+   "àéï úé÷ééä áùí äæä ùðåöøú á-init; îåãåìéí ðùîøéí áúåê .terraform.",
+   "init ëï éåöø àú .terraform."
   ],
-  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
+  "src": "https://developer.hashicorp.com/terraform/cli/init"
  },
  {
-  "id": "tf-t3-002",
+  "id": "tf-t2-001",
   "d": "t3",
   "s": [
-   "Resources",
-   "Expressions"
+   "Terraform CLI"
   ],
-  "q": "You create several similar resources from a map or set of strings, and each must keep a stable identity based on its key. Which meta-argument should you use?",
+  "q": "What does terraform init do?",
   "o": [
-   "for_each",
-   "count only",
-   "depends_on",
-   "provider"
+   "Applies the planned changes",
+   "Initializes the backend and downloads providers and modules",
+   "Deletes the state",
+   "Shows an execution plan"
+  ],
+  "a": [
+   1
+  ],
+  "e": "init מכין את תיקיית העבודה: מאתחל את ה-backend, מוריד providers ו-modules ורושם את גרסאות ה-providers בקובץ ה-lock.",
+  "n": [
+   "לא נכון. זו פעולת apply, ש-init לא מבצע: init לא משנה תשתית.",
+   "נכון. init מאתחל backend, מתקין providers ו-modules ויוצר/מעדכן את .terraform.lock.hcl.",
+   "לא נכון. מחיקת state נעשית ב-destroy (משאבים) או state rm (רשומות), לא ב-init.",
+   "לא נכון. תוכנית ביצוע מוצגת על ידי plan, ש-init לא מריץ."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/init"
+ },
+ {
+  "id": "tf-t2-002",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "How can you make sure apply performs exactly the changes that were reviewed in a plan?",
+  "o": [
+   "Run terraform plan -out=tfplan and then terraform apply tfplan",
+   "Run apply twice",
+   "Use -auto-approve",
+   "Delete the state before apply"
   ],
   "a": [
    0
   ],
-  "e": "for_each יוצר instance אחד לכל מפתח במפה או בקבוצה, וזהות ה-instance נקבעת לפי המפתח; ב-count הזהות נקבעת לפי אינדקס.",
+  "e": "שמירת ה-plan לקובץ (-out) והרצת apply על הקובץ מבצעת בדיוק את אותה תוכנית שנבדקה, בלי לחשב אותה מחדש. אם ה-state השתנה בינתיים, ה-apply ייכשל כי התוכנית התיישנה.",
   "n": [
-   "נכון: for_each מזהה כל instance לפי מפתח המפה או איבר הקבוצה, ולכן הסרת איבר לא משנה את האחרים.",
-   "count מזהה instances לפי אינדקס מספרי; הסרת איבר מהאמצע מזיזה אינדקסים וגורמת להרס ויצירה מחדש.",
-   "depends_on מגדיר תלות מפורשת בלבד ואינו יוצר instances מרובים.",
-   "provider בוחר תצורת provider (alias) ואינו יוצר instances."
+   "נכון. apply על קובץ plan שמור מבצע בדיוק את השינויים שנסקרו ולא מחשב תוכנית חדשה.",
+   "לא נכון. כל apply מחשב plan חדש מול המצב הנוכחי, ולכן אין ערובה שהשינויים זהים לאלה שנסקרו.",
+   "לא נכון. -auto-approve רק מדלג על בקשת האישור ולא מקבע את התוכנית שנסקרה.",
+   "לא נכון. מחיקת state גורמת ל-Terraform לחשוב שכלום לא קיים ויכולה ליצור כפילויות; זה הרסני ולא קשור למימוש תוכנית שנסקרה."
   ],
-  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/for_each"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
  },
  {
-  "id": "tf-t3-003",
+  "id": "tf-t2-003",
   "d": "t3",
   "s": [
-   "Data Sources",
+   "Terraform CLI"
+  ],
+  "q": "Which command checks the configuration for syntax and internal consistency without accessing remote services?",
+  "o": [
+   "terraform validate",
+   "terraform apply",
+   "terraform refresh",
+   "terraform import"
+  ],
+  "a": [
+   0
+  ],
+  "e": "validate בודק מקומית את התצורה (תחביר, הפניות, טיפוסים) בלי לגשת ל-state מרוחק או ל-APIs של providers. יש להריץ init קודם (אפשר init -backend=false).",
+  "n": [
+   "נכון. validate בודק תחביר ועקביות פנימית ואינו ניגש לשירותים מרוחקים.",
+   "לא נכון. apply ניגש ל-providers, מחשב תוכנית ויוצר/משנה משאבים.",
+   "לא נכון. refresh קורא את המשאבים האמיתיים דרך ה-APIs של ה-providers כדי לעדכן state, ולכן ניגש לשירותים מרוחקים (וגם deprecated).",
+   "לא נכון. import ניגש ל-provider כדי לקשור משאב קיים ל-state."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/validate"
+ },
+ {
+  "id": "tf-t2-004",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Which command deletes all resources that are tracked by the current configuration and state?",
+  "o": [
+   "terraform destroy",
+   "terraform init -reset",
+   "terraform validate",
+   "terraform fmt"
+  ],
+  "a": [
+   0
+  ],
+  "e": "destroy מחשב תוכנית מחיקה לכל המשאבים המנוהלים ומבצע אותה לאחר אישור. הוא כינוי נוח ל-terraform apply -destroy; ו-terraform plan -destroy רק מציג תצוגה מקדימה של המחיקה בלי לבצעה.",
+  "n": [
+   "נכון. destroy מוחק את כל האובייקטים המנוהלים על ידי התצורה וה-state.",
+   "לא נכון. הדגל init -reset אינו קיים, ו-init לא מוחק משאבים.",
+   "לא נכון. validate בודק תחביר בלבד ואינו משנה דבר.",
+   "לא נכון. fmt רק מעצב קבצי תצורה ואינו נוגע בתשתית."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/destroy"
+ },
+ {
+  "id": "tf-t2-005",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "A CI pipeline must fail if configuration files are not canonically formatted. Which command should it run?",
+  "o": [
+   "terraform fmt -check",
+   "terraform validate -fmt",
+   "terraform plan -check",
+   "terraform init -format"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform fmt -check מחזיר קוד יציאה שאינו אפס אם קבצים אינם מעוצבים ומציג את שמותיהם, בלי לשנות אותם, ולכן מתאים ל-CI.",
+  "n": [
+   "נכון. fmt -check מחזיר exit code שונה מאפס כשהעיצוב לא קנוני ואינו משכתב קבצים.",
+   "לא נכון. ל-validate אין הדגל -fmt; הוא בודק תחביר ולא עיצוב.",
+   "לא נכון. ל-plan אין הדגל -check; plan מחשב שינויים ואינו בודק עיצוב.",
+   "לא נכון. ל-init אין הדגל -format; הוא רק מאתחל את סביבת העבודה."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/fmt"
+ },
+ {
+  "id": "tf-t2-007",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "What is the recommended way to force Terraform to recreate a single resource on the next apply?",
+  "o": [
+   "terraform apply -replace=ADDRESS",
+   "terraform state rm ADDRESS",
+   "terraform fmt",
+   "terraform import ADDRESS"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-replace=ADDRESS מסמן משאב להחלפה (destroy ואז create) ומופיע בתוכנית כך שאפשר לסקור אותו. הוא מחליף את terraform taint שהוא deprecated.",
+  "n": [
+   "נכון. apply -replace=ADDRESS מכריח יצירה מחדש של המשאב הספציפי, והשינוי נראה ב-plan.",
+   "לא נכון. state rm מפסיק לנהל את המשאב בלי למחוק אותו בתשתית, ולכן אינו יוצר אותו מחדש.",
+   "לא נכון. fmt רק מעצב קבצי תצורה.",
+   "לא נכון. import מקשר משאב קיים ל-state ואינו מחליף משאב."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t2-008",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Why should you use the -target option sparingly?",
+  "o": [
+   "It can leave infrastructure out of sync with the configuration because related resources are skipped",
+   "It deletes the state",
+   "It only works with local backends",
+   "It disables providers"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-target מגביל את הפעולה למשאבים שנבחרו ולתלויות שלהם, ולכן חלקים אחרים עלולים להישאר לא מעודכנים (drift). התיעוד מגדיר אותו לשימוש בנסיבות חריגות בלבד.",
+  "n": [
+   "נכון. משאבים קשורים שלא נבחרו מדולגים, וכך התשתית עלולה לסטות מהתצורה בלי שיבחינו.",
+   "לא נכון. -target לא מוחק את ה-state; הוא רק מצמצם את היקף ה-plan/apply.",
+   "לא נכון. -target עובד עם כל סוגי ה-backend.",
+   "לא נכון. -target לא משבית providers; הם נטענים כרגיל."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t2-009",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "What does the -auto-approve flag do with terraform apply?",
+  "o": [
+   "It skips the interactive approval prompt",
+   "It validates the configuration",
+   "It encrypts the state",
+   "It runs the plan twice"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-auto-approve מדלג על שאלת האישור, ולכן מתאים לאוטומציה אך מסוכן ללא plan שנבדק.",
+  "n": [
+   "נכון: מדלג על בקשת האישור האינטראקטיבית (ומתעלם ממנה כשמעבירים plan שמור). מתאים לאוטומציה אך מסוכן ללא plan שנבדק.",
+   "שגוי: אימות הקונפיגורציה הוא terraform validate.",
+   "שגוי: ההצפנה של ה-state תלויה ב-backend ולא בדגל הזה.",
+   "שגוי: הדגל לא מריץ plan פעמיים; הוא רק מוותר על האישור."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/apply"
+ },
+ {
+  "id": "tf-t2-013",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "Which command generates a visual representation of the dependency graph in DOT format?",
+  "o": [
+   "terraform graph",
+   "terraform show",
+   "terraform providers",
+   "terraform output"
+  ],
+  "a": [
+   0
+  ],
+  "e": "terraform graph מפיק את גרף התלויות בפורמט DOT שאפשר להמיר לתמונה עם Graphviz.",
+  "n": [
+   "נכון: מפיק גרף תלויות בפורמט DOT שניתן לרנדר עם Graphviz.",
+   "שגוי: show מציג state או plan, לא גרף.",
+   "שגוי: providers מציג את ה-providers הנדרשים בעץ.",
+   "שגוי: output מדפיס ערכי outputs."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/graph"
+ },
+ {
+  "id": "tf-t2-016",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "You want to preview what terraform destroy would remove, without deleting anything. What do you run?",
+  "o": [
+   "terraform plan -destroy",
+   "terraform destroy -auto-approve",
+   "terraform validate -destroy",
+   "terraform fmt -destroy"
+  ],
+  "a": [
+   0
+  ],
+  "e": "plan -destroy מציג את התוכנית למחיקה בלי להחיל אותה.",
+  "n": [
+   "נכון: plan -destroy מציג מה יימחק בלי למחוק בפועל.",
+   "שגוי: destroy -auto-approve מוחק מיד ללא אישור.",
+   "שגוי: ל-validate אין דגל -destroy.",
+   "שגוי: ל-fmt אין דגל -destroy."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t5-016",
+  "d": "t3",
+  "s": [
+   "Terraform CLI",
+   "State"
+  ],
+  "q": "You want terraform plan to run faster by not querying real infrastructure to refresh the state. Which option does this?",
+  "o": [
+   "-refresh=false",
+   "-lock=false",
+   "-target=all",
+   "-parallelism=0"
+  ],
+  "a": [
+   0
+  ],
+  "e": "-refresh=false מדלג על רענון המצב מול התשתית. זה מאיץ, אבל עלול להסתיר סטיות.",
+  "n": [
+   "נכון.",
+   "מבטל נעילה, לא רענון.",
+   "ערך לא תקין.",
+   "ערך לא תקין."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
+ },
+ {
+  "id": "tf-t3-101",
+  "d": "t3",
+  "s": [
+   "Terraform CLI"
+  ],
+  "q": "You run terraform plan -out=tfplan and later run terraform apply tfplan. What happens?",
+  "o": [
+   "Terraform prompts for confirmation unless -auto-approve is passed",
+   "Terraform asks for new -var values because plan files store no variables",
+   "Terraform re-plans from scratch and ignores the saved file",
+   "Terraform performs the saved operations without asking for confirmation"
+  ],
+  "a": [
+   3
+  ],
+  "e": "בהרצת apply עם קובץ plan שמור, Terraform מבצע את הפעולות שבו ללא בקשת אישור, כי העברת הקובץ נחשבת לאישור.",
+  "n": [
+   "לא נכון. עם saved plan אין prompt, ו-auto-approve אינו נחוץ.",
+   "לא נכון. קובץ ה-plan כולל את ערכי המשתנים, ואי אפשר להוסיף אפשרויות planning ב-apply.",
+   "לא נכון. Terraform מבצע בדיוק את התוכנית השמורה.",
+   "נכון. ללא אישור נוסף."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/apply"
+ },
+ {
+  "id": "tf-t3-102",
+  "d": "t3",
+  "s": [
    "Resources"
   ],
-  "q": "What is the difference between a resource block and a data block?",
+  "q": "A virtual machine managed by Terraform is unhealthy, but the configuration has not changed. You want the next apply to destroy and recreate only that VM. Which approach does this?",
   "o": [
-   "A resource creates and manages infrastructure, while a data source reads information about existing objects",
-   "There is no difference",
-   "A data block creates resources",
-   "A resource only reads data"
+   "terraform plan -refresh-only",
+   "terraform apply -replace=\"aws_instance.web\"",
+   "terraform apply -refresh=false",
+   "terraform plan -destroy"
   ],
   "a": [
-   0
+   1
   ],
-  "e": "בלוק data רק קורא מידע על אובייקט קיים (פעולות קריאה בלבד) ואינו יוצר או משנה תשתית; בלוק resource יוצר ומנהל את מחזור החיים של התשתית.",
+  "e": "האפשרות -replace=ADDRESS מתכננת החלפה של מופע משאב ספציפי גם אם לפי הקונפיגורציה לא היה צורך בשינוי.",
   "n": [
-   "נכון: data source קורא מידע מה-provider ואילו resource יוצר ומנהל אובייקטים.",
-   "שגוי: יש הבדל מהותי - resource מנוהל ב-state ומשתנה, data source לקריאה בלבד.",
-   "שגוי: data לא יוצר משאבים, הוא מבצע קריאה בלבד.",
-   "שגוי: זה הפוך - resource הוא שיוצר ומנהל, data הוא שקורא."
+   "לא נכון. refresh-only רק מעדכן state ולא משנה תשתית.",
+   "נכון. -replace מכריח החלפה של המשאב הנתון בלבד.",
+   "לא נכון. -refresh=false רק מדלג על סנכרון ה-state ולא מחליף משאבים.",
+   "לא נכון. -destroy מתכנן מחיקה של כל המשאבים, לא רק של ה-VM."
   ],
-  "src": "https://developer.hashicorp.com/terraform/language/data-sources"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
  },
  {
-  "id": "tf-t3-004",
+  "id": "tf-t3-103",
   "d": "t3",
   "s": [
-   "Lifecycle"
+   "State"
   ],
-  "q": "How do you prevent a critical resource from being destroyed accidentally?",
+  "q": "An engineer changed a security group tag in the cloud console. You want Terraform to update its state and outputs to reflect this change without modifying any infrastructure. Which command fits?",
   "o": [
-   "lifecycle { prevent_destroy = true }",
-   "lifecycle { create_before_destroy = true }",
-   "lifecycle { ignore_changes = all }",
-   "count = 0"
+   "terraform plan -refresh=false",
+   "terraform apply -replace=aws_security_group.main",
+   "terraform plan -refresh-only, then apply the resulting plan",
+   "terraform plan -destroy"
   ],
   "a": [
-   0
+   2
   ],
-  "e": "prevent_destroy גורם לכל plan שהיה הורס את המשאב להיכשל בשגיאה. יש להסיר או לשנות אותו כדי להרוס. שימו לב: הוא לא מגן אם מוחקים את בלוק המשאב מהקונפיגורציה.",
+  "e": "מצב -refresh-only מתכנן רק עדכון של ה-state וה-outputs כך שיתאימו לשינויים שבוצעו מחוץ ל-Terraform, ללא שינוי תשתית.",
   "n": [
-   "נכון: prevent_destroy = true גורם ל-Terraform לדחות plans שהורסים את המשאב.",
-   "create_before_destroy רק משנה את סדר ההחלפה (יוצר חדש לפני מחיקת הישן) ואינו מונע הרס.",
-   "ignore_changes = all מתעלם משינויים בתכונות ואינו מונע הרס המשאב.",
-   "count = 0 מסיר את המשאב ובכך הורס אותו, ההפך מההגנה."
+   "לא נכון. -refresh=false מדלג על הסנכרון שמזהה שינויים חיצוניים.",
+   "לא נכון. -replace יהרוס וייצור מחדש את המשאב.",
+   "נכון. אישור התוכנית מעדכן רק את ה-state.",
+   "לא נכון. -destroy מתכנן מחיקת כל המשאבים."
   ],
-  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/plan"
  },
  {
-  "id": "tf-t3-005",
+  "id": "tf-t3-104",
   "d": "t3",
   "s": [
-   "Functions"
+   "Terraform CLI"
   ],
-  "q": "Which function combines two lists into one list?",
+  "q": "A CI job must fail if any .tf file in the repository, including nested module directories, is not canonically formatted, and it must not rewrite any files. Which command should it run?",
   "o": [
-   "concat",
-   "merge",
-   "lookup",
-   "join"
+   "terraform fmt -diff",
+   "terraform fmt -recursive",
+   "terraform fmt -check -recursive",
+   "terraform validate"
   ],
   "a": [
-   0
+   2
   ],
-  "e": "concat מחבר שתי רשימות או יותר לרשימה אחת, merge מחבר maps, join בונה מחרוזת מרשימה.",
+  "e": "-check בודק עיצוב בלי לשנות קבצים ומחזיר קוד יציאה שאינו 0 אם יש קבצים לא מעוצבים, ו-recursive מכסה תת-תיקיות.",
   "n": [
-   "נכון: concat מקבל שתי רשימות או יותר ומחזיר רשימה אחת.",
-   "merge מאחד maps/objects ולא רשימות.",
-   "lookup שולף ערך ממפה לפי מפתח.",
-   "join מחבר איברי רשימת מחרוזות למחרוזת אחת עם מפריד, לא לרשימה."
+   "לא נכון. -diff מציג הבדלים, אבל הפקודה עדיין כותבת את הקבצים אלא אם משלבים -write=false או -check, והיא לא עוברת על תת-תיקיות.",
+   "לא נכון. -recursive כותב מחדש את הקבצים ולא נכשל בגלל עיצוב.",
+   "נכון. בודק את כל העץ בלי לשנות קבצים, ונכשל כשיש קובץ לא מעוצב.",
+   "לא נכון. validate בודק תקינות תחבירית ולא עיצוב."
   ],
-  "src": "https://developer.hashicorp.com/terraform/language/functions/concat"
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/fmt"
  },
  {
-  "id": "tf-t3-006",
+  "id": "tf-t3-105",
   "d": "t3",
   "s": [
-   "Resources"
+   "Terraform CLI"
   ],
-  "q": "What does depends_on do?",
+  "q": "What is a key difference between terraform validate and terraform plan?",
   "o": [
-   "It creates an explicit dependency that cannot be inferred from references",
-   "It sets the order in which files are loaded",
-   "It installs a provider",
-   "It defines an output"
+   "validate checks only the configuration's syntax and internal consistency without contacting remote services; plan evaluates it in the context of a specific run, such as variable values and state",
+   "validate compares the configuration to real infrastructure; plan only checks syntax",
+   "validate can run before terraform init in an empty directory; plan cannot",
+   "validate checks provider API credentials; plan does not"
   ],
   "a": [
    0
   ],
-  "e": "Terraform בונה גרף תלויות מהפניות בין משאבים. depends_on נדרש רק לתלויות נסתרות שלא ניתן להסיק מהפניות, ומומלץ כמוצא אחרון.",
+  "e": "validate בודק תקינות תחבירית ועקביות פנימית בלי לגשת לשירותים מרוחקים, ואילו plan בודק את הקונפיגורציה בהקשר של הרצה ספציפית.",
   "n": [
-   "נכון: depends_on מצהיר על תלות מפורשת שלא ניתנת להסקה מהפניות.",
-   "סדר טעינת הקבצים אינו רלוונטי; Terraform טוען את כל קבצי ה-.tf יחד.",
-   "התקנת providers נעשית ב-terraform init לפי required_providers.",
-   "הגדרת output נעשית בבלוק output."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on"
- },
- {
-  "id": "tf-t3-007",
-  "d": "t3",
-  "s": [
-   "Variables"
-  ],
-  "q": "How do you reject an input variable value that does not meet a requirement, with a custom error message?",
-  "o": [
-   "A validation block with a condition and error_message",
-   "A sensitive argument",
-   "An output block",
-   "A lifecycle block"
-  ],
-  "a": [
-   0
-  ],
-  "e": "בלוק validation בתוך variable מגדיר condition ו-error_message, ודוחה ערכים לא תקינים בזמן plan.",
-  "n": [
-   "נכון: validation עם condition ו-error_message דוחה ערך לא תקין עם הודעה מותאמת.",
-   "sensitive רק מסתיר את הערך בפלט ואינו בודק אותו.",
-   "output מייצא ערכים החוצה ואינו בודק קלט.",
-   "lifecycle שולט בהרס/יצירה של משאבים, לא באימות משתנים."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
- },
- {
-  "id": "tf-t3-008",
-  "d": "t3",
-  "s": [
-   "Variables"
-  ],
-  "q": "A variable is set in terraform.tfvars, in a *.auto.tfvars file, by TF_VAR_name and with -var on the command line. Which value is used?",
-  "o": [
-   "The -var value from the command line",
-   "The terraform.tfvars value",
-   "The TF_VAR_name value",
-   "The default value"
-  ],
-  "a": [
-   0
-  ],
-  "e": "סדר העדיפויות מהגבוה לנמוך: -var ו--var-file בשורת הפקודה, אחר כך *.auto.tfvars, terraform.tfvars.json, terraform.tfvars, משתני סביבה TF_VAR_ ולבסוף default.",
-  "n": [
-   "נכון: -var בשורת הפקודה הוא בעל העדיפות הגבוהה ביותר.",
-   "terraform.tfvars נמצא נמוך מ-*.auto.tfvars ומ--var.",
-   "TF_VAR_name נמוך מקבצי tfvars ומשורת הפקודה.",
-   "default הוא בעל העדיפות הנמוכה ביותר."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
- },
- {
-  "id": "tf-t3-009",
-  "d": "t3",
-  "s": [
-   "Expressions"
-  ],
-  "q": "What is the purpose of a locals block?",
-  "o": [
-   "To name an expression and reuse it within the module",
-   "To accept input from callers",
-   "To export values to the parent",
-   "To configure a backend"
-  ],
-  "a": [
-   0
-  ],
-  "e": "locals מגדיר ערכים מחושבים בעלי שם לשימוש חוזר בתוך אותו מודול (local.<name>). הוא אינו לקלט או לפלט.",
-  "n": [
-   "נכון: locals נותן שם לביטוי ומאפשר לעשות בו שימוש חוזר בתוך המודול.",
-   "קבלת קלט מהקורא נעשית באמצעות variable.",
-   "ייצוא ערכים להורה נעשה באמצעות output.",
-   "הגדרת backend נעשית בבלוק terraform."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/block/locals"
- },
- {
-  "id": "tf-t3-010",
-  "d": "t3",
-  "s": [
-   "Expressions",
-   "Resources"
-  ],
-  "q": "A resource needs a variable number of nested ingress blocks generated from a list. Which construct should you use?",
-  "o": [
-   "A dynamic block",
-   "A locals block",
-   "A data block",
-   "A provisioner"
-  ],
-  "a": [
-   0
-  ],
-  "e": "dynamic block יוצר בלוקים מקוננים חוזרים מתוך אוסף באמצעות for_each ו-content.",
-  "n": [
-   "נכון: dynamic עובר על האוסף ויוצר בלוק מקונן לכל איבר.",
-   "locals רק מגדיר ערכי עזר ואינו מייצר בלוקים מקוננים.",
-   "data block קורא מידע קיים ואינו מייצר בלוקים בתוך משאב.",
-   "provisioner מריץ פקודות ואינו קשור לבניית בלוקים."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/expressions/dynamic-blocks"
- },
- {
-  "id": "tf-t3-011",
-  "d": "t3",
-  "s": [
-   "Expressions"
-  ],
-  "q": "Which expression sets instance_type to \"t3.large\" in production and \"t3.micro\" otherwise?",
-  "o": [
-   "var.env == \"prod\" ? \"t3.large\" : \"t3.micro\"",
-   "if var.env == \"prod\" then \"t3.large\" else \"t3.micro\"",
-   "var.env.prod(\"t3.large\", \"t3.micro\")",
-   "switch(var.env, \"t3.large\")"
-  ],
-  "a": [
-   0
-  ],
-  "e": "Terraform תומך בביטוי תנאי מהצורה condition ? true_val : false_val.",
-  "n": [
-   "נכון: זה התחביר של ביטוי התנאי (ternary).",
-   "תחביר if/then/else שייך לשפות אחרות ואינו קיים ב-HCL.",
-   "אין מתודה כזו על משתנה; HCL אינו מגדיר prod() על מחרוזות.",
-   "אין פונקציית switch ב-Terraform."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/expressions/conditionals"
- },
- {
-  "id": "tf-t3-012",
-  "d": "t3",
-  "s": [
-   "Expressions"
-  ],
-  "q": "Given var.names = [\"a\", \"b\"], which expression produces [\"A\", \"B\"]?",
-  "o": [
-   "[for n in var.names : upper(n)]",
-   "upper(var.names)",
-   "map(upper, var.names)",
-   "var.names.upper()"
-  ],
-  "a": [
-   0
-  ],
-  "e": "for expression בונה רשימה חדשה מרשימה אחרת, כאן ע\"י הפעלת upper על כל איבר.",
-  "n": [
-   "נכון: הלולאה מפעילה upper על כל מחרוזת ומחזירה רשימה חדשה.",
-   "upper מקבלת מחרוזת בודדת, לא רשימה, ולכן תיכשל.",
-   "הפונקציה map הוסרה ב-Terraform 0.15 ואינה פותרת את המשימה; משתמשים ב-for.",
-   "אין תחביר של מתודות על ערכים ב-HCL."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/expressions/for"
- },
- {
-  "id": "tf-t3-013",
-  "d": "t3",
-  "s": [
-   "Lifecycle"
-  ],
-  "q": "A resource must be replaced without downtime: the replacement must be created before the old one is destroyed. Which setting applies?",
-  "o": [
-   "lifecycle { create_before_destroy = true }",
-   "lifecycle { prevent_destroy = true }",
-   "lifecycle { ignore_changes = [tags] }",
-   "depends_on = []"
-  ],
-  "a": [
-   0
-  ],
-  "e": "create_before_destroy יוצר את המשאב החדש לפני השמדת הישן, ובכך נמנע חלון ללא משאב.",
-  "n": [
-   "נכון: הופך את סדר ההחלפה כך שהחדש נוצר לפני שהישן נמחק (על המשאב לתמוך בקיום מקביל, למשל שמות ייחודיים).",
-   "prevent_destroy חוסם תוכניות שמשמידות את המשאב ולא משנה את סדר ההחלפה.",
-   "ignore_changes מתעלם משינויים בתכונות ואינו משפיע על סדר ההחלפה.",
-   "depends_on מגדיר תלות סדר יצירה בין משאבים, לא סדר יצירה/מחיקה בהחלפה של משאב יחיד."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
- },
- {
-  "id": "tf-t3-014",
-  "d": "t3",
-  "s": [
-   "Lifecycle"
-  ],
-  "q": "Another system adds tags to a resource, and you do not want Terraform to revert them on every apply. What should you configure?",
-  "o": [
-   "lifecycle { ignore_changes = [tags] }",
-   "prevent_destroy = true",
-   "create_before_destroy = true",
-   "count = 0"
-  ],
-  "a": [
-   0
-  ],
-  "e": "ignore_changes גורם ל-Terraform להתעלם משינויים בתכונות מסוימות בעת plan, מתאים לתגיות שמנוהלות ע\"י תהליך אחר.",
-  "n": [
-   "נכון: התגיות שמתווספות מבחוץ לא יוצגו כ-drift ולא יוחזרו.",
-   "prevent_destroy חוסם מחיקה ואינו משפיע על שינויי תגיות.",
-   "create_before_destroy משנה רק את סדר ההחלפה.",
-   "count = 0 ימחק את המשאב לגמרי."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle"
- },
- {
-  "id": "tf-t3-015",
-  "d": "t3",
-  "s": [
-   "Provisioners"
-  ],
-  "q": "What is HashiCorp's guidance on provisioners such as local-exec and remote-exec?",
-  "o": [
-   "Use them only as a last resort, because they are not tracked in plan and state like declarative resources",
-   "Prefer them over native resources",
-   "Use them for every configuration",
-   "They are required for every resource"
-  ],
-  "a": [
-   0
-  ],
-  "e": "Provisioners הם מוצא אחרון: Terraform אינו יכול לתכנן או לעקוב אחר תוצאותיהם והם עלולים להיכשל באמצע. עדיף resources native או user data.",
-  "n": [
-   "נכון: מוצא אחרון, כי ההשפעות שלהם לא נכללות ב-plan/state כמו משאב דקלרטיבי.",
-   "הפוך: HashiCorp ממליצה להעדיף משאבים native.",
-   "לא מומלץ להשתמש בהם בכל קונפיגורציה.",
-   "הם אינם נדרשים; רוב המשאבים עובדים בלעדיהם."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/provisioners"
- },
- {
-  "id": "tf-t3-016",
-  "d": "t3",
-  "s": [
-   "Provisioners"
-  ],
-  "q": "Where does a local-exec provisioner run its command?",
-  "o": [
-   "On the machine that runs Terraform",
-   "On the remote resource",
-   "In the cloud provider's control plane",
-   "In HCP Terraform only"
-  ],
-  "a": [
-   0
-  ],
-  "e": "local-exec רץ על המכונה שמריצה את Terraform, ו-remote-exec רץ על המשאב המרוחק.",
-  "n": [
-   "נכון: הפקודה מורצת מקומית על מכונת Terraform (runner/laptop/HCP agent).",
-   "זה תיאור של remote-exec, שמתחבר למשאב דרך SSH/WinRM.",
-   "Terraform לא מריץ קוד ב-control plane של ספק הענן.",
-   "local-exec רץ גם ב-CLI מקומי; לא רק ב-HCP Terraform (שם הוא רץ על ה-worker של הריצה)."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/resources/provisioners/local-exec"
- },
- {
-  "id": "tf-t3-017",
-  "d": "t3",
-  "s": [
-   "State",
-   "Resources"
-  ],
-  "q": "You renamed a resource block in your configuration but want Terraform to keep managing the existing infrastructure instead of destroying and recreating it. What should you add?",
-  "o": [
-   "A moved block that maps the old address to the new address",
-   "A lifecycle ignore_changes block",
-   "A new provider alias",
-   "A data block"
-  ],
-  "a": [
-   0
-  ],
-  "e": "moved block מתעד שינוי כתובת (שינוי שם או העברה למודול) כך ש-Terraform מעדכן את ה-state במקום להשמיד וליצור מחדש.",
-  "n": [
-   "נכון: moved עם from ו-to ממפה את הכתובת הישנה לחדשה ושומר על התשתית הקיימת.",
-   "ignore_changes מתעלם משינויי תכונות ואינו קשור לכתובת המשאב; Terraform עדיין יתכנן מחיקה ויצירה.",
-   "provider alias בוחר קונפיגורציית provider ואינו משנה כתובות במצב.",
-   "data block קורא מידע ואינו מעביר משאבים ב-state."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/modules/develop/refactoring"
- },
- {
-  "id": "tf-t3-018",
-  "d": "t3",
-  "s": [
-   "Resources",
-   "Expressions"
-  ],
-  "q": "You want a plan to fail if an input violates an assumption about a resource, for example an AMI that is not x86_64. Which feature should you use?",
-  "o": [
-   "A precondition in a lifecycle block",
-   "A moved block",
-   "A dynamic block",
-   "The -target option"
-  ],
-  "a": [
-   0
-  ],
-  "e": "precondition בבלוק lifecycle נבדק בזמן ה-plan, ואם התנאי נכשל Terraform עוצר עם error_message. (postcondition נבדק אחרי היצירה/קריאה, ו-check block רק מדווח אזהרה ולא עוצר.)",
-  "n": [
-   "נכון: precondition מכשיל את ה-plan כשההנחה לא מתקיימת.",
-   "moved מעדכן כתובת משאב בעת refactor ואינו בודק תנאים.",
-   "dynamic מייצר בלוקים מקוננים באופן דינמי ואינו אוכף הנחות.",
-   "-target מגביל את הפעולה למשאבים מסוימים ואינו מאמת קלט."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/expressions/custom-conditions"
- },
- {
-  "id": "tf-t3-019",
-  "d": "t3",
-  "s": [
-   "Resources",
-   "Expressions"
-  ],
-  "q": "A security group is referenced in an instance as aws_security_group.web.id. What does this reference do besides supplying the value?",
-  "o": [
-   "It creates an implicit dependency so the security group is created first",
-   "It disables the dependency graph",
-   "It copies the resource",
-   "It forces the instance to be recreated"
-  ],
-  "a": [
-   0
-  ],
-  "e": "הפניה לאטריביוט של משאב אחר יוצרת תלות מרומזת, ו-Terraform יוצר את התלות קודם.",
-  "n": [
-   "נכון.",
-   "לא נכון.",
-   "לא נכון.",
-   "לא נכון."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/depends_on"
- },
- {
-  "id": "tf-t3-020",
-  "d": "t3",
-  "s": [
-   "Variables"
-  ],
-  "q": "Which type constraint declares a variable that must be a list of strings?",
-  "o": [
-   "type = list(string)",
-   "type = [string]",
-   "type = string[]",
-   "type = array"
-  ],
-  "a": [
-   0
-  ],
-  "e": "list(string) הוא הטיפוס הנכון. טיפוסים מורכבים נוספים הם map, set, object ו-tuple.",
-  "n": [
-   "נכון.",
-   "תחביר לא תקין.",
-   "תחביר לא תקין.",
-   "אינו טיפוס."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/expressions/type-constraints"
- },
- {
-  "id": "tf-t3-021",
-  "d": "t3",
-  "s": [
-   "Variables"
-  ],
-  "q": "How can you pass a sensitive value such as a cloud credential to Terraform without putting it in a file in version control?",
-  "o": [
-   "Use an environment variable such as TF_VAR_name or a secrets manager",
-   "Hard-code it in the resource block",
-   "Commit terraform.tfvars with the secret",
-   "Put it in an output block"
-  ],
-  "a": [
-   0
-  ],
-  "e": "משתני סביבה TF_VAR_ או שליפה ממערכת סודות מונעים שמירת הערך ב-Git. עדיין צריך להגן על ה-state.",
-  "n": [
-   "נכון.",
-   "נשמר בקוד.",
-   "נשמר ב-Git.",
-   "outputs גלויים ב-state."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/values/variables"
- },
- {
-  "id": "tf-t3-022",
-  "d": "t3",
-  "s": [
-   "Functions"
-  ],
-  "q": "Which function renders an external text file with variables substituted?",
-  "o": [
-   "templatefile",
-   "file",
-   "format",
-   "replace"
-  ],
-  "a": [
-   0
-  ],
-  "e": "templatefile קורא קובץ תבנית ומציב בו ערכים, ו-file רק קורא את התוכן כמו שהוא.",
-  "n": [
-   "נכון.",
-   "אינו מציב משתנים.",
-   "מעצב מחרוזת מקומית.",
-   "מחליף טקסט."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/functions/templatefile"
- },
- {
-  "id": "tf-t3-023",
-  "d": "t3",
-  "s": [
-   "Functions"
-  ],
-  "q": "Which function returns the first argument that is not null or empty?",
-  "o": [
-   "coalesce",
-   "try",
-   "lookup",
-   "compact"
-  ],
-  "a": [
-   0
-  ],
-  "e": "coalesce מחזירה את הערך הראשון שאינו null או מחרוזת ריקה. try מטפלת בשגיאות בביטוי.",
-  "n": [
-   "נכון.",
-   "מטפלת בשגיאות.",
-   "שולפת ערך ממפה.",
-   "מסירה ערכים ריקים מרשימה."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/functions/coalesce"
- },
- {
-  "id": "tf-t3-024",
-  "d": "t3",
-  "s": [
-   "Resources",
-   "Expressions"
-  ],
-  "q": "A resource uses count = 3. How do you reference the second instance's id?",
-  "o": [
-   "aws_instance.web[1].id",
-   "aws_instance.web.2.id",
-   "aws_instance.web(1).id",
-   "aws_instance.web[2].id"
-  ],
-  "a": [
-   0
-  ],
-  "e": "מופעי count מאונדקסים החל מ-0, ולכן המופע השני הוא [1]. אפשר גם splat כמו aws_instance.web[*].id.",
-  "n": [
-   "נכון: האינדקס הראשון הוא 0 ולכן השני הוא [1].",
-   "תחביר לא חוקי: אינדקס נכתב בסוגריים מרובעים.",
-   "תחביר לא חוקי: סוגריים עגולים הם קריאה לפונקציה.",
-   "[2] הוא המופע השלישי, לא השני, כי הספירה מתחילה מ-0."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/meta-arguments/count"
- },
- {
-  "id": "tf-t3-025",
-  "d": "t3",
-  "s": [
-   "Functions",
-   "Expressions"
-  ],
-  "q": "Which function evaluates an expression and falls back to another value if it produces an error?",
-  "o": [
-   "try",
-   "lookup",
-   "merge",
-   "length"
-  ],
-  "a": [
-   0
-  ],
-  "e": "try מחזירה את התוצאה של הביטוי הראשון שאינו נכשל, ושימושית לגישה לאטריביוט שאולי חסר.",
-  "n": [
-   "נכון.",
-   "שולפת ערך ממפה עם ברירת מחדל.",
-   "מאחדת maps.",
-   "מחזירה אורך."
-  ],
-  "src": "https://developer.hashicorp.com/terraform/language/functions/try"
+   "נכון. validate בטוח להרצה אוטומטית ב-CI, ו-plan כולל גם בדיקת validation משתמעת.",
+   "לא נכון. ההפך: plan משווה לתשתית ול-state.",
+   "לא נכון. גם validate דורש working directory מאותחל עם plugins ו-modules (אפשר init -backend=false).",
+   "לא נכון. validate לא בודק provider APIs."
+  ],
+  "src": "https://developer.hashicorp.com/terraform/cli/commands/validate"
  }
 ]

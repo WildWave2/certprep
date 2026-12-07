@@ -1,160 +1,189 @@
 {
-  "id": "terraform-003",
-  "name": "HashiCorp Certified: Terraform Associate (003)",
-  "short": "Terraform 003",
-  "exam": {
-    "questions": 57,
-    "minutes": 60,
-    "passingScore": 70,
-    "scale": "percent (unofficial)"
+ "id": "terraform-003",
+ "name": "HashiCorp Certified: Terraform Associate (004)",
+ "short": "Terraform 004",
+ "exam": {
+  "questions": 57,
+  "minutes": 60,
+  "passingScore": 70,
+  "scale": "percent (unofficial)"
+ },
+ "domains": [
+  {
+   "id": "t1",
+   "name": "Infrastructure as Code (IaC) with Terraform",
+   "nameHe": "תשתית כקוד (IaC) עם Terraform",
+   "weight": 0.125
   },
-  "domains": [
-    {
-      "id": "t1",
-      "name": "IaC Concepts and Fundamentals",
-      "nameHe": "מושגי IaC ויסודות",
-      "weight": 0.15
-    },
-    {
-      "id": "t2",
-      "name": "Core Workflow",
-      "nameHe": "תהליך העבודה המרכזי",
-      "weight": 0.15
-    },
-    {
-      "id": "t3",
-      "name": "Configuration Language",
-      "nameHe": "שפת הקונפיגורציה",
-      "weight": 0.25
-    },
-    {
-      "id": "t4",
-      "name": "Modules",
-      "nameHe": "מודולים",
-      "weight": 0.15
-    },
-    {
-      "id": "t5",
-      "name": "State Management",
-      "nameHe": "ניהול State",
-      "weight": 0.2
-    },
-    {
-      "id": "t6",
-      "name": "HCP Terraform",
-      "nameHe": "HCP Terraform",
-      "weight": 0.1
-    }
-  ],
-  "questionFiles": [
-    "questions/t1.json",
-    "questions/t2.json",
-    "questions/t3.json",
-    "questions/t4.json",
-    "questions/t5.json",
-    "questions/t6.json"
-  ],
-  "flashcards": "flashcards.json",
-  "compare": "compare.json",
-  "i18n": {
-    "en": "en.json"
+  {
+   "id": "t2",
+   "name": "Terraform fundamentals",
+   "nameHe": "יסודות Terraform",
+   "weight": 0.125
   },
-  "plan": [
-    {
-      "title": "יסודות ו-workflow",
-      "focus": "מהו IaC ו-init/plan/apply/destroy",
-      "services": [
-        "Terraform CLI",
-        "Providers"
-      ],
-      "domains": [
-        "t1",
-        "t2"
-      ],
-      "tasks": [
-        "התקנה ו-provider ראשון",
-        "init, plan, apply, destroy",
-        "fmt ו-validate",
-        "קובץ lock ו-required_providers"
-      ]
-    },
-    {
-      "title": "שפת הקונפיגורציה",
-      "focus": "משתנים, outputs, for_each, functions ו-lifecycle",
-      "services": [
-        "Variables",
-        "Outputs",
-        "Functions",
-        "Resources",
-        "Data Sources",
-        "Lifecycle"
-      ],
-      "domains": [
-        "t3"
-      ],
-      "tasks": [
-        "variables ו-validation",
-        "count מול for_each",
-        "פונקציות נפוצות",
-        "lifecycle ו-depends_on"
-      ]
-    },
-    {
-      "title": "מודולים ו-State",
-      "focus": "מודולים, backends ו-state",
-      "services": [
-        "Modules",
-        "State",
-        "Backends",
-        "Workspaces",
-        "Import"
-      ],
-      "domains": [
-        "t4",
-        "t5"
-      ],
-      "tasks": [
-        "כתיבת מודול עם variables ו-outputs",
-        "remote backend ו-locking",
-        "state rm, mv, import",
-        "workspaces"
-      ]
-    },
-    {
-      "title": "HCP Terraform וחזרה",
-      "focus": "policy, runs מרוחקים ומבחנים",
-      "services": [
-        "HCP Terraform",
-        "Sentinel"
-      ],
-      "domains": [
-        "t6"
-      ],
-      "tasks": [
-        "workspaces ב-HCP",
-        "Sentinel/OPA",
-        "dynamic credentials",
-        "מבחן תרגול מלא"
-      ]
-    }
-  ],
-  "docs": {
-    "Terraform CLI": "https://developer.hashicorp.com/terraform/cli",
-    "Providers": "https://developer.hashicorp.com/terraform/language/providers",
-    "Variables": "https://developer.hashicorp.com/terraform/language/values/variables",
-    "Outputs": "https://developer.hashicorp.com/terraform/language/values/outputs",
-    "Modules": "https://developer.hashicorp.com/terraform/language/modules",
-    "State": "https://developer.hashicorp.com/terraform/language/state",
-    "Backends": "https://developer.hashicorp.com/terraform/language/backend",
-    "Workspaces": "https://developer.hashicorp.com/terraform/language/state/workspaces",
-    "HCP Terraform": "https://developer.hashicorp.com/terraform/cloud-docs",
-    "Functions": "https://developer.hashicorp.com/terraform/language/functions",
-    "Expressions": "https://developer.hashicorp.com/terraform/language/expressions",
-    "Resources": "https://developer.hashicorp.com/terraform/language/resources",
-    "Data Sources": "https://developer.hashicorp.com/terraform/language/data-sources",
-    "Provisioners": "https://developer.hashicorp.com/terraform/language/resources/provisioners",
-    "Lifecycle": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle",
-    "Sentinel": "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement",
-    "Import": "https://developer.hashicorp.com/terraform/cli/import"
+  {
+   "id": "t3",
+   "name": "Core Terraform workflow",
+   "nameHe": "זרימת העבודה המרכזית של Terraform",
+   "weight": 0.125
+  },
+  {
+   "id": "t4",
+   "name": "Terraform configuration",
+   "nameHe": "קונפיגורציית Terraform",
+   "weight": 0.125
+  },
+  {
+   "id": "t5",
+   "name": "Terraform modules",
+   "nameHe": "מודולים ב-Terraform",
+   "weight": 0.125
+  },
+  {
+   "id": "t6",
+   "name": "Terraform state management",
+   "nameHe": "ניהול State ב-Terraform",
+   "weight": 0.125
+  },
+  {
+   "id": "t7",
+   "name": "Maintain infrastructure with Terraform",
+   "nameHe": "תחזוקת תשתית עם Terraform",
+   "weight": 0.125
+  },
+  {
+   "id": "t8",
+   "name": "HCP Terraform",
+   "nameHe": "HCP Terraform",
+   "weight": 0.125
   }
+ ],
+ "questionFiles": [
+  "questions/t1.json",
+  "questions/t2.json",
+  "questions/t3.json",
+  "questions/t4.json",
+  "questions/t5.json",
+  "questions/t6.json",
+  "questions/t7.json",
+  "questions/t8.json"
+ ],
+ "flashcards": "flashcards.json",
+ "compare": "compare.json",
+ "i18n": {
+  "en": "en.json"
+ },
+ "plan": [
+  {
+   "title": "יסודות ו-workflow",
+   "focus": "מהו IaC ו-init/plan/apply/destroy",
+   "services": [
+    "Terraform CLI",
+    "Providers"
+   ],
+   "domains": [
+    "t1",
+    "t2",
+    "t3"
+   ],
+   "tasks": [
+    "התקנה ו-provider ראשון",
+    "init, plan, apply, destroy",
+    "fmt ו-validate",
+    "קובץ lock ו-required_providers"
+   ]
+  },
+  {
+   "title": "שפת הקונפיגורציה",
+   "focus": "משתנים, outputs, for_each, functions ו-lifecycle",
+   "services": [
+    "Variables",
+    "Outputs",
+    "Functions",
+    "Resources",
+    "Data Sources",
+    "Lifecycle"
+   ],
+   "domains": [
+    "t4"
+   ],
+   "tasks": [
+    "variables ו-validation",
+    "count מול for_each",
+    "פונקציות נפוצות",
+    "lifecycle ו-depends_on"
+   ]
+  },
+  {
+   "title": "מודולים ו-State",
+   "focus": "מודולים, backends ו-state",
+   "services": [
+    "Modules",
+    "State",
+    "Backends",
+    "Workspaces",
+    "Import"
+   ],
+   "domains": [
+    "t5",
+    "t6",
+    "t7"
+   ],
+   "tasks": [
+    "כתיבת מודול עם variables ו-outputs",
+    "remote backend ו-locking",
+    "state rm, mv, import",
+    "workspaces"
+   ]
+  },
+  {
+   "title": "HCP Terraform וחזרה",
+   "focus": "policy, runs מרוחקים ומבחנים",
+   "services": [
+    "HCP Terraform",
+    "Sentinel"
+   ],
+   "domains": [
+    "t8"
+   ],
+   "tasks": [
+    "workspaces ב-HCP",
+    "Sentinel/OPA",
+    "dynamic credentials",
+    "מבחן תרגול מלא"
+   ]
+  }
+ ],
+ "docs": {
+  "Terraform CLI": "https://developer.hashicorp.com/terraform/cli",
+  "Providers": "https://developer.hashicorp.com/terraform/language/providers",
+  "Variables": "https://developer.hashicorp.com/terraform/language/values/variables",
+  "Outputs": "https://developer.hashicorp.com/terraform/language/values/outputs",
+  "Modules": "https://developer.hashicorp.com/terraform/language/modules",
+  "State": "https://developer.hashicorp.com/terraform/language/state",
+  "Backends": "https://developer.hashicorp.com/terraform/language/backend",
+  "Workspaces": "https://developer.hashicorp.com/terraform/language/state/workspaces",
+  "HCP Terraform": "https://developer.hashicorp.com/terraform/cloud-docs",
+  "Functions": "https://developer.hashicorp.com/terraform/language/functions",
+  "Expressions": "https://developer.hashicorp.com/terraform/language/expressions",
+  "Resources": "https://developer.hashicorp.com/terraform/language/resources",
+  "Data Sources": "https://developer.hashicorp.com/terraform/language/data-sources",
+  "Provisioners": "https://developer.hashicorp.com/terraform/language/resources/provisioners",
+  "Lifecycle": "https://developer.hashicorp.com/terraform/language/meta-arguments/lifecycle",
+  "Sentinel": "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement",
+  "Import": "https://developer.hashicorp.com/terraform/cli/import",
+  "Sensitive Data": "https://developer.hashicorp.com/terraform/language/manage-sensitive-data",
+  "Vault": "https://raw.githubusercontent.com/hashicorp/terraform-provider-vault/main/website/docs/index.html.markdown",
+  "Custom Conditions": "https://developer.hashicorp.com/terraform/language/expressions/custom-conditions",
+  "Dynamic Blocks": "https://developer.hashicorp.com/terraform/language/expressions/dynamic-blocks",
+  "Run Triggers": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/settings/run-triggers",
+  "Workflows": "https://developer.hashicorp.com/terraform/cloud-docs/run/cli",
+  "Private Registry": "https://developer.hashicorp.com/terraform/cloud-docs/registry/publish-modules",
+  "OPA": "https://developer.hashicorp.com/terraform/cloud-docs/policy-enforcement/manage-policy-sets",
+  "Cost Estimation": "https://developer.hashicorp.com/terraform/cloud-docs/cost-estimation",
+  "Drift Detection": "https://developer.hashicorp.com/terraform/cloud-docs/workspaces/health",
+  "Cloud Block": "https://developer.hashicorp.com/terraform/language/block/terraform",
+  "No-Code Provisioning": "https://developer.hashicorp.com/terraform/cloud-docs/no-code-provisioning/provisioning",
+  "CLI": "https://developer.hashicorp.com/terraform/cli/commands/login"
+ }
 }
